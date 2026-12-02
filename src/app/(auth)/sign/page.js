@@ -55,7 +55,7 @@ function SignedCopyButton({ token }) {
   return (
     <button type="button" onClick={download} disabled={busy}
       className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60">
-      <FiDownload size={14} /> {busy ? "Preparing…" : "Download signed copy (PDF)"}
+      <FiDownload size={14} /> {busy ? "Preparing…" : "Download signed copy"}
     </button>
   );
 }
