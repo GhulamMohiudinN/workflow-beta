@@ -14,6 +14,26 @@ const ACCEPTED_DOCUMENTS = ".pdf,.doc,.docx";
 const formatBytes = (n = 0) =>
   n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 
+/**
+ * Downloads the contract with the signature on it: the attached PDF with a
+ * signature page added, or the typed terms set out as a PDF.
+ */
+function SignedCopyButton({ contractId }) {
+  const [busy, setBusy] = useState(false);
+  const download = async () => {
+    setBusy(true);
+    const result = await openContractDocument(() => contractAPI.signedCopyLinks(contractId), "download");
+    setBusy(false);
+    if (!result.ok) toast.error(result.error);
+  };
+  return (
+    <button type="button" onClick={download} disabled={busy}
+      className="flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60">
+      <FiDownload size={12} /> {busy ? "Preparing…" : "Download signed copy"}
+    </button>
+  );
+}
+
 /** The attached document's name with View and Download. */
 function DocumentRow({ document: doc, fetchLinks }) {
   const open = async (mode) => {
@@ -281,10 +301,13 @@ export default function ContractsPage() {
                           <p className="text-xs text-slate-500">Signed {new Date(c.signedAt).toLocaleString()}</p>
                         </div>
                       </div>
-                      <button type="button" onClick={() => window.print()}
-                        className="iris-no-print mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                        <FiDownload size={12} /> Print / Save as PDF
-                      </button>
+                      <div className="iris-no-print mt-4 flex flex-wrap gap-2">
+                        <SignedCopyButton contractId={c._id} />
+                        <button type="button" onClick={() => window.print()}
+                          className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                          <FiDownload size={12} /> Print this page
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>

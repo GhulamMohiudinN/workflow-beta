@@ -43,6 +43,23 @@ function SignerDocument({ token, document: doc, onOpened }) {
 }
 import SignaturePad from "../../../components/SignaturePad";
 
+/** The signed paperwork, with the signature on it, for the signer to keep. */
+function SignedCopyButton({ token }) {
+  const [busy, setBusy] = useState(false);
+  const download = async () => {
+    setBusy(true);
+    const result = await openContractDocument(() => contractAPI.publicSignedCopyLinks(token), "download");
+    setBusy(false);
+    if (!result.ok) toast.error(result.error);
+  };
+  return (
+    <button type="button" onClick={download} disabled={busy}
+      className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60">
+      <FiDownload size={14} /> {busy ? "Preparing…" : "Download signed copy (PDF)"}
+    </button>
+  );
+}
+
 function SignContent() {
   const token = useSearchParams().get("token");
   const padRef = useRef(null);
@@ -109,6 +126,7 @@ function SignContent() {
   if (contract.status === "signed" || done) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4">
+        <Toaster />
         <div className="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-card)]">
           <FiCheckCircle className="mx-auto mb-4 h-11 w-11 text-[var(--color-success)]" />
           <h2 className="text-lg font-black text-[var(--color-text)]">
@@ -119,12 +137,10 @@ function SignContent() {
               ? `Thanks, ${signerName.trim()}. A confirmation has been sent to ${contract.ownerName || "the sender"}.`
               : `This document was signed by ${contract.signerName} on ${new Date(contract.signedAt).toLocaleDateString()}.`}
           </p>
-          {contract.document && (
-            <div className="mt-5 text-left">
-              <p className="mb-2 text-xs font-semibold text-[var(--color-muted)]">Keep a copy of what was signed:</p>
-              <SignerDocument token={token} document={contract.document} />
-            </div>
-          )}
+          <div className="mt-5 text-left">
+            <p className="mb-2 text-xs font-semibold text-[var(--color-muted)]">Keep a copy of what was signed:</p>
+            <SignedCopyButton token={token} />
+          </div>
         </div>
       </div>
     );

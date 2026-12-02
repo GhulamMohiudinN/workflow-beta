@@ -28,10 +28,13 @@ export const contractAPI = {
   remove:      (id) => unwrap(api.delete(`/contracts/${id}`)),
   // Fresh, short-lived links to the attached document.
   documentLinks: (id) => unwrap(api.get(`/contracts/${id}/document`)),
+  // The paperwork with the signature on it, once signed.
+  signedCopyLinks: (id) => unwrap(api.get(`/contracts/${id}/signed-copy`)),
 
   // Public — no auth token needed, the link's token is the authorization
   getPublic:   (token) => unwrap(api.get(`/contracts/public/${token}`)),
   publicDocumentLinks: (token) => unwrap(api.get(`/contracts/public/${token}/document`)),
+  publicSignedCopyLinks: (token) => unwrap(api.get(`/contracts/public/${token}/signed-copy`)),
   sign:        (token, payload) => unwrap(api.post(`/contracts/public/${token}/sign`, payload)),
 };
 
