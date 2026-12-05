@@ -10,8 +10,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FiPlus, FiRefreshCw, FiLogOut, FiMail, FiCheck, FiClock, FiX, FiSend } from "react-icons/fi";
+import { FiPlus, FiRefreshCw, FiLogOut, FiMail, FiCheck, FiClock, FiX, FiSend, FiKey } from "react-icons/fi";
 import { platformAPI } from "../api/platformAPI";
+import { authAPI } from "../api/auth";
 import { toast } from "../../components/Toast";
 
 const fmtDate = (value) => {
@@ -53,12 +54,98 @@ function InvitationBadge({ administrator }) {
   );
 }
 
+const EMPTY_PASSWORDS = { currentPassword: "", newPassword: "", confirmPassword: "" };
+
+/**
+ * The platform administrator has no workspace, so the Settings page (where
+ * everyone else changes their password) is out of reach. Same rules as there.
+ */
+function ChangePasswordForm({ onClose }) {
+  const [values, setValues] = useState(EMPTY_PASSWORDS);
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const { currentPassword, newPassword, confirmPassword } = values;
+    if (newPassword !== confirmPassword) {
+      toast.error("New passwords do not match");
+      return;
+    }
+    if (newPassword.length < 8 || !/\d/.test(newPassword) || !/[a-zA-Z]/.test(newPassword)) {
+      toast.error("Password must be at least 8 characters and include a letter and a number");
+      return;
+    }
+    setSaving(true);
+    try {
+      await authAPI.changePassword(currentPassword, newPassword);
+      toast.success("Password updated. Use the new one next time you sign in.");
+      setValues(EMPTY_PASSWORDS);
+      onClose();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not change the password.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="mb-6 rounded-xl border border-[var(--color-border)] bg-white p-5">
+      <div className="mb-4 flex items-start justify-between">
+        <div>
+          <h2 className="text-sm font-black text-[var(--color-text)]">Change your password</h2>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">
+            At least 8 characters, with a letter and a number.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded p-1 text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)]"
+        >
+          <FiX size={16} />
+        </button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[
+          { key: "currentPassword", label: "Current password", autoComplete: "current-password" },
+          { key: "newPassword", label: "New password", autoComplete: "new-password" },
+          { key: "confirmPassword", label: "Confirm new password", autoComplete: "new-password" },
+        ].map((field) => (
+          <label key={field.key} className="block">
+            <span className="mb-1.5 block text-xs font-bold text-[var(--color-text)]">{field.label}</span>
+            <input
+              type="password"
+              required
+              autoComplete={field.autoComplete}
+              value={values[field.key]}
+              onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
+              className="w-full rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]"
+            />
+          </label>
+        ))}
+      </div>
+
+      <div className="mt-5">
+        <button
+          type="submit"
+          disabled={saving}
+          className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
+        >
+          {saving ? "Saving…" : "Update password"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function PlatformConsole() {
   const router = useRouter();
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [denied, setDenied] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [resendingId, setResendingId] = useState(null);
@@ -186,6 +273,14 @@ export default function PlatformConsole() {
               New company
             </button>
             <button
+              onClick={() => setPasswordOpen((open) => !open)}
+              title="Change password"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] p-2.5 text-sm font-bold text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)] sm:px-3"
+            >
+              <FiKey size={15} />
+              <span className="hidden sm:inline">Change password</span>
+            </button>
+            <button
               onClick={signOut}
               title="Sign out"
               className="rounded-lg border border-[var(--color-border)] p-2.5 text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)]"
@@ -197,6 +292,8 @@ export default function PlatformConsole() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        {passwordOpen && <ChangePasswordForm onClose={() => setPasswordOpen(false)} />}
+
         {formOpen && (
           <form
             onSubmit={handleSubmit}
