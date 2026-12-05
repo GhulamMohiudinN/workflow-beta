@@ -16,9 +16,8 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "Iris Monde",
   description: "Iris Monde Workspace",
-  // The installable-app pieces. The manifest itself is app/manifest.js;
-  // iOS reads these instead of it.
-  icons: { apple: "/apple-touch-icon.png" },
+  // Tab icon and home-screen icons come from app/favicon.ico, app/icon.png and
+  // app/apple-icon.png (Next adds the <link> tags). The manifest is app/manifest.js.
   appleWebApp: { title: "Iris Monde", statusBarStyle: "default" },
 };
 
