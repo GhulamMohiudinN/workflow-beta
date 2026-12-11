@@ -11,6 +11,9 @@ export function homeRouteFor(user, workspace) {
   // before the no-workspace branch below sends them into the setup wizard.
   if (user.userType === "owner") return "/platform";
 
+  // Donors and investors have their own area and no workspace.
+  if (user.userType === "donor") return "/donor";
+
   // Viewers get the read-only member area. Admins and Editors use the main app
   // — Editors create and edit processes there, which the member area cannot
   // do. Sending every member here regardless of role is why an invited admin

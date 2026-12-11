@@ -25,7 +25,7 @@ export const ADMIN_ONLY_PATHS = [
   "/iris-reporting",
   "/invoicing",
   "/contracts",
-  "/fundraising",
+  "/budget-management",
   "/users",
   "/company",
   "/activity-logs",

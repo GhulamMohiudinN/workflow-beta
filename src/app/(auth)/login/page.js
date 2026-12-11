@@ -126,6 +126,10 @@ export default function LoginPage() {
               Don&apos;t have an account?{" "}
               <Link href="/signup" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">Request enterprise access</Link>
             </p>
+            <p className="text-center text-xs text-[var(--color-muted)] font-medium">
+              Donor or investor?{" "}
+              <Link href="/donor/signup" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">Apply to join</Link>
+            </p>
           </form>
         </div>
       </div>

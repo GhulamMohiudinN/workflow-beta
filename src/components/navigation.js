@@ -1,4 +1,4 @@
-import { FiDollarSign, FiFileText, FiGrid, FiHeart, FiSettings, FiShield, FiUsers } from "react-icons/fi";
+import { FiDollarSign, FiFileText, FiGrid, FiPieChart, FiSettings, FiShield, FiUsers } from "react-icons/fi";
 import { CgOrganisation } from "react-icons/cg";
 import { PiNetworkThin } from "react-icons/pi";
 import { MdOutlineDashboardCustomize } from "react-icons/md";
@@ -20,7 +20,7 @@ const ITEMS = [
   { name: "IRIS Reporting",  href: "/iris-reporting", icon: FiShield },
   { name: "Invoicing",       href: "/invoicing",      icon: FiDollarSign },
   { name: "Contracts",       href: "/contracts",      icon: FiFileText },
-  { name: "Fundraising",     href: "/fundraising",    icon: FiHeart },
+  { name: "Budget management", href: "/budget-management", icon: FiPieChart },
 ];
 
 /**

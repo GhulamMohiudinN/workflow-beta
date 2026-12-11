@@ -10,7 +10,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FiPlus, FiRefreshCw, FiLogOut, FiMail, FiCheck, FiClock, FiX, FiSend, FiKey } from "react-icons/fi";
+import { FiPlus, FiRefreshCw, FiLogOut, FiMail, FiCheck, FiClock, FiX, FiSend, FiKey, FiPieChart } from "react-icons/fi";
 import { platformAPI } from "../api/platformAPI";
 import { authAPI } from "../api/auth";
 import { toast } from "../../components/Toast";
@@ -264,6 +264,13 @@ export default function PlatformConsole() {
               className="rounded-lg border border-[var(--color-border)] p-2.5 text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)] disabled:opacity-50"
             >
               <FiRefreshCw size={15} className={loading ? "animate-spin" : ""} />
+            </button>
+            <button
+              onClick={() => router.push("/platform/budget")}
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-bg-soft)]"
+            >
+              <FiPieChart size={15} />
+              <span className="hidden sm:inline">Budget management</span>
             </button>
             <button
               onClick={() => setFormOpen((open) => !open)}
