@@ -1,4 +1,6 @@
 import axios from "axios";
+import { getLanguage } from "../../i18n";
+import { translateServerMessage } from "../../i18n/serverMessages";
 
 // Resolve backend URL from env variables
 const backendBase =
@@ -48,6 +50,9 @@ api.interceptors.request.use(
       };
     }
 
+    // Tells the server which language the person reads (en or fr).
+    config.headers["Accept-Language"] = getLanguage();
+
     // Attach a timestamp so we can compute duration in the response interceptor
     config.metadata = { startTime: Date.now() };
 
@@ -84,6 +89,7 @@ api.interceptors.response.use(
       durationMs: ms,
       data: redact(response.data),
     });
+    translateMessageIn(response.data);
     return response;
   },
   async (error) => {
@@ -140,8 +146,18 @@ api.interceptors.response.use(
       }
     }
 
+    translateMessageIn(error.response?.data);
+    if (!error.response && error.message) error.message = translateServerMessage(error.message, getLanguage());
     return Promise.reject(error);
   },
 );
+
+/** The server writes its messages in English; show them in the reader's language. */
+function translateMessageIn(data) {
+  if (!data || typeof data !== "object") return;
+  const lang = getLanguage();
+  if (typeof data.message === "string") data.message = translateServerMessage(data.message, lang);
+  if (typeof data.error === "string") data.error = translateServerMessage(data.error, lang);
+}
 
 export default api;

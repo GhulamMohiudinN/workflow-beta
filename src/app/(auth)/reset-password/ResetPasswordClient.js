@@ -11,6 +11,7 @@ import { toast } from "../../../components/Toast";
 import {
   FiEye, FiEyeOff, FiLock, FiCheckCircle,
 } from "react-icons/fi";
+import { LanguageSwitch, useT } from "../../../i18n";
 
 export default function ResetPasswordClient() {
   // ── Read token directly from the URL on the client ──────────────────────
@@ -25,6 +26,7 @@ export default function ResetPasswordClient() {
   const [showPassword,        setShowPassword]        = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const router = useRouter();
+  const { t, msg } = useT();
 
   const {
     register,
@@ -37,7 +39,7 @@ export default function ResetPasswordClient() {
 
   const onSubmit = async (data) => {
     if (!token) {
-      setError("Reset token is missing. Please use the link from your email.");
+      setError(t("auth.resetPage.missing"));
       return;
     }
     setLoading(true);
@@ -45,14 +47,14 @@ export default function ResetPasswordClient() {
     setSuccess(null);
     try {
       await authAPI.resetPassword(token, data.password, data.confirmPassword);
-      setSuccess("Password reset successfully. Redirecting to login…");
-      toast.success("Password reset successful!");
+      setSuccess(t("auth.resetPage.success"));
+      toast.success(t("auth.resetPage.successToast"));
       setTimeout(() => router.push("/login"), 1500);
     } catch (err) {
       const message =
         err.response?.data?.message ||
         err.message ||
-        "Unable to reset password. Please try again.";
+        t("auth.resetPage.failed");
       setError(message);
       toast.error(message);
     } finally {
@@ -69,6 +71,7 @@ export default function ResetPasswordClient() {
     <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center py-12 px-4">
 
       <div className="w-full max-w-md">
+        <div className="mb-3 flex justify-end"><LanguageSwitch /></div>
         <div className="bg-white rounded-xl shadow-[var(--shadow-popover)] border border-[var(--color-border)] p-8">
 
           {/* Logo */}
@@ -77,9 +80,9 @@ export default function ResetPasswordClient() {
           </div>
 
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-black text-[var(--color-text)]">Reset Password</h2>
+            <h2 className="text-2xl font-black text-[var(--color-text)]">{t("auth.resetPage.title")}</h2>
             <p className="mt-2 text-sm text-[var(--color-muted)] font-medium">
-              Create a new password for your account.
+              {t("auth.resetPage.intro")}
             </p>
           </div>
 
@@ -99,25 +102,25 @@ export default function ResetPasswordClient() {
               <div className="relative">
                 <label className="block text-sm font-semibold text-[var(--color-text)] mb-1.5">
                   <FiLock className="inline mr-1.5 h-4 w-4" />
-                  New Password
+                  {t("auth.resetPage.newPassword")}
                 </label>
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   {...register("password")}
                   className={fieldCls(!!errors.password)}
-                  placeholder="Minimum 8 characters"
+                  placeholder={t("auth.resetPage.newPh")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   className="absolute right-3 top-10 text-[var(--color-faint)] hover:text-[var(--color-muted)]"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
                 >
                   {showPassword ? <FiEyeOff /> : <FiEye />}
                 </button>
                 {errors.password && (
-                  <p className="mt-1 text-xs font-medium text-red-500">{errors.password.message}</p>
+                  <p className="mt-1 text-xs font-medium text-red-500">{msg(errors.password.message)}</p>
                 )}
               </div>
 
@@ -125,25 +128,25 @@ export default function ResetPasswordClient() {
               <div className="relative">
                 <label className="block text-sm font-semibold text-[var(--color-text)] mb-1.5">
                   <FiLock className="inline mr-1.5 h-4 w-4" />
-                  Confirm Password
+                  {t("auth.resetPage.confirm")}
                 </label>
                 <input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   {...register("confirmPassword")}
                   className={fieldCls(!!errors.confirmPassword)}
-                  placeholder="Re-enter your password"
+                  placeholder={t("auth.resetPage.confirmPh")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
                   className="absolute right-3 top-10 text-[var(--color-faint)] hover:text-[var(--color-muted)]"
-                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  aria-label={showConfirmPassword ? t("auth.hidePassword") : t("auth.showPassword")}
                 >
                   {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
                 </button>
                 {errors.confirmPassword && (
-                  <p className="mt-1 text-xs font-medium text-red-500">{errors.confirmPassword.message}</p>
+                  <p className="mt-1 text-xs font-medium text-red-500">{msg(errors.confirmPassword.message)}</p>
                 )}
               </div>
 
@@ -152,7 +155,7 @@ export default function ResetPasswordClient() {
                 disabled={loading}
                 className="w-full rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] py-3 text-sm font-black text-white transition-colors disabled:opacity-70 shadow-md"
               >
-                {loading ? "Resetting…" : "Reset Password"}
+                {loading ? t("auth.resetPage.resetting") : t("auth.resetPage.submit")}
               </button>
 
               {error && (
@@ -163,7 +166,7 @@ export default function ResetPasswordClient() {
           ) : (
             /* ── No token state ──────────────────────────────────────────── */
             <div className="text-sm font-medium text-red-500 text-center">
-              Reset token missing. Please use the link from your email.
+              {t("auth.resetPage.missing")}
             </div>
           )}
 
@@ -172,7 +175,7 @@ export default function ResetPasswordClient() {
               href="/login"
               className="text-sm font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]"
             >
-              Back to login
+              {t("auth.forgotPage.backToLogin")}
             </Link>
           </div>
 

@@ -6,14 +6,15 @@ import { FiLogOut, FiX } from "react-icons/fi";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import workspaceAPI from "../app/api/workspaceAPI";
+import { useT } from "../i18n";
 
 const formatGb = (bytes) => (bytes / (1024 ** 3)).toFixed(1);
 
 const groupNavigation = (navigation) => {
-  const management = new Set(["Users", "Settings", "Activity Logs", "Reports"]);
+  const management = new Set(["/users", "/settings", "/activity-logs", "/reports"]);
   return navigation.reduce(
     (groups, item) => {
-      groups[management.has(item.name) ? "management" : "main"].push(item);
+      groups[management.has(item.href) ? "management" : "main"].push(item);
       return groups;
     },
     { main: [], management: [] },
@@ -27,6 +28,7 @@ export const Sidebar = ({
   workspace,
 
 }) => {
+  const { t } = useT();
   const groups = groupNavigation(navigation);
   const [storage, setStorage] = useState(null);
 
@@ -47,7 +49,7 @@ export const Sidebar = ({
     const Icon = item.icon;
     return (
       <Link
-        key={item.name}
+        key={item.href}
         href={item.href || "#"}
         onClick={onClose}
         className={`group flex h-10 w-full min-w-0 items-center gap-3 border-r-2 px-4 text-sm font-semibold transition ${
@@ -57,7 +59,7 @@ export const Sidebar = ({
         }`}
       >
         {Icon && <Icon size={17} className="shrink-0" />}
-        <span className="truncate">{item.name}</span>
+        <span className="truncate">{item.key ? t(`nav.${item.key}`) : item.name}</span>
       </Link>
     );
   };
@@ -66,7 +68,7 @@ export const Sidebar = ({
     <>
       {isOpen && (
         <button
-          aria-label="Close navigation overlay"
+          aria-label={t("sidebar.closeOverlay")}
           className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
           onClick={onClose}
           type="button"
@@ -86,7 +88,7 @@ export const Sidebar = ({
                 Iris Monde
               </p>
               <p className="truncate text-[10px] font-semibold uppercase text-[var(--color-muted)]">
-                {workspace?.name || "Workspace"}
+                {workspace?.name || t("sidebar.workspace")}
               </p>
             </div>
           </Link>
@@ -95,7 +97,7 @@ export const Sidebar = ({
             size="sm"
             onClick={onClose}
             className="h-8 w-8 p-0 lg:hidden"
-            aria-label="Close navigation"
+            aria-label={t("sidebar.closeNav")}
           >
             <FiX size={18} />
           </Button>
@@ -104,7 +106,7 @@ export const Sidebar = ({
         <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4">
           <div className="mb-5">
             <p className="mb-2 px-4 text-[10px] font-bold uppercase text-[var(--color-muted)]">
-              Main Menu
+              {t("sidebar.mainMenu")}
             </p>
             <div className="space-y-1 overflow-x-hidden">{groups.main.map(renderItem)}</div>
           </div>
@@ -112,7 +114,7 @@ export const Sidebar = ({
           {groups.management.length > 0 && (
             <div>
               <p className="mb-2 px-4 text-[10px] font-bold uppercase text-[var(--color-muted)]">
-                Management
+                {t("sidebar.management")}
               </p>
               <div className="space-y-1 overflow-x-hidden">{groups.management.map(renderItem)}</div>
             </div>
@@ -123,7 +125,7 @@ export const Sidebar = ({
           <div className="space-y-4 border-t border-[var(--color-border)] p-4">
             <div className="rounded-lg border border-blue-100 bg-blue-50 p-3">
               <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs font-bold text-blue-950">Storage Usage</p>
+                <p className="text-xs font-bold text-blue-950">{t("sidebar.storage")}</p>
                 <Badge size="sm" variant="primary">
                   {storage.percent}%
                 </Badge>
@@ -135,7 +137,7 @@ export const Sidebar = ({
                 />
               </div>
               <p className="mt-2 text-[10px] font-medium text-blue-700">
-                {formatGb(storage.usedBytes)} GB of {formatGb(storage.limitBytes)} GB used
+                {t("sidebar.storageUsed", { used: formatGb(storage.usedBytes), limit: formatGb(storage.limitBytes) })}
               </p>
             </div>
           </div>

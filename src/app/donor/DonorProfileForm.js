@@ -1,64 +1,73 @@
 "use client";
 
-import { DONOR_TYPES, SECTORS, Field, inputCls } from "../../components/budget/shared";
+import { Field, inputCls, useBudgetText } from "../../components/budget/shared";
+import { translate } from "../../i18n";
+
+// The same suggestion in every language, so a sector saved in English still
+// shows as chosen when the form is read in French, and the other way round.
+const SECTOR_NAMES = [translate("en", "budget.sectors"), translate("fr", "budget.sectors")];
+const plain = (x) => x.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+const sameSector = (i, text) => SECTOR_NAMES.some((names) => plain(names[i]) === plain(text));
 
 /** The donor's organisation and what it funds. Used at sign-up and in the donor area. */
 export default function DonorProfileForm({ form, setForm }) {
+  const { t, donorTypes, sectors } = useBudgetText();
+  const f = (key) => t(`budget.donor.form.${key}`);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const sectorList = String(form.sectors || "").split(",").map((x) => x.trim()).filter(Boolean);
-  const hasSector = (s) => sectorList.some((x) => x.toLowerCase() === s.toLowerCase());
-  const toggleSector = (s) =>
-    setForm({ ...form, sectors: (hasSector(s) ? sectorList.filter((x) => x.toLowerCase() !== s.toLowerCase()) : [...sectorList, s]).join(", ") });
+  const hasSector = (i) => sectorList.some((x) => sameSector(i, x));
+  const toggleSector = (i, label) =>
+    setForm({ ...form, sectors: (hasSector(i) ? sectorList.filter((x) => !sameSector(i, x)) : [...sectorList, label]).join(", ") });
 
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Organisation name">
-          <input value={form.organisationName} onChange={set("organisationName")} placeholder="e.g. Baobab Microfinance" className={inputCls} />
+        <Field label={f("organisationName")}>
+          <input value={form.organisationName} onChange={set("organisationName")} placeholder={f("organisationPh")} className={inputCls} />
         </Field>
-        <Field label="Type">
+        <Field label={f("type")}>
           <select value={form.type} onChange={set("type")} className={inputCls}>
-            {DONOR_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            {donorTypes.map((dt) => <option key={dt.value} value={dt.value}>{dt.label}</option>)}
           </select>
         </Field>
-        <Field label="Contact person">
-          <input value={form.contactName} onChange={set("contactName")} placeholder="Full name" className={inputCls} />
+        <Field label={f("contactName")}>
+          <input value={form.contactName} onChange={set("contactName")} placeholder={f("contactPh")} className={inputCls} />
         </Field>
-        <Field label="Phone">
+        <Field label={f("phone")}>
           <input value={form.phone} onChange={set("phone")} placeholder="+61 ..." className={inputCls} />
         </Field>
-        <Field label="Country">
-          <input value={form.country} onChange={set("country")} placeholder="e.g. Australia" className={inputCls} />
+        <Field label={f("country")}>
+          <input value={form.country} onChange={set("country")} placeholder={f("countryPh")} className={inputCls} />
         </Field>
-        <Field label="Website">
+        <Field label={f("website")}>
           <input value={form.website} onChange={set("website")} placeholder="https://" className={inputCls} />
         </Field>
       </div>
-      <Field label="About your organisation" hint="Companies see this short description instead of your name and contact details.">
-        <textarea value={form.about} onChange={set("about")} rows={3} placeholder="e.g. We fund women-led small businesses in West Africa..." className={inputCls} />
+      <Field label={f("about")} hint={f("aboutHint")}>
+        <textarea value={form.about} onChange={set("about")} rows={3} placeholder={f("aboutPh")} className={inputCls} />
       </Field>
-      <Field label="Sectors you fund" hint="Tap a suggestion or type your own, separated by commas. Leave empty if you fund any sector.">
+      <Field label={f("sectors")} hint={f("sectorsHint")}>
         <div className="mb-2 flex flex-wrap gap-1.5">
-          {SECTORS.map((s) => (
-            <button key={s} type="button" onClick={() => toggleSector(s)}
-              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${hasSector(s) ? "border-blue-600 bg-blue-600 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-blue-300"}`}>
+          {sectors.map((s, i) => (
+            <button key={s} type="button" onClick={() => toggleSector(i, s)}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${hasSector(i) ? "border-blue-600 bg-blue-600 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-blue-300"}`}>
               {s}
             </button>
           ))}
         </div>
-        <input value={form.sectors} onChange={set("sectors")} placeholder="Education, Health" className={inputCls} />
+        <input value={form.sectors} onChange={set("sectors")} placeholder={f("sectorsPh")} className={inputCls} />
       </Field>
-      <Field label="Regions or countries you fund" hint='Separated by commas. Write "Global" if you fund anywhere.'>
-        <input value={form.regions} onChange={set("regions")} placeholder="Senegal, West Africa" className={inputCls} />
+      <Field label={f("regions")} hint={f("regionsHint")}>
+        <input value={form.regions} onChange={set("regions")} placeholder={f("regionsPh")} className={inputCls} />
       </Field>
       <div className="grid grid-cols-3 gap-3">
-        <Field label="Minimum amount">
-          <input value={form.minAmount} onChange={set("minAmount")} inputMode="decimal" placeholder="Optional" className={inputCls} />
+        <Field label={f("minAmount")}>
+          <input value={form.minAmount} onChange={set("minAmount")} inputMode="decimal" placeholder={f("optional")} className={inputCls} />
         </Field>
-        <Field label="Maximum amount">
-          <input value={form.maxAmount} onChange={set("maxAmount")} inputMode="decimal" placeholder="Optional" className={inputCls} />
+        <Field label={f("maxAmount")}>
+          <input value={form.maxAmount} onChange={set("maxAmount")} inputMode="decimal" placeholder={f("optional")} className={inputCls} />
         </Field>
-        <Field label="Currency">
+        <Field label={f("currency")}>
           <input value={form.currency} onChange={set("currency")} maxLength={3} className={`${inputCls} uppercase`} />
         </Field>
       </div>

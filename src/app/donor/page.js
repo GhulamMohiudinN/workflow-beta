@@ -12,34 +12,32 @@ import { budgetAPI } from "../api/budgetAPI";
 import { homeRouteFor } from "../utils/homeRoute";
 import { disconnectSocket } from "../utils/socket";
 import {
-  REPLY_LABELS, inputCls, money, fmtDate, Pill, KycBadge, KycPanel, DocumentList,
+  REPLY_TYPES, inputCls, useBudgetText, Pill, KycBadge, KycPanel, DocumentList,
 } from "../../components/budget/shared";
+import { LanguageSwitch } from "../../i18n";
 import DonorProfileForm, { profileToForm } from "./DonorProfileForm";
 
-const REPLY_STATUS = {
-  pending: ["Waiting for the admin", "amber"],
-  released: ["Delivered to the company", "green"],
-  withheld: ["Not delivered", "red"],
-};
+const REPLY_TONE = { pending: "amber", released: "green", withheld: "red" };
 
 function ReplyBox({ request, onSent }) {
+  const { t, replyLabel } = useBudgetText();
   const [type, setType] = useState("interested");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const send = async () => {
-    if (type !== "interested" && !message.trim()) return toast.error("Add a short message with your reply");
+    if (type !== "interested" && !message.trim()) return toast.error(t("budget.donor.needMessage"));
     setBusy(true);
     const res = await budgetAPI.donorReply(request.id, { type, message });
     setBusy(false);
-    if (!res.success) return toast.error(res.error || "Could not send the reply");
-    toast.success("Reply sent to the Iris Monde admin");
+    if (!res.success) return toast.error(res.error || t("budget.donor.replyFailed"));
+    toast.success(t("budget.donor.replySent"));
     setMessage("");
     onSent();
   };
   return (
     <div className="space-y-2 rounded-xl border border-blue-100 bg-blue-50/40 p-3">
       <div className="flex flex-wrap gap-1.5">
-        {Object.entries(REPLY_LABELS).map(([value, label]) => (
+        {REPLY_TYPES.map((value) => [value, replyLabel(value)]).map(([value, label]) => (
           <button key={value} type="button" onClick={() => setType(value)}
             className={`rounded-full border px-3 py-1 text-xs font-bold ${type === value ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 bg-white text-slate-600"}`}>
             {label}
@@ -47,10 +45,10 @@ function ReplyBox({ request, onSent }) {
         ))}
       </div>
       <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} className={inputCls}
-        placeholder="Your message. The admin reads it before it goes to the company." />
+        placeholder={t("budget.donor.replyPh")} />
       <button type="button" onClick={send} disabled={busy}
         className="flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50">
-        <FiSend size={13} /> {busy ? "Sending…" : "Send reply"}
+        <FiSend size={13} /> {busy ? t("common.sending") : t("budget.donor.sendReply")}
       </button>
     </div>
   );
@@ -58,6 +56,8 @@ function ReplyBox({ request, onSent }) {
 
 export default function DonorArea() {
   const router = useRouter();
+  const L = useBudgetText();
+  const { t } = L;
   const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState(null);
@@ -67,7 +67,7 @@ export default function DonorArea() {
 
   const fetchAll = () => Promise.all([budgetAPI.donorMe(), budgetAPI.donorRequests()]);
   const apply = ([me, reqs]) => {
-    if (!me.success) { toast.error(me.error || "Could not load your profile"); return; }
+    if (!me.success) { toast.error(me.error || t("budget.donor.loadFailed")); return; }
     setProfile(me.profile);
     setForm(profileToForm(me.profile));
     if (reqs.success) setRequests(reqs.requests || []);
@@ -96,8 +96,8 @@ export default function DonorArea() {
 
   const submitKyc = async (files) => {
     const res = await budgetAPI.donorKyc(files);
-    if (!res.success) { toast.error(res.error || "Upload failed"); return false; }
-    toast.success("Documents sent to the Iris Monde admin");
+    if (!res.success) { toast.error(res.error || t("common.uploadFailed")); return false; }
+    toast.success(t("budget.donor.kycSent"));
     setProfile(res.profile);
     return true;
   };
@@ -106,8 +106,8 @@ export default function DonorArea() {
     setSaving(true);
     const res = await budgetAPI.donorUpdate(form);
     setSaving(false);
-    if (!res.success) return toast.error(res.error || "Could not save");
-    toast.success("Profile saved");
+    if (!res.success) return toast.error(res.error || t("common.couldNotSave"));
+    toast.success(t("budget.donor.saved"));
     setProfile(res.profile);
   };
 
@@ -122,13 +122,14 @@ export default function DonorArea() {
             <img src="/logo.png" alt="Iris Monde" className="h-9 w-9 rounded-[7px] object-contain" />
             <div>
               <p className="text-base font-black leading-tight text-slate-900">{profile.organisationName}</p>
-              <p className="text-xs text-slate-500">Donor area · {profile.ref}</p>
+              <p className="text-xs text-slate-500">{t("budget.donor.area", { ref: profile.ref })}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <LanguageSwitch />
             <KycBadge status={profile.kyc.status} />
-            {profile.suspended && <Pill tone="red">Suspended</Pill>}
-            <button type="button" onClick={signOut} title="Sign out" className="rounded-lg border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50">
+            {profile.suspended && <Pill tone="red">{t("budget.donor.suspended")}</Pill>}
+            <button type="button" onClick={signOut} title={t("common.signOut")} className="rounded-lg border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50">
               <FiLogOut size={15} />
             </button>
           </div>
@@ -137,24 +138,24 @@ export default function DonorArea() {
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
         {!profile.eligible && (
-          <KycPanel kyc={profile.kyc} who="Your organisation" onSubmit={submitKyc} fetchLinks={(id) => budgetAPI.donorKycDocument(id)} />
+          <KycPanel kyc={profile.kyc} who="organisation" onSubmit={submitKyc} fetchLinks={(id) => budgetAPI.donorKycDocument(id)} />
         )}
 
         <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 sm:w-fit">
-          <button type="button" className={tabCls("requests")} onClick={() => setTab("requests")}><FiInbox size={14} /> Funding requests</button>
-          <button type="button" className={tabCls("profile")} onClick={() => setTab("profile")}><FiUser size={14} /> Profile</button>
+          <button type="button" className={tabCls("requests")} onClick={() => setTab("requests")}><FiInbox size={14} /> {t("budget.donor.tabs.requests")}</button>
+          <button type="button" className={tabCls("profile")} onClick={() => setTab("profile")}><FiUser size={14} /> {t("budget.donor.tabs.profile")}</button>
         </div>
 
         {tab === "requests" && (
           <div className="space-y-3">
             {!profile.eligible && (
               <p className="rounded-xl border-2 border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
-                Funding requests appear here once your organisation is verified.
+                {t("budget.donor.waitVerified")}
               </p>
             )}
             {profile.eligible && !requests.length && (
               <p className="rounded-xl border-2 border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
-                No funding requests yet. You will see requests here once the admin approves them for you.
+                {t("budget.donor.noRequests")}
               </p>
             )}
             {requests.map((r) => (
@@ -162,20 +163,21 @@ export default function DonorArea() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-black text-slate-900">{r.title}</p>
-                    <span className="text-xs text-slate-500">from <b>{r.companyName}</b></span>
+                    <span className="text-xs text-slate-500">{t("budget.donor.from")} <b>{r.companyName}</b></span>
                   </div>
                   <p className="text-xs text-slate-500">
-                    {[money(r.amount, r.currency), r.sector, r.region, r.deadline && `by ${fmtDate(r.deadline)}`, `received ${fmtDate(r.sentAt)}`].filter(Boolean).join(" · ")}
+                    {[L.money(r.amount, r.currency), r.sector, r.region, r.deadline && t("budget.by", { date: L.fmtDate(r.deadline) }), t("budget.donor.received", { date: L.fmtDate(r.sentAt) })].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 {r.description && <p className="whitespace-pre-wrap text-sm text-slate-700">{r.description}</p>}
                 <DocumentList documents={r.documents} fetchLinks={(docId) => budgetAPI.donorRequestDocument(r.id, docId)} />
                 {r.replies.map((x, i) => {
-                  const [label, tone] = REPLY_STATUS[x.status] || REPLY_STATUS.pending;
+                  const status = REPLY_TONE[x.status] ? x.status : "pending";
+                  const [label, tone] = [t(`budget.donor.replyStatus.${status}`), REPLY_TONE[status]];
                   return (
                     <div key={i} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <b>Your reply: {REPLY_LABELS[x.type]}</b> <Pill tone={tone}>{label}</Pill> <span className="text-slate-400">{fmtDate(x.at)}</span>
+                        <b>{t("budget.donor.yourReply", { reply: L.replyLabel(x.type) })}</b> <Pill tone={tone}>{label}</Pill> <span className="text-slate-400">{L.fmtDate(x.at)}</span>
                       </div>
                       {x.message && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{x.message}</p>}
                     </div>
@@ -192,7 +194,7 @@ export default function DonorArea() {
             <DonorProfileForm form={form} setForm={setForm} />
             <button type="button" onClick={save} disabled={saving}
               className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50">
-              {saving ? "Saving…" : "Save profile"}
+              {saving ? t("common.saving") : t("budget.donor.saveProfile")}
             </button>
           </div>
         )}

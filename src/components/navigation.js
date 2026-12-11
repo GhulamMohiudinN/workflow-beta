@@ -8,19 +8,19 @@ import { LuChartNoAxesCombined } from "react-icons/lu";
 import { ADMIN_ONLY_PATHS, workspaceRoleOf } from "../app/utils/permissions";
 
 const ITEMS = [
-  { name: "Dashboard",       href: "/dashboard",      icon: FiGrid },
-  { name: "Company",         href: "/company",        icon: CgOrganisation },
-  { name: "Processes",       href: "/processes",      icon: PiNetworkThin },
-  { name: "Templates",       href: "/templates",      icon: MdOutlineDashboardCustomize },
-  { name: "Process Builder", href: "/builder",        icon: RiCompassesLine },
-  { name: "Users",           href: "/users",          icon: FiUsers },
-  { name: "Settings",        href: "/settings",       icon: FiSettings },
-  { name: "Activity Logs",   href: "/activity-logs",  icon: CiViewList },
-  { name: "Reports",         href: "/reports",        icon: LuChartNoAxesCombined },
-  { name: "IRIS Reporting",  href: "/iris-reporting", icon: FiShield },
-  { name: "Invoicing",       href: "/invoicing",      icon: FiDollarSign },
-  { name: "Contracts",       href: "/contracts",      icon: FiFileText },
-  { name: "Budget management", href: "/budget-management", icon: FiPieChart },
+  { key: "dashboard", name: "Dashboard",       href: "/dashboard",      icon: FiGrid },
+  { key: "company", name: "Company",         href: "/company",        icon: CgOrganisation },
+  { key: "processes", name: "Processes",       href: "/processes",      icon: PiNetworkThin },
+  { key: "templates", name: "Templates",       href: "/templates",      icon: MdOutlineDashboardCustomize },
+  { key: "builder", name: "Process Builder", href: "/builder",        icon: RiCompassesLine },
+  { key: "users", name: "Users",           href: "/users",          icon: FiUsers },
+  { key: "settings", name: "Settings",        href: "/settings",       icon: FiSettings },
+  { key: "activityLogs", name: "Activity Logs",   href: "/activity-logs",  icon: CiViewList },
+  { key: "reports", name: "Reports",         href: "/reports",        icon: LuChartNoAxesCombined },
+  { key: "irisReporting", name: "IRIS Reporting",  href: "/iris-reporting", icon: FiShield },
+  { key: "invoicing", name: "Invoicing",       href: "/invoicing",      icon: FiDollarSign },
+  { key: "contracts", name: "Contracts",       href: "/contracts",      icon: FiFileText },
+  { key: "budget", name: "Budget management", href: "/budget-management", icon: FiPieChart },
 ];
 
 /**
@@ -35,5 +35,6 @@ const ITEMS = [
 export function buildNavigation(pathname, user, storedRole) {
   const role = workspaceRoleOf(user) || storedRole;
   const items = role === "admin" ? ITEMS : ITEMS.filter((item) => !ADMIN_ONLY_PATHS.includes(item.href));
+  // name is the English label; screens show t(`nav.${key}`).
   return items.map((item) => ({ ...item, current: pathname.includes(item.href) }));
 }

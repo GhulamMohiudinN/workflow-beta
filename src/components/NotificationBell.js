@@ -15,15 +15,16 @@ import { FiBell, FiCheck } from "react-icons/fi";
 import { notificationAPI } from "../app/api/notificationAPI";
 import { getSocket } from "../app/utils/socket";
 import { notificationLinkFor } from "../app/utils/permissions";
+import { useT } from "../i18n";
 
 const POLL_MS = 30 * 1000;
 
-const timeAgo = (iso) => {
+const timeAgo = (iso, t, locale) => {
   const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (seconds < 60) return "just now";
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  if (seconds < 60) return t("notifications.justNow");
+  if (seconds < 3600) return t("notifications.minutesAgo", { n: Math.floor(seconds / 60) });
+  if (seconds < 86400) return t("notifications.hoursAgo", { n: Math.floor(seconds / 3600) });
+  return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
 };
 
 const readUser = () => {
@@ -32,6 +33,7 @@ const readUser = () => {
 
 export default function NotificationBell() {
   const router = useRouter();
+  const { t, locale } = useT();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [unread, setUnread] = useState(0);
@@ -98,7 +100,7 @@ export default function NotificationBell() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="app-focus relative flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text)]"
-        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        aria-label={unread ? t("notifications.unread", { count: unread }) : t("notifications.title")}
       >
         <FiBell size={17} />
         {unread > 0 && (
@@ -111,18 +113,18 @@ export default function NotificationBell() {
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-lg sm:w-96">
           <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
-            <p className="text-sm font-black text-[var(--color-text)]">Notifications</p>
+            <p className="text-sm font-black text-[var(--color-text)]">{t("notifications.title")}</p>
             {unread > 0 && (
               <button type="button" onClick={markAll}
                 className="flex items-center gap-1 text-xs font-bold text-[var(--color-primary)] hover:underline">
-                <FiCheck size={12} /> Mark all as read
+                <FiCheck size={12} /> {t("notifications.markAll")}
               </button>
             )}
           </div>
 
           <div className="max-h-96 overflow-y-auto">
             {items.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-[var(--color-muted)]">You&apos;re all caught up.</p>
+              <p className="px-4 py-10 text-center text-sm text-[var(--color-muted)]">{t("notifications.empty")}</p>
             ) : (
               items.map((n) => (
                 <button
@@ -135,7 +137,7 @@ export default function NotificationBell() {
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-[var(--color-text)]">{n.title}</span>
                     {n.message && <span className="mt-0.5 block truncate text-xs text-[var(--color-muted)]">{n.message}</span>}
-                    <span className="mt-1 block text-[11px] text-[var(--color-faint)]">{timeAgo(n.createdAt)}</span>
+                    <span className="mt-1 block text-[11px] text-[var(--color-faint)]">{timeAgo(n.createdAt, t, locale)}</span>
                   </span>
                 </button>
               ))

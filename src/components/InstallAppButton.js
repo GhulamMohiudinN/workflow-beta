@@ -12,9 +12,11 @@
 import { useEffect, useState } from "react";
 import { FiDownload } from "react-icons/fi";
 import { toast } from "./Toast";
+import { t as translateNow, useT } from "../i18n";
 
 export default function InstallAppButton() {
   const [promptEvent, setPromptEvent] = useState(null);
+  const { t } = useT();
 
   useEffect(() => {
     // Already running as the installed app: nothing to offer.
@@ -27,7 +29,7 @@ export default function InstallAppButton() {
     };
     const onInstalled = () => {
       setPromptEvent(null);
-      toast.success("Iris Monde is installed. Open it from your desktop or Start menu.");
+      toast.success(translateNow("install.installed"));
     };
 
     window.addEventListener("beforeinstallprompt", onPrompt);
@@ -52,9 +54,9 @@ export default function InstallAppButton() {
       type="button"
       onClick={install}
       className="app-focus hidden items-center gap-1.5 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-bold text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] sm:flex"
-      title="Install Iris Monde as a desktop app"
+      title={t("install.title")}
     >
-      <FiDownload size={14} /> Install app
+      <FiDownload size={14} /> {t("install.button")}
     </button>
   );
 }

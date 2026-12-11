@@ -4,14 +4,17 @@
  * Matches the blue design system (var(--color-primary)).
  */
 import { FiCheckCircle, FiUsers, FiLayers, FiShield, FiCpu } from "react-icons/fi";
+import { useT } from "../../i18n";
 
 const BENEFITS = [
-  { icon: FiCheckCircle, title: "Get Started in Minutes",   desc: "Set up your company workspace instantly" },
-  { icon: FiUsers,       title: "Unlimited Team Members",   desc: "Add your entire team with role-based access" },
-  { icon: FiLayers,      title: "Unlimited Workflows",      desc: "Create as many processes as you need" },
+  { icon: FiCheckCircle, title: "auth.panel.b1Title", desc: "auth.panel.b1Text" },
+  { icon: FiUsers,       title: "auth.panel.b2Title", desc: "auth.panel.b2Text" },
+  { icon: FiLayers,      title: "auth.panel.b3Title", desc: "auth.panel.b3Text" },
 ];
 
-export default function AuthPanel({ subtitle = "Enterprise Workflow Platform" }) {
+export default function AuthPanel({ subtitle }) {
+  const { t } = useT();
+  subtitle = subtitle || t("auth.panel.subtitle");
   return (
     <div className="hidden lg:flex flex-1 bg-linear-to-br from-slate-50 via-blue-50 to-indigo-100">
       <div className="flex flex-col items-center justify-center w-full p-8">
@@ -34,8 +37,8 @@ export default function AuthPanel({ subtitle = "Enterprise Workflow Platform" })
                   <Icon className="h-4 w-4 text-[var(--color-primary)]" />
                 </div>
                 <div>
-                  <h4 className="font-black text-[var(--color-text)] text-sm">{title}</h4>
-                  <p className="text-xs text-[var(--color-muted)] font-medium">{desc}</p>
+                  <h4 className="font-black text-[var(--color-text)] text-sm">{t(title)}</h4>
+                  <p className="text-xs text-[var(--color-muted)] font-medium">{t(desc)}</p>
                 </div>
               </div>
             ))}
@@ -45,17 +48,15 @@ export default function AuthPanel({ subtitle = "Enterprise Workflow Platform" })
           <div className="flex items-center justify-center gap-4 pt-2 border-t border-[var(--color-border)]">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
               <FiShield className="h-3.5 w-3.5 text-[var(--color-primary)]" />
-              Isolated Workspaces
+              {t("auth.panel.isolated")}
             </div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
               <FiCpu className="h-3.5 w-3.5 text-[var(--color-primary)]" />
-              MongoDB Encrypted
+              {t("auth.panel.encrypted")}
             </div>
           </div>
           <div className="text-xs">
-            Each company gets a completely isolated, secure workspace
-
-
+            {t("auth.panel.isolatedText")}
           </div>
         </div>
       </div>
