@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../../i18n/tr";
 import { useEffect, useState, Suspense, useRef, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FaBuilding } from "react-icons/fa";
@@ -180,7 +181,7 @@ function TimezoneSelect({ value, onChange, error }) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search timezone or offset…"
+                placeholder={tr("Search timezone or offset…")}
                 className="w-full pl-9 pr-8 py-2 text-sm border border-[var(--color-border)] rounded-lg outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-blue-100 transition-all"
               />
               {query && (
@@ -188,7 +189,7 @@ function TimezoneSelect({ value, onChange, error }) {
                   type="button"
                   onClick={() => setQuery("")}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  aria-label="Clear search"
+                  aria-label={tr("Clear search")}
                 >
                   <FiX className="h-3.5 w-3.5" />
                 </button>
@@ -203,9 +204,7 @@ function TimezoneSelect({ value, onChange, error }) {
             role="listbox"
           >
             {filtered.length === 0 ? (
-              <li className="px-4 py-6 text-center text-sm text-gray-400 font-medium">
-                No timezones match &quot;{query}&quot;
-              </li>
+              <li className="px-4 py-6 text-center text-sm text-gray-400 font-medium">{tr("No timezones match \"{0}\"", [query])}</li>
             ) : (
               filtered.map((tz) => (
                 <li
@@ -230,9 +229,8 @@ function TimezoneSelect({ value, onChange, error }) {
 
           {/* Footer count */}
           <div className="px-4 py-2 border-t border-[var(--color-border)] bg-[var(--color-surface-hover)]">
-            <p className="text-[11px] text-gray-400 font-medium">
-              {filtered.length} timezone{filtered.length !== 1 ? "s" : ""}
-              {query ? ` matching "${query}"` : " available"}
+            <p className="text-[11px] text-gray-400 font-medium">{tr(filtered.length !== 1 ? "{0} timezones" : "{0} timezone", [filtered.length])}
+              {query ? tr(" matching \"{0}\"", [query]) : tr(" available")}
             </p>
           </div>
         </div>
@@ -293,7 +291,7 @@ function CompanySetupContent() {
           const data = await authAPI.verifyEmail(token);
           toast.success(
             data?.message ||
-              "Email verified successfully! Please complete your Iris Monde Workspace setup.",
+              tr("Email verified successfully! Please complete your Iris Monde Workspace setup."),
           );
           setVerificationError(null);
           setVerifying(false);
@@ -417,7 +415,7 @@ function CompanySetupContent() {
           console.log("Workspace creation response:", response);
 
           setLoading(false);
-          toast.success("Iris Monde Workspace created successfully!");
+          toast.success(tr("Iris Monde Workspace created successfully!"));
           router.push("/login");
 
         } catch (err) {
@@ -446,8 +444,8 @@ function CompanySetupContent() {
     <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
       <div className="text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-2 border-[var(--color-border)] border-t-[var(--color-primary)] mx-auto mb-4"></div>
-        <h2 className="text-xl font-black text-[var(--color-text)] mb-2">Verifying your email...</h2>
-        <p className="text-[var(--color-muted)] font-medium">Please wait while we verify your email address.</p>
+        <h2 className="text-xl font-black text-[var(--color-text)] mb-2">{tr("Verifying your email...")}</h2>
+        <p className="text-[var(--color-muted)] font-medium">{tr("Please wait while we verify your email address.")}</p>
       </div>
     </div>
   ) : verificationError ? (
@@ -455,21 +453,19 @@ function CompanySetupContent() {
       <div className="text-center max-w-md mx-auto px-4">
         <div className="bg-white border border-[var(--color-border)] rounded-xl p-6 shadow-[var(--shadow-card)] mb-6">
           <FiAlertCircle className="h-12 w-12 text-[var(--color-danger)] mx-auto mb-4" />
-          <h2 className="text-xl font-black text-[var(--color-text)] mb-2">Verification Failed</h2>
+          <h2 className="text-xl font-black text-[var(--color-text)] mb-2">{tr("Verification Failed")}</h2>
           <p className="text-[var(--color-muted)] font-medium mb-4">{verificationError}</p>
           <div className="space-y-3">
             <button
               onClick={() => {
                 setVerificationError(null); setVerifying(true);
                 authAPI.verifyEmail(token)
-                  .then(() => { toast.success("Email verified!"); setVerifying(false); setIsReady(true); })
+                  .then(() => { toast.success(tr("Email verified!")); setVerifying(false); setIsReady(true); })
                   .catch((error) => { setVerificationError(error.response?.data?.message || error.message || "Verification failed again."); setVerifying(false); });
               }}
               className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-2.5 px-4 rounded-lg font-semibold transition-colors"
-            >Try Again</button>
-            <button onClick={() => router.push("/signup")} className="w-full bg-[var(--color-bg-soft)] text-[var(--color-muted)] py-2.5 px-4 rounded-lg font-semibold hover:bg-[var(--color-border)] transition-colors">
-              Back to Signup
-            </button>
+            >{tr("Try Again")}</button>
+            <button onClick={() => router.push("/signup")} className="w-full bg-[var(--color-bg-soft)] text-[var(--color-muted)] py-2.5 px-4 rounded-lg font-semibold hover:bg-[var(--color-border)] transition-colors">{tr("Back to Signup")}</button>
           </div>
         </div>
       </div>
@@ -482,13 +478,13 @@ function CompanySetupContent() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="Iris Monde" className="h-9 w-9 rounded-[7px] object-contain" />
+              <img src="/logo.png" alt={tr("Iris Monde")} className="h-9 w-9 rounded-[7px] object-contain" />
               <div>
-                <h1 className="text-lg font-black text-[var(--color-text)] leading-tight">Iris Monde</h1>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)] leading-tight">Workspace · Company Setup</p>
+                <h1 className="text-lg font-black text-[var(--color-text)] leading-tight">{tr("Iris Monde")}</h1>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)] leading-tight">{tr("Workspace · Company Setup")}</p>
               </div>
             </div>
-            <div className="text-sm font-semibold text-[var(--color-muted)]">Step {currentStep} of {totalSteps}</div>
+            <div className="text-sm font-semibold text-[var(--color-muted)]">{tr("Step {0} of {1}", [currentStep, totalSteps])}</div>
           </div>
           {/* Progress Bar */}
           <div className="mt-3">
@@ -503,16 +499,16 @@ function CompanySetupContent() {
         {/* Step Headers */}
         <div className="mb-8 text-center">
           <h2 className="text-2xl font-black text-[var(--color-text)] mb-2">
-            {currentStep === 1 && "Company Information"}
-            {currentStep === 2 && "Company Details"}
-            {currentStep === 3 && "Workflow Setup"}
-            {currentStep === 4 && "Team Configuration"}
+            {currentStep === 1 && tr("Company Information")}
+            {currentStep === 2 && tr("Company Details")}
+            {currentStep === 3 && tr("Workflow Setup")}
+            {currentStep === 4 && tr("Team Configuration")}
           </h2>
           <p className="text-[var(--color-muted)] font-medium text-sm">
-            {currentStep === 1 && "Tell us about your company"}
-            {currentStep === 2 && "Complete your company profile"}
-            {currentStep === 3 && "Configure your workflow preferences"}
-            {currentStep === 4 && "Set up your team and notifications"}
+            {currentStep === 1 && tr("Tell us about your company")}
+            {currentStep === 2 && tr("Complete your company profile")}
+            {currentStep === 3 && tr("Configure your workflow preferences")}
+            {currentStep === 4 && tr("Set up your team and notifications")}
           </p>
         </div>
 
@@ -524,9 +520,7 @@ function CompanySetupContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Company Name *
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Company Name *")}</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <FaBuilding className="h-5 w-5 text-gray-400" />
@@ -536,19 +530,17 @@ function CompanySetupContent() {
                       name="companyName"
                       {...register("companyName")}
                       className="pl-10 block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
-                      placeholder="Enter company name"
+                      placeholder={tr("Enter company name")}
                       required
                     />
                   </div>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.companyName?.message}
+                    {tr(errors.companyName?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Company Type *
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Company Type *")}</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <FiBriefcase className="h-5 w-5 text-gray-400" />
@@ -559,23 +551,21 @@ function CompanySetupContent() {
                       className="pl-10 block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
                       required
                     >
-                      <option value="">Select company type</option>
+                      <option value="">{tr("Select company type")}</option>
                       {COMPANY_TYPES.map((type) => (
                         <option key={type} value={type}>
-                          {type}
+                          {tr(type)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.companyType?.message}
+                    {tr(errors.companyType?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Industry *
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Industry *")}</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <FiTrendingUp className="h-5 w-5 text-gray-400" />
@@ -586,23 +576,21 @@ function CompanySetupContent() {
                       className="pl-10 block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
                       required
                     >
-                      <option value="">Select industry</option>
+                      <option value="">{tr("Select industry")}</option>
                       {INDUSTRIES.map((industry) => (
                         <option key={industry} value={industry}>
-                          {industry}
+                          {tr(industry)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.industry?.message}
+                    {tr(errors.industry?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Company Email *
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Company Email *")}</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <FiHash className="h-5 w-5 text-gray-400" />
@@ -617,14 +605,12 @@ function CompanySetupContent() {
                     />
                   </div>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.companyEmail?.message}
+                    {tr(errors.companyEmail?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Phone Number
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Phone Number")}</label>
                   <input
                     type="tel"
                     name="phoneNumber"
@@ -633,14 +619,12 @@ function CompanySetupContent() {
                     placeholder="+1 (555) 123-4567"
                   />
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.phoneNumber?.message}
+                    {tr(errors.phoneNumber?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Website
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Website")}</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <FiGlobe className="h-5 w-5 text-gray-400" />
@@ -654,14 +638,12 @@ function CompanySetupContent() {
                     />
                   </div>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.website?.message}
+                    {tr(errors.website?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Year Founded
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Year Founded")}</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <FiCalendar className="h-5 w-5 text-gray-400" />
@@ -677,7 +659,7 @@ function CompanySetupContent() {
                     />
                   </div>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.foundedYear?.message}
+                    {tr(errors.foundedYear?.message)}
                   </p>
                 </div>
               </div>
@@ -689,9 +671,7 @@ function CompanySetupContent() {
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Employee Count *
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Employee Count *")}</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <FiUsers className="h-5 w-5 text-gray-400" />
@@ -702,23 +682,19 @@ function CompanySetupContent() {
                       className="pl-10 block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
                       required
                     >
-                      <option value="">Select range</option>
+                      <option value="">{tr("Select range")}</option>
                       {EMPLOYEE_RANGES.map((range) => (
-                        <option key={range} value={range}>
-                          {range} employees
-                        </option>
+                        <option key={range} value={range}>{tr("{0} employees", [range])}</option>
                       ))}
                     </select>
                   </div>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.employeeCount?.message}
+                    {tr(errors.employeeCount?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Headquarters Location *
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Headquarters Location *")}</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <FiMapPin className="h-5 w-5 text-gray-400" />
@@ -728,79 +704,71 @@ function CompanySetupContent() {
                       name="headquarters"
                       {...register("headquarters")}
                       className="pl-10 block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
-                      placeholder="City, Country"
+                      placeholder={tr("City, Country")}
                       required
                     />
                   </div>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.headquarters?.message}
+                    {tr(errors.headquarters?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Timezone
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Timezone")}</label>
                   <TimezoneSelect
                     value={watch("timezone")}
                     onChange={(tz) => setValue("timezone", tz, { shouldValidate: true, shouldDirty: true })}
                     error={!!errors.timezone}
                   />
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.timezone?.message}
+                    {tr(errors.timezone?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Primary Currency *
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Primary Currency *")}</label>
                   <select
                     name="currency"
                     {...register("currency")}
                     className="block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
                   >
-                    <option value="USD">USD ($)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="GBP">GBP (£)</option>
-                    <option value="CAD">CAD (C$)</option>
-                    <option value="AUD">AUD (A$)</option>
-                    <option value="INR">INR (₹)</option>
+                    <option value="USD">{tr("USD ($)")}</option>
+                    <option value="EUR">{tr("EUR (€)")}</option>
+                    <option value="GBP">{tr("GBP (£)")}</option>
+                    <option value="CAD">{tr("CAD (C$)")}</option>
+                    <option value="AUD">{tr("AUD (A$)")}</option>
+                    <option value="INR">{tr("INR (₹)")}</option>
                   </select>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.currency?.message}
+                    {tr(errors.currency?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Tax ID / VAT Number
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Tax ID / VAT Number")}</label>
                   <input
                     type="text"
                     name="taxId"
                     {...register("taxId")}
                     className="block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
-                    placeholder="Enter tax identification number"
+                    placeholder={tr("Enter tax identification number")}
                   />
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.taxId?.message}
+                    {tr(errors.taxId?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Company Registration Number
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Company Registration Number")}</label>
                   <input
                     type="text"
                     name="registrationNumber"
                     {...register("registrationNumber")}
                     className="block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
-                    placeholder="Enter registration number"
+                    placeholder={tr("Enter registration number")}
                   />
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.registrationNumber?.message}
+                    {tr(errors.registrationNumber?.message)}
                   </p>
                 </div>
               </div>
@@ -809,9 +777,7 @@ function CompanySetupContent() {
                 <div className="flex items-start space-x-3">
                   <FiShield className="h-5 w-5 text-[var(--color-primary)] mt-0.5" />
                   <div>
-                    <p className="text-sm text-gray-700">
-                      Your company information is stored securely with enterprise-grade encryption.
-                    </p>
+                    <p className="text-sm text-gray-700">{tr("Your company information is stored securely with enterprise-grade encryption.")}</p>
                   </div>
                 </div>
               </div>
@@ -822,9 +788,7 @@ function CompanySetupContent() {
           {currentStep === 3 && (
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-4">
-                  What types of workflows will you be managing? *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-4">{tr("What types of workflows will you be managing? *")}</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {workflowTypes.map((type) => (
                     <div
@@ -850,7 +814,7 @@ function CompanySetupContent() {
                         )}
                       </div>
                       <span className="text-sm font-medium text-gray-700">
-                        {type}
+                        {tr(type)}
                       </span>
                     </div>
                   ))}
@@ -860,28 +824,24 @@ function CompanySetupContent() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Expected number of workflows
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Expected number of workflows")}</label>
                   <select
                     {...register("expectedWorkflows")}
                     className="block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
                   >
-                    <option value="">Select range</option>
-                    <option value="1-10">1-10 workflows</option>
-                    <option value="11-50">11-50 workflows</option>
-                    <option value="51-200">51-200 workflows</option>
-                    <option value="200+">200+ workflows</option>
+                    <option value="">{tr("Select range")}</option>
+                    <option value="1-10">{tr("1-10 workflows")}</option>
+                    <option value="11-50">{tr("11-50 workflows")}</option>
+                    <option value="51-200">{tr("51-200 workflows")}</option>
+                    <option value="200+">{tr("200+ workflows")}</option>
                   </select>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.expectedWorkflows?.message}
+                    {tr(errors.expectedWorkflows?.message)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Automation Priority
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Automation Priority")}</label>
                   <div className="flex space-x-4">
                     {['low', 'medium', 'high'].map((level) => (
                       <label key={level} className="flex items-center">
@@ -910,30 +870,26 @@ function CompanySetupContent() {
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Initial Team Size
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Initial Team Size")}</label>
                   <select
                     name="initialTeamSize"
                     {...register("initialTeamSize")}
                     className="block w-full border border-gray-300 rounded-lg py-3 px-4 focus:ring-2 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition-all duration-200"
                   >
-                    <option value="1">Just me (Admin)</option>
-                    <option value="2-5">2-5 team members</option>
-                    <option value="6-20">6-20 team members</option>
-                    <option value="21-50">21-50 team members</option>
-                    <option value="50+">50+ team members</option>
+                    <option value="1">{tr("Just me (Admin)")}</option>
+                    <option value="2-5">{tr("2-5 team members")}</option>
+                    <option value="6-20">{tr("6-20 team members")}</option>
+                    <option value="21-50">{tr("21-50 team members")}</option>
+                    <option value="50+">{tr("50+ team members")}</option>
                   </select>
                   <p className="text-red-500 text-sm mt-2">
-                    {errors.initialTeamSize?.message}
+                    {tr(errors.initialTeamSize?.message)}
                   </p>
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-4">
-                  Notification Preferences
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-4">{tr("Notification Preferences")}</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {Object.entries(notificationPreferences || {}).map(
                     ([channel, enabled]) => (
@@ -958,10 +914,10 @@ function CompanySetupContent() {
                               {channel}
                             </p>
                             <p className="text-xs text-gray-500">
-                              {channel === "email" && "Email notifications"}
-                              {channel === "slack" && "Slack notifications"}
-                              {channel === "teams" && "Microsoft Teams"}
-                              {channel === "inApp" && "In-app notifications"}
+                              {channel === "email" && tr("Email notifications")}
+                              {channel === "slack" && tr("Slack notifications")}
+                              {channel === "teams" && tr("Microsoft Teams")}
+                              {channel === "inApp" && tr("In-app notifications")}
                             </p>
                           </div>
                         </div>
@@ -988,11 +944,7 @@ function CompanySetupContent() {
                 <div className="flex items-start space-x-3">
                   <FiHelpCircle className="h-5 w-5 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-sm text-gray-700">
-                      Don&apos;t worry about getting everything perfect now. You
-                      can always invite more team members, change notification
-                      settings, and add new workflows from your dashboard later.
-                    </p>
+                    <p className="text-sm text-gray-700">{tr("Don't worry about getting everything perfect now. You can always invite more team members, change notification settings, and add new workflows from your dashboard later.")}</p>
                   </div>
                 </div>
               </div>
@@ -1011,9 +963,7 @@ function CompanySetupContent() {
                   : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
               }`}
             >
-              <FiArrowLeft className="w-4 h-4" />
-              Previous
-            </button>
+              <FiArrowLeft className="w-4 h-4" />{tr("Previous")}</button>
 
             <button
               type="button"
@@ -1023,18 +973,12 @@ function CompanySetupContent() {
             >
               {loading ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Setting up...
-                </>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>{tr("Setting up...")}</>
               ) : currentStep === totalSteps ? (
-                <>
-                  Complete Setup
-                  <FiCheck className="w-4 h-4" />
+                <>{tr("Complete Setup")}<FiCheck className="w-4 h-4" />
                 </>
               ) : (
-                <>
-                  Next Step
-                  <FiArrowRight className="w-4 h-4" />
+                <>{tr("Next Step")}<FiArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
@@ -1062,10 +1006,10 @@ function CompanySetupContent() {
                     step === currentStep ? "text-[var(--color-primary)]" : "text-gray-500"
                   }`}
                 >
-                  {step === 1 && "Basic Info"}
-                  {step === 2 && "Details"}
-                  {step === 3 && "Workflows"}
-                  {step === 4 && "Team"}
+                  {step === 1 && tr("Basic Info")}
+                  {step === 2 && tr("Details")}
+                  {step === 3 && tr("Workflows")}
+                  {step === 4 && tr("Team")}
                 </span>
               </div>
             ))}
@@ -1075,12 +1019,8 @@ function CompanySetupContent() {
 
       <footer className="mt-12 py-6 border-t border-gray-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-sm text-gray-500">
-            Your data is securely stored with enterprise encryption.
-          </p>
-          <p className="mt-2 text-xs text-gray-400">
-            Iris Monde Workspace • Enterprise Workflow Management Platform
-          </p>
+          <p className="text-sm text-gray-500">{tr("Your data is securely stored with enterprise encryption.")}</p>
+          <p className="mt-2 text-xs text-gray-400">{tr("Iris Monde Workspace • Enterprise Workflow Management Platform")}</p>
         </div>
       </footer>
     </div>
@@ -1089,7 +1029,7 @@ function CompanySetupContent() {
 
 export default function CompanySetupPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>{tr("Loading...")}</div>}>
       <CompanySetupContent />
     </Suspense>
   );

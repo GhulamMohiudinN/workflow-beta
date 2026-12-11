@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../../i18n/tr";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -42,7 +43,7 @@ export default function ForgotPasswordPage() {
         <div className="bg-white rounded-xl shadow-[var(--shadow-popover)] border border-[var(--color-border)] p-8">
           {/* Logo */}
           <div className="flex justify-center mb-6">
-            <img src="/logo.png" alt="Iris Monde Workspace" className="h-14 w-14 rounded-[7px] object-contain shadow-md" />
+            <img src="/logo.png" alt={tr("Iris Monde Workspace")} className="h-14 w-14 rounded-[7px] object-contain shadow-md" />
           </div>
 
           <div className="text-center mb-8">

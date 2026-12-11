@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../../i18n/tr";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -66,7 +67,7 @@ export default function EditTemplatePage() {
             })),
           });
         } else {
-          setError(result.error || "Failed to load template");
+          setError(result.error || tr("Failed to load template"));
         }
       } catch (err) {
         setError(err.message);
@@ -119,10 +120,10 @@ export default function EditTemplatePage() {
   };
 
   const handleSave = async () => {
-    if (!formData.name)     { setError("Template name is required"); return; }
-    if (!formData.category) { setError("Category is required");      return; }
+    if (!formData.name)     { setError(tr("Template name is required")); return; }
+    if (!formData.category) { setError(tr("Category is required"));      return; }
     if (formData.steps.some((s) => !s.title)) {
-      setError("All steps must have a title");
+      setError(tr("All steps must have a title"));
       return;
     }
     setIsSaving(true);
@@ -134,7 +135,7 @@ export default function EditTemplatePage() {
         setSuccess(true);
         setTimeout(() => router.push(`/templates/${id}`), 1200);
       } else {
-        setError(result.error || "Failed to update template");
+        setError(result.error || tr("Failed to update template"));
       }
     } catch (err) {
       setError(err.message);
@@ -149,7 +150,7 @@ export default function EditTemplatePage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-100 border-t-[var(--color-primary)]" />
-          <p className="text-sm font-semibold text-[var(--color-muted)]">Loading template...</p>
+          <p className="text-sm font-semibold text-[var(--color-muted)]">{tr("Loading template...")}</p>
         </div>
       </div>
     );
@@ -165,10 +166,8 @@ export default function EditTemplatePage() {
             href={`/templates/${id}`}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors mb-2"
           >
-            <FiArrowLeft className="h-4 w-4" />
-            Back to Template
-          </Link>
-          <h1 className="text-2xl font-black text-[var(--color-text)]">Edit Template</h1>
+            <FiArrowLeft className="h-4 w-4" />{tr("Back to Template")}</Link>
+          <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Edit Template")}</h1>
         </div>
 
         <button
@@ -179,9 +178,7 @@ export default function EditTemplatePage() {
           {isSaving
             ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
             : <FiSave className="h-4 w-4" />
-          }
-          Save Changes
-        </button>
+          }{tr("Save Changes")}</button>
       </div>
 
       {/* ── Alerts ──────────────────────────────────────────────────────────── */}
@@ -201,7 +198,7 @@ export default function EditTemplatePage() {
       {success && (
         <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 mb-6">
           <FiCheck className="h-5 w-5 text-emerald-600 shrink-0" />
-          <p className="text-sm font-semibold text-emerald-700">Template updated successfully! Redirecting…</p>
+          <p className="text-sm font-semibold text-emerald-700">{tr("Template updated successfully! Redirecting…")}</p>
         </div>
       )}
 
@@ -213,58 +210,56 @@ export default function EditTemplatePage() {
           <div className="bg-white/90 rounded-xl border border-[var(--color-border)] shadow-[var(--shadow-card)]">
             <div className="px-6 py-4 border-b border-[var(--color-border)]">
               <h2 className="flex items-center gap-2 text-sm font-black text-[var(--color-text)]">
-                <FiSettings className="h-4 w-4 text-[var(--color-primary)]" />
-                Basic Details
-              </h2>
+                <FiSettings className="h-4 w-4 text-[var(--color-primary)]" />{tr("Basic Details")}</h2>
             </div>
 
             <div className="p-6 space-y-5">
               <div>
-                <label className={labelClass}>Template Name</label>
+                <label className={labelClass}>{tr("Template Name")}</label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleInputChange("name", e.target.value)}
                   className={fieldClass}
-                  placeholder="e.g. Q4 Onboarding"
+                  placeholder={tr("e.g. Q4 Onboarding")}
                 />
               </div>
 
               <div>
-                <label className={labelClass}>Category</label>
+                <label className={labelClass}>{tr("Category")}</label>
                 <select
                   value={formData.category}
                   onChange={(e) => handleInputChange("category", e.target.value)}
                   className={fieldClass}
                 >
-                  <option value="">Select Category</option>
+                  <option value="">{tr("Select Category")}</option>
                   {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>{tr(c)}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className={labelClass}>Status</label>
+                <label className={labelClass}>{tr("Status")}</label>
                 <select
                   value={formData.status}
                   onChange={(e) => handleInputChange("status", e.target.value)}
                   className={fieldClass}
                 >
-                  <option value="draft">Draft (Hidden from Library)</option>
-                  <option value="active">Active (Available to use)</option>
-                  <option value="archived">Archived</option>
+                  <option value="draft">{tr("Draft (Hidden from Library)")}</option>
+                  <option value="active">{tr("Active (Available to use)")}</option>
+                  <option value="archived">{tr("Archived")}</option>
                 </select>
               </div>
 
               <div>
-                <label className={labelClass}>Description</label>
+                <label className={labelClass}>{tr("Description")}</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => handleInputChange("description", e.target.value)}
                   rows={4}
                   className={`${fieldClass} resize-none`}
-                  placeholder="Describe the purpose of this template…"
+                  placeholder={tr("Describe the purpose of this template…")}
                 />
               </div>
             </div>
@@ -276,24 +271,20 @@ export default function EditTemplatePage() {
           <div className="bg-white/90 rounded-xl border border-[var(--color-border)] shadow-[var(--shadow-card)]">
             <div className="px-6 py-4 border-b border-[var(--color-border)] flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-black text-[var(--color-text)]">
-                <FiLayers className="h-4 w-4 text-[var(--color-secondary)]" />
-                Predefined Steps
-              </h2>
+                <FiLayers className="h-4 w-4 text-[var(--color-secondary)]" />{tr("Predefined Steps")}</h2>
               <button
                 onClick={addStep}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-primary)] border border-blue-200 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors"
               >
-                <FiPlus className="h-3.5 w-3.5" />
-                Add Step
-              </button>
+                <FiPlus className="h-3.5 w-3.5" />{tr("Add Step")}</button>
             </div>
 
             <div className="p-6 space-y-4">
               {formData.steps.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-12 border-2 border-dashed border-[var(--color-border)] rounded-xl text-[var(--color-muted)]">
                   <FiLayers className="h-8 w-8 mb-2 opacity-40" />
-                  <p className="text-sm font-semibold">No steps defined yet</p>
-                  <p className="text-xs mt-1">Click &quot;Add Step&quot; to get started</p>
+                  <p className="text-sm font-semibold">{tr("No steps defined yet")}</p>
+                  <p className="text-xs mt-1">{tr("Click \"Add Step\" to get started")}</p>
                 </div>
               )}
 
@@ -308,7 +299,7 @@ export default function EditTemplatePage() {
                       onClick={() => moveStep(index, -1)}
                       disabled={index === 0}
                       className="text-[var(--color-faint)] hover:text-[var(--color-primary)] disabled:opacity-30 transition-colors"
-                      aria-label="Move step up"
+                      aria-label={tr("Move step up")}
                     >
                       <FiChevronUp size={18} />
                     </button>
@@ -319,7 +310,7 @@ export default function EditTemplatePage() {
                       onClick={() => moveStep(index, 1)}
                       disabled={index === formData.steps.length - 1}
                       className="text-[var(--color-faint)] hover:text-[var(--color-primary)] disabled:opacity-30 transition-colors"
-                      aria-label="Move step down"
+                      aria-label={tr("Move step down")}
                     >
                       <FiChevronDown size={18} />
                     </button>
@@ -330,14 +321,14 @@ export default function EditTemplatePage() {
                     <div className="flex gap-2">
                       <input
                         type="text"
-                        placeholder="Step title *"
+                        placeholder={tr("Step title *")}
                         value={step.title}
                         onChange={(e) => handleStepChange(index, "title", e.target.value)}
                         className={`${fieldClass} flex-1`}
                       />
                       <input
                         type="text"
-                        placeholder="e.g. 2 hours"
+                        placeholder={tr("e.g. 2 hours")}
                         value={step.timeEstimate}
                         onChange={(e) => handleStepChange(index, "timeEstimate", e.target.value)}
                         className={`${fieldClass} w-32`}
@@ -345,13 +336,13 @@ export default function EditTemplatePage() {
                       <button
                         onClick={() => removeStep(index)}
                         className="p-2 text-red-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors"
-                        aria-label="Remove step"
+                        aria-label={tr("Remove step")}
                       >
                         <FiTrash2 size={15} />
                       </button>
                     </div>
                     <textarea
-                      placeholder="Step description…"
+                      placeholder={tr("Step description…")}
                       value={step.description}
                       onChange={(e) => handleStepChange(index, "description", e.target.value)}
                       rows={2}

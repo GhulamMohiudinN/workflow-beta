@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../i18n/tr";
 import { useEffect, useMemo, useState } from "react";
 import { workspaceRoleOf } from "../utils/permissions";
 import Link from "next/link";
@@ -28,35 +29,35 @@ import { Button } from "../../components/Button";
 import { Card, CardContent } from "../../components/Card";
 
 const STATUS_OPTIONS = [
-  { value: "all", label: "All Status" },
-  { value: "active", label: "Active" },
-  { value: "draft", label: "Draft" },
-  { value: "archived", label: "Archived" },
+  { value: "all", get label() { return tr("All Status"); } },
+  { value: "active", get label() { return tr("Active"); } },
+  { value: "draft", get label() { return tr("Draft"); } },
+  { value: "archived", get label() { return tr("Archived"); } },
 ];
 
 const CATEGORY_TABS = [
-  { value: "all", label: "All Templates" },
-  { value: "Onboarding", label: "Onboarding" },
+  { value: "all", get label() { return tr("All Templates"); } },
+  { value: "Onboarding", get label() { return tr("Onboarding"); } },
   { value: "HR", label: "HR" },
-  { value: "Finance", label: "Finance" },
+  { value: "Finance", get label() { return tr("Finance"); } },
   { value: "IT", label: "IT" },
-  { value: "Operations", label: "Operations" },
-  { value: "Legal", label: "Legal" },
+  { value: "Operations", get label() { return tr("Operations"); } },
+  { value: "Legal", get label() { return tr("Legal"); } },
 ];
 
 const statusMeta = {
   active: {
-    label: "Active",
+    get label() { return tr("Active"); },
     variant: "success",
     className: "bg-emerald-100 text-emerald-700",
   },
   draft: {
-    label: "Draft",
+    get label() { return tr("Draft"); },
     variant: "outline",
     className: "bg-slate-100 text-slate-700",
   },
   archived: {
-    label: "Archived",
+    get label() { return tr("Archived"); },
     variant: "outline",
     className: "bg-slate-100 text-slate-700",
   },
@@ -146,7 +147,7 @@ export default function TemplatesPage() {
         });
 
         if (!result.success) {
-          setError(result.error || "Failed to load templates");
+          setError(result.error || tr("Failed to load templates"));
           setTemplates([]);
           return;
         }
@@ -171,7 +172,7 @@ export default function TemplatesPage() {
         );
       } catch (err) {
         console.error("Unexpected error fetching templates:", err);
-        setError("An unexpected error occurred. Please refresh the page.");
+        setError(tr("An unexpected error occurred. Please refresh the page."));
         setTemplates([]);
       } finally {
         setIsLoading(false);
@@ -207,30 +208,30 @@ export default function TemplatesPage() {
 
     return [
       {
-        title: "Total Templates",
+        title: tr("Total Templates"),
         value: analytics?.total ?? templates.length,
-        detail: "Reusable workflows",
+        detail: tr("Reusable workflows"),
         icon: FiCopy,
         tone: "cyan",
       },
       {
-        title: "Active Library",
+        title: tr("Active Library"),
         value: activeCount,
-        detail: "Ready to launch",
+        detail: tr("Ready to launch"),
         icon: FiCheckCircle,
         tone: "emerald",
       },
       {
-        title: "Standard Steps",
+        title: tr("Standard Steps"),
         value: totalSteps,
-        detail: "Across templates",
+        detail: tr("Across templates"),
         icon: FiLayers,
         tone: "teal",
       },
       {
-        title: "Categories",
+        title: tr("Categories"),
         value: categories,
-        detail: "Workflow families",
+        detail: tr("Workflow families"),
         icon: FiBarChart2,
         tone: "slate",
       },
@@ -250,7 +251,7 @@ export default function TemplatesPage() {
       );
       setDeleteConfirm(null);
     } else {
-      setError(result.error || "Failed to delete template");
+      setError(result.error || tr("Failed to delete template"));
     }
 
     setIsDeleting(false);
@@ -266,22 +267,16 @@ export default function TemplatesPage() {
 
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-[var(--color-text)]">
-            Process Templates
-          </h1>
-          <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">
-            Accelerate the team with reusable workflow structures.
-          </p>
+          <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Process Templates")}</h1>
+          <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">{tr("Accelerate the team with reusable workflow structures.")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/processes/new">
-            <Button variant="outline" icon={FiPlus}>
-              New Blank Process
-            </Button>
+            <Button variant="outline" icon={FiPlus}>{tr("New Blank Process")}</Button>
           </Link>
           <Link href="/processes/new">
-            <Button icon={FiCopy}>Create from Template</Button>
+            <Button icon={FiCopy}>{tr("Create from Template")}</Button>
           </Link>
         </div>
       </div>
@@ -320,7 +315,7 @@ export default function TemplatesPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search templates..."
+              placeholder={tr("Search templates...")}
               className="app-focus h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] pl-10 pr-4 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)]"
             />
           </div>
@@ -344,13 +339,13 @@ export default function TemplatesPage() {
             <div className="flex h-10 items-center rounded-lg border border-[var(--color-border)] bg-white p-1">
               <IconToggle
                 active={viewMode === "grid"}
-                label="Grid view"
+                label={tr("Grid view")}
                 icon={FiGrid}
                 onClick={() => setViewMode("grid")}
               />
               <IconToggle
                 active={viewMode === "list"}
-                label="List view"
+                label={tr("List view")}
                 icon={FiList}
                 onClick={() => setViewMode("list")}
               />
@@ -460,13 +455,13 @@ function TemplateCard({ template, onDelete, isDeleting }) {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
-          <TemplateStat icon={FiLayers} value={`${template.steps} Steps`} />
+          <TemplateStat icon={FiLayers} value={tr(template.steps === 1 ? "{0} step" : "{0} steps", [template.steps])} />
           <TemplateStat icon={FiEye} value={template.lastUpdated} />
         </div>
 
         <div className="mt-auto flex items-center justify-between pt-6">
           <span className="rounded bg-cyan-50 px-2 py-1 text-[10px] font-bold uppercase text-cyan-700">
-            {template.category}
+            {tr(template.category)}
           </span>
           <ActionCluster
             targetId={targetId}
@@ -483,7 +478,7 @@ function TemplateStat({ icon: Icon, value }) {
   return (
     <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
       <Icon className="h-3.5 w-3.5 text-cyan-700" />
-      <span className="truncate">{value}</span>
+      <span className="truncate">{tr(value)}</span>
     </div>
   );
 }
@@ -501,7 +496,7 @@ function TemplateTable({ templates, onDelete, isDeleting }) {
                     key={heading}
                     className="px-5 py-3 text-left text-[10px] font-black uppercase text-[var(--color-muted)]"
                   >
-                    {heading}
+                    {tr(heading)}
                   </th>
                 ),
               )}
@@ -534,7 +529,7 @@ function TemplateTable({ templates, onDelete, isDeleting }) {
                     </div>
                   </td>
                   <td className="px-5 py-4 text-sm font-semibold text-[var(--color-muted)]">
-                    {template.category}
+                    {tr(template.category)}
                   </td>
                   <td className="px-5 py-4">
                     <Badge
@@ -570,20 +565,20 @@ function TemplateTable({ templates, onDelete, isDeleting }) {
 
 function ActionCluster({ targetId, onDelete, isDeleting }) {
   if (!targetId) {
-    return <span className="text-xs font-semibold text-red-500">ID missing</span>;
+    return <span className="text-xs font-semibold text-red-500">{tr("ID missing")}</span>;
   }
 
   return (
     <div className="flex items-center gap-1">
-      <IconLink href={`/templates/${targetId}`} label="View template" icon={FiEye} />
+      <IconLink href={`/templates/${targetId}`} label={tr("View template")} icon={FiEye} />
       <IconLink
         href={`/templates/${targetId}/edit`}
-        label="Edit template"
+        label={tr("Edit template")}
         icon={FiEdit2}
       />
       <IconLink
         href={`/processes/new?templateId=${targetId}`}
-        label="Use template"
+        label={tr("Use template")}
         icon={FiPlus}
       />
       {onDelete && (
@@ -592,8 +587,8 @@ function ActionCluster({ targetId, onDelete, isDeleting }) {
           onClick={onDelete}
           disabled={isDeleting}
           className="app-focus flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-muted)] hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-          aria-label="Delete template"
-          title="Delete template"
+          aria-label={tr("Delete template")}
+          title={tr("Delete template")}
         >
           <FiTrash2 size={15} />
         </button>
@@ -640,16 +635,14 @@ function EmptyState({ search, categoryFilter }) {
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
           <FiCopy size={24} />
         </div>
-        <h3 className="text-lg font-black text-[var(--color-text)]">
-          No templates found
-        </h3>
+        <h3 className="text-lg font-black text-[var(--color-text)]">{tr("No templates found")}</h3>
         <p className="mt-2 max-w-md text-sm font-medium text-[var(--color-muted)]">
           {search || categoryFilter !== "all"
-            ? "Try another search term or clear the current filters."
-            : "Create a process and save it as a template to build your library."}
+            ? tr("Try another search term or clear the current filters.")
+            : tr("Create a process and save it as a template to build your library.")}
         </p>
         <Link href="/processes/new" className="mt-5">
-          <Button icon={FiPlus}>Create Process</Button>
+          <Button icon={FiPlus}>{tr("Create Process")}</Button>
         </Link>
       </CardContent>
     </Card>
@@ -661,14 +654,14 @@ function ErrorAlert({ message, onDismiss }) {
     <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4">
       <FiAlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
       <div className="flex-1">
-        <h3 className="text-sm font-black text-red-900">Error Loading Templates</h3>
+        <h3 className="text-sm font-black text-red-900">{tr("Error Loading Templates")}</h3>
         <p className="mt-1 text-sm font-medium text-red-700">{message}</p>
       </div>
       <button
         type="button"
         onClick={onDismiss}
         className="app-focus rounded-md px-2 text-lg leading-none text-red-500 hover:bg-red-100"
-        aria-label="Dismiss error"
+        aria-label={tr("Dismiss error")}
       >
         x
       </button>
@@ -690,7 +683,7 @@ function DeleteTemplateModal({ template, loading, onClose, onConfirm }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        aria-label="Close delete dialog"
+        aria-label={tr("Close delete dialog")}
         className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm"
         onClick={onClose}
       />
@@ -699,27 +692,18 @@ function DeleteTemplateModal({ template, loading, onClose, onConfirm }) {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-red-50 text-red-600">
             <FiAlertCircle size={26} />
           </div>
-          <h2 className="text-xl font-black text-[var(--color-text)]">
-            Delete Template?
-          </h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-[var(--color-muted)]">
-            Are you sure you want to delete{" "}
-            <span className="font-bold text-[var(--color-text)]">{template.name}</span>?
-            Processes already created from it will not be affected.
-          </p>
+          <h2 className="text-xl font-black text-[var(--color-text)]">{tr("Delete Template?")}</h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-[var(--color-muted)]">{tr("Are you sure you want to delete")}{" "}
+            <span className="font-bold text-[var(--color-text)]">{template.name}</span>{tr("? Processes already created from it will not be affected.")}</p>
           <div className="mt-6 flex gap-3">
-            <Button variant="outline" fullWidth onClick={onClose} disabled={loading}>
-              Cancel
-            </Button>
+            <Button variant="outline" fullWidth onClick={onClose} disabled={loading}>{tr("Cancel")}</Button>
             <Button
               variant="danger"
               fullWidth
               onClick={onConfirm}
               loading={loading}
               icon={FiTrash2}
-            >
-              Delete
-            </Button>
+            >{tr("Delete")}</Button>
           </div>
         </CardContent>
       </Card>
@@ -731,24 +715,22 @@ function TemplatesLoadingState() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center">
       <div className="mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]" />
-      <p className="text-sm font-semibold text-[var(--color-muted)]">
-        Loading process templates...
-      </p>
+      <p className="text-sm font-semibold text-[var(--color-muted)]">{tr("Loading process templates...")}</p>
     </div>
   );
 }
 
 function formatDate(dateString) {
-  if (!dateString) return "Never";
+  if (!dateString) return tr("Never");
 
   const date = new Date(dateString);
   const now = new Date();
   const diffTime = Math.abs(now - date);
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays} days ago`;
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-  return `${Math.floor(diffDays / 30)} months ago`;
+  if (diffDays === 0) return tr("Today");
+  if (diffDays === 1) return tr("Yesterday");
+  if (diffDays < 7) return tr("{0} days ago", [diffDays]);
+  if (diffDays < 30) return tr("{0} weeks ago", [Math.floor(diffDays / 7)]);
+  return tr("{0} months ago", [Math.floor(diffDays / 30)]);
 }

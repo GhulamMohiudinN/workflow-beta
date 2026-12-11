@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../i18n/tr";
 import { useState } from "react";
 import Link from "next/link";
 import { FiMail } from "react-icons/fi";
@@ -52,7 +53,7 @@ export default function DonorSignupPage() {
       <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
         <div className="flex justify-end"><LanguageSwitch /></div>
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="Iris Monde" className="h-10 w-10 rounded-lg object-contain" />
+          <img src="/logo.png" alt={tr("Iris Monde")} className="h-10 w-10 rounded-lg object-contain" />
           <div>
             <h1 className="text-xl font-black text-slate-900">{s("title")}</h1>
             <p className="text-sm text-slate-500">{s("intro")}</p>

@@ -14,11 +14,12 @@ import authAPI from "../../api/auth";
 import { userAPI } from "../../api/userAPI";
 import { toast } from "../../../components/Toast";
 import { workspaceRoleOf } from "../../utils/permissions";
+import { tr, dateLocale } from "../../../i18n/tr";
 
 const ROLE_LABEL = {
-  admin:  { label: "Admin",  description: "Full access to everything in this workspace." },
-  editor: { label: "Editor", description: "Can create and edit processes and templates." },
-  viewer: { label: "Viewer", description: "Read-only access to processes." },
+  admin:  { get label() { return tr("Admin"); },  get description() { return tr("Full access to everything in this workspace."); } },
+  editor: { get label() { return tr("Editor"); }, get description() { return tr("Can create and edit processes and templates."); } },
+  viewer: { get label() { return tr("Viewer"); }, get description() { return tr("Read-only access to processes."); } },
 };
 
 const formatDate = (value, withTime = false) => {
@@ -26,8 +27,8 @@ const formatDate = (value, withTime = false) => {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "—";
   return withTime
-    ? d.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    ? d.toLocaleString(dateLocale(), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
 };
 
 function Detail({ icon: Icon, label, children }) {
@@ -73,14 +74,14 @@ export default function ProfilePage() {
   const saveName = async (e) => {
     e.preventDefault();
     const trimmed = name.trim();
-    if (trimmed.length < 2) return toast.error("Your name must be at least 2 characters");
+    if (trimmed.length < 2) return toast.error(tr("Your name must be at least 2 characters"));
     if (trimmed === profile?.name) return undefined;
 
     setSaving(true);
     const res = await userAPI.updateUser({ name: trimmed });
     setSaving(false);
 
-    if (!res.success) return toast.error(res.error || "Could not save your name");
+    if (!res.success) return toast.error(res.error || tr("Could not save your name"));
 
     setProfile((p) => ({ ...p, name: trimmed }));
     try {
@@ -89,7 +90,7 @@ export default function ProfilePage() {
     } catch {
       // The header will pick the new name up on the next sign-in instead.
     }
-    toast.success("Name updated");
+    toast.success(tr("Name updated"));
     return undefined;
   };
 
@@ -102,7 +103,7 @@ export default function ProfilePage() {
   }
 
   if (!profile) {
-    return <p className="py-16 text-center text-sm text-[var(--color-muted)]">Could not load your profile.</p>;
+    return <p className="py-16 text-center text-sm text-[var(--color-muted)]">{tr("Could not load your profile.")}</p>;
   }
 
   const role = ROLE_LABEL[workspaceRoleOf(profile)] || null;
@@ -112,8 +113,8 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 pb-16">
       <div>
-        <h1 className="text-2xl font-black text-[var(--color-text)]">My Profile</h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">Your account details and access level.</p>
+        <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("My Profile")}</h1>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">{tr("Your account details and access level.")}</p>
       </div>
 
       {/* Identity */}
@@ -126,7 +127,7 @@ export default function ProfilePage() {
           <p className="truncate text-sm text-[var(--color-muted)]">{profile.email}</p>
           {role && (
             <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-bold text-[var(--color-primary)]">
-              <FiShield size={11} /> {profile.userType === "admin" ? "Owner" : role.label}
+              <FiShield size={11} /> {profile.userType === "admin" ? tr("Owner") : role.label}
             </span>
           )}
         </div>
@@ -134,8 +135,8 @@ export default function ProfilePage() {
 
       {/* Name */}
       <form onSubmit={saveName} className="rounded-xl border border-[var(--color-border)] bg-white p-5">
-        <h2 className="text-sm font-black text-[var(--color-text)]">Your Name</h2>
-        <p className="mt-1 text-xs text-[var(--color-muted)]">How you appear to your team and on activity records.</p>
+        <h2 className="text-sm font-black text-[var(--color-text)]">{tr("Your Name")}</h2>
+        <p className="mt-1 text-xs text-[var(--color-muted)]">{tr("How you appear to your team and on activity records.")}</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <FiUser className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-faint)]" />
@@ -150,7 +151,7 @@ export default function ProfilePage() {
             disabled={saving || name.trim() === profile.name}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
           >
-            <FiSave size={14} /> {saving ? "Saving…" : "Save"}
+            <FiSave size={14} /> {saving ? tr("Saving…") : tr("Save")}
           </button>
         </div>
       </form>
@@ -158,41 +159,39 @@ export default function ProfilePage() {
       {/* Account */}
       <div className="rounded-xl border border-[var(--color-border)] bg-white px-5 py-2">
         <div className="divide-y divide-[var(--color-border)]">
-          <Detail icon={FiMail} label="Email">
+          <Detail icon={FiMail} label={tr("Email")}>
             {profile.email}
             {profile.isEmailVerified && (
               <span className="ml-2 inline-flex items-center gap-1 text-xs font-bold text-green-700">
-                <FiCheckCircle size={11} /> Verified
-              </span>
+                <FiCheckCircle size={11} />{" "}{tr("Verified")}</span>
             )}
           </Detail>
           {role && (
-            <Detail icon={FiShield} label="Access">
-              {profile.userType === "admin" ? "Owner" : role.label}
+            <Detail icon={FiShield} label={tr("Access")}>
+              {profile.userType === "admin" ? tr("Owner") : role.label}
               <p className="mt-0.5 text-xs font-normal text-[var(--color-muted)]">
                 {role.description}
-                {profile.userType !== "admin" && " Your access is set by a workspace admin."}
+                {profile.userType !== "admin" && tr(" Your access is set by a workspace admin.")}
               </p>
             </Detail>
           )}
-          {profile.workspaceName && <Detail icon={FiUser} label="Workspace">{profile.workspaceName}</Detail>}
-          <Detail icon={FiCalendar} label="Member since">{formatDate(profile.createdAt)}</Detail>
-          <Detail icon={FiClock} label="Last signed in">{formatDate(profile.lastLoggedIn, true)}</Detail>
+          {profile.workspaceName && <Detail icon={FiUser} label={tr("Workspace")}>{profile.workspaceName}</Detail>}
+          <Detail icon={FiCalendar} label={tr("Member since")}>{formatDate(profile.createdAt)}</Detail>
+          <Detail icon={FiClock} label={tr("Last signed in")}>{formatDate(profile.lastLoggedIn, true)}</Detail>
         </div>
       </div>
 
       {/* Security */}
       <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-white p-5 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-sm font-black text-[var(--color-text)]">Password</h2>
-          <p className="mt-1 text-xs text-[var(--color-muted)]">Change your password from Settings.</p>
+          <h2 className="text-sm font-black text-[var(--color-text)]">{tr("Password")}</h2>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">{tr("Change your password from Settings.")}</p>
         </div>
         <Link
           href="/settings"
           className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
         >
-          <FiLock size={14} /> Change password
-        </Link>
+          <FiLock size={14} />{" "}{tr("Change password")}</Link>
       </div>
     </div>
   );

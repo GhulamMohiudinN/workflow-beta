@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../i18n/tr";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -100,8 +101,8 @@ export default function NewProcessPage() {
     steps: [
       {
         id: 1,
-        title: "Initial Review",
-        description: "Review initial requirements",
+        title: tr("Initial Review"),
+        description: tr("Review initial requirements"),
         assignee: "",
         timeEstimate: "2 hours",
         order: 1,
@@ -109,8 +110,8 @@ export default function NewProcessPage() {
       },
       {
         id: 2,
-        title: "Approval",
-        description: "Get manager approval",
+        title: tr("Approval"),
+        description: tr("Get manager approval"),
         assignee: "",
         timeEstimate: "1 day",
         order: 2,
@@ -143,10 +144,10 @@ export default function NewProcessPage() {
 
 
   const steps = [
-    { number: 1, title: "Basic Info", description: "Process details" },
-    { number: 2, title: "Steps", description: "Define workflow steps" },
-    { number: 3, title: "Assignments", description: "Assign team members" },
-    { number: 4, title: "Settings", description: "Configure options" },
+    { number: 1, title: tr("Basic Info"), description: tr("Process details") },
+    { number: 2, title: tr("Steps"), description: tr("Define workflow steps") },
+    { number: 3, title: tr("Assignments"), description: tr("Assign team members") },
+    { number: 4, title: tr("Settings"), description: tr("Configure options") },
   ];
 
   // ── Fetch Workspace Users ──────────────────────────────────────────────────
@@ -228,8 +229,8 @@ export default function NewProcessPage() {
         ...prev.steps,
         {
           id: newStepId,
-          title: `Step ${newStepId}`,
-          description: "Describe this step...",
+          title: tr("Step {0}", [newStepId]),
+          description: tr("Describe this step..."),
           assignee: "",
           timeEstimate: "1 hour",
           order: newStepId,
@@ -280,21 +281,21 @@ export default function NewProcessPage() {
     e.preventDefault();
 
     if (activeStep !== steps.length) {
-      setError("Please complete all steps before submitting.");
+      setError(tr("Please complete all steps before submitting."));
       return;
     }
 
     // Validate required fields
     if (!formData.name.trim()) {
-      setError("Process name is required.");
+      setError(tr("Process name is required."));
       return;
     }
     if (!formData.category) {
-      setError("Please select a category.");
+      setError(tr("Please select a category."));
       return;
     }
     if (formData.steps.some((step) => !step.title.trim())) {
-      setError("All steps must have a title.");
+      setError(tr("All steps must have a title."));
       return;
     }
 
@@ -303,7 +304,7 @@ export default function NewProcessPage() {
 
   const executeSave = async () => {
     if (!saveOptions.process && !saveOptions.template) {
-      setError("Please select at least one option.");
+      setError(tr("Please select at least one option."));
       return;
     }
 
@@ -325,10 +326,10 @@ export default function NewProcessPage() {
       const errors = results.filter((r) => !r.success);
 
       if (errors.length > 0) {
-        setError(errors[0].error || "Failed to save selected options.");
+        setError(errors[0].error || tr("Failed to save selected options."));
         console.error("Errors during save:", errors);
       } else {
-        setSuccessMessage("Successfully saved!");
+        setSuccessMessage(tr("Successfully saved!"));
         setSuccess(true);
         setShowSaveModal(false);
 
@@ -354,11 +355,11 @@ export default function NewProcessPage() {
     switch (activeStep) {
       case 1:
         if (formData.name.trim() === "") {
-          alert("Please enter a process name");
+          alert(tr("Please enter a process name"));
           return false;
         }
         if (formData.category === "") {
-          alert("Please select a category");
+          alert(tr("Please select a category"));
           return false;
         }
         return true;
@@ -368,7 +369,7 @@ export default function NewProcessPage() {
         );
         if (invalidSteps.length > 0) {
           alert(
-            `Please enter titles for all steps (Step ${invalidSteps[0].order} is empty)`,
+            tr("Please enter titles for all steps (Step {0} is empty)", [invalidSteps[0].order]),
           );
           return false;
         }
@@ -402,42 +403,36 @@ export default function NewProcessPage() {
                 <FiLayers className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-950">
-                  Process Definition
-                </h2>
-                <p className="mt-1 text-xs font-medium text-slate-500">
-                  Establish the core identity and objective of this operational workflow.
-                </p>
+                <h2 className="text-sm font-bold text-slate-950">{tr("Process Definition")}</h2>
+                <p className="mt-1 text-xs font-medium text-slate-500">{tr("Establish the core identity and objective of this operational workflow.")}</p>
               </div>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className={labelClass}>
-                  Process Name <span className="text-red-500">*</span>
+                <label className={labelClass}>{tr("Process Name")}{" "}<span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleInputChange("name", e.target.value)}
                   className={fieldClass}
-                  placeholder="e.g. Q4 Financial Audit"
+                  placeholder={tr("e.g. Q4 Financial Audit")}
                 />
               </div>
 
               <div>
-                <label className={labelClass}>
-                  Category <span className="text-red-500">*</span>
+                <label className={labelClass}>{tr("Category")}{" "}<span className="text-red-500">*</span>
                 </label>
                 <select
                   value={formData.category}
                   onChange={(e) => handleInputChange("category", e.target.value)}
                   className={fieldClass}
                 >
-                  <option value="">Select category</option>
+                  <option value="">{tr("Select category")}</option>
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>
-                      {cat}
+                      {tr(cat)}
                     </option>
                   ))}
                 </select>
@@ -445,7 +440,7 @@ export default function NewProcessPage() {
             </div>
 
             <div>
-              <label className={labelClass}>Description</label>
+              <label className={labelClass}>{tr("Description")}</label>
               <textarea
                 value={formData.description}
                 onChange={(e) =>
@@ -453,13 +448,13 @@ export default function NewProcessPage() {
                 }
                 rows="5"
                 className={fieldClass}
-                placeholder="Describe the goals and impact of this process..."
+                placeholder={tr("Describe the goals and impact of this process...")}
               />
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className={labelClass}>Priority Level</label>
+                <label className={labelClass}>{tr("Priority Level")}</label>
                 <div className="grid grid-cols-3 gap-2">
                   {["High", "Medium", "Low"].map((priority) => (
                     <button
@@ -472,14 +467,14 @@ export default function NewProcessPage() {
                           : "border-slate-300 bg-white text-slate-600 hover:border-blue-300"
                       }`}
                     >
-                      {priority}
+                      {tr(priority)}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className={labelClass}>Estimated Duration</label>
+                <label className={labelClass}>{tr("Estimated Duration")}</label>
                 <div className="flex overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100">
                   <input
                     type="number"
@@ -491,26 +486,24 @@ export default function NewProcessPage() {
                     className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
                     placeholder="e.g. 14"
                   />
-                  <span className="flex items-center border-l border-slate-200 px-4 text-xs font-bold text-slate-600">
-                    Days
-                  </span>
+                  <span className="flex items-center border-l border-slate-200 px-4 text-xs font-bold text-slate-600">{tr("Days")}</span>
                 </div>
               </div>
             </div>
 
             <div>
-              <label className={labelClass}>Visibility</label>
+              <label className={labelClass}>{tr("Visibility")}</label>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {[
                   {
                     value: "private",
-                    title: "Private",
-                    text: "Only assigned team members can view and manage.",
+                    title: tr("Private"),
+                    text: tr("Only assigned team members can view and manage."),
                   },
                   {
                     value: "public",
-                    title: "Public",
-                    text: "All workspace members can view this process.",
+                    title: tr("Public"),
+                    text: tr("All workspace members can view this process."),
                   },
                 ].map((option) => (
                   <button
@@ -548,21 +541,15 @@ export default function NewProcessPage() {
           <div className="space-y-6">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Process Steps
-                </h3>
-                <p className="text-sm text-gray-500 mt-1">
-                  Define each step in your workflow (minimum 2 steps)
-                </p>
+                <h3 className="text-lg font-semibold text-gray-900">{tr("Process Steps")}</h3>
+                <p className="text-sm text-gray-500 mt-1">{tr("Define each step in your workflow (minimum 2 steps)")}</p>
               </div>
               <button
                 type="button"
                 onClick={addNewStep}
                 className={primaryButtonClass}
               >
-                <FiPlus className="mr-2 h-4 w-4" />
-                Add Step
-              </button>
+                <FiPlus className="mr-2 h-4 w-4" />{tr("Add Step")}</button>
             </div>
 
             <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
@@ -574,16 +561,14 @@ export default function NewProcessPage() {
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
                       <div className="rounded-lg border-2 border-blue-100 bg-blue-50 px-4 py-2 shadow-sm">
-                        <span className="font-bold text-blue-700">
-                          Step {step.order}
-                        </span>
+                        <span className="font-bold text-blue-700">{tr("Step {0}", [step.order])}</span>
                       </div>
                       <div className="flex gap-1">
                         <button
                           onClick={() => moveStepUp(index)}
                           disabled={index === 0}
                           className="p-1.5 text-gray-400 transition-colors hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-30"
-                          title="Move Up"
+                          title={tr("Move Up")}
                         >
                           <FiChevronLeft className="h-5 w-5" />
                         </button>
@@ -591,7 +576,7 @@ export default function NewProcessPage() {
                           onClick={() => moveStepDown(index)}
                           disabled={index === formData.steps.length - 1}
                           className="p-1.5 text-gray-400 transition-colors hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-30"
-                          title="Move Down"
+                          title={tr("Move Down")}
                         >
                           <FiChevronRight className="h-5 w-5" />
                         </button>
@@ -601,7 +586,7 @@ export default function NewProcessPage() {
                       <button
                         onClick={() => removeStep(step.id)}
                         className="p-2 text-gray-400 hover:text-red-600 transition-colors"
-                        title="Remove Step"
+                        title={tr("Remove Step")}
                       >
                         <FiTrash2 className="h-5 w-5" />
                       </button>
@@ -610,8 +595,7 @@ export default function NewProcessPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Step Title <span className="text-red-500">*</span>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Step Title")}{" "}<span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
@@ -620,13 +604,11 @@ export default function NewProcessPage() {
                           handleStepChange(step.id, "title", e.target.value)
                         }
                         className={fieldClass}
-                        placeholder="Enter step title"
+                        placeholder={tr("Enter step title")}
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Time Estimate
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Time Estimate")}</label>
                       <select
                         value={step.timeEstimate}
                         onChange={(e) =>
@@ -638,22 +620,20 @@ export default function NewProcessPage() {
                         }
                         className={fieldClass}
                       >
-                        <option value="15 min">15 minutes</option>
-                        <option value="30 min">30 minutes</option>
-                        <option value="1 hour">1 hour</option>
-                        <option value="2 hours">2 hours</option>
-                        <option value="4 hours">4 hours</option>
-                        <option value="1 day">1 day</option>
-                        <option value="2 days">2 days</option>
-                        <option value="1 week">1 week</option>
+                        <option value="15 min">{tr("15 minutes")}</option>
+                        <option value="30 min">{tr("30 minutes")}</option>
+                        <option value="1 hour">{tr("1 hour")}</option>
+                        <option value="2 hours">{tr("2 hours")}</option>
+                        <option value="4 hours">{tr("4 hours")}</option>
+                        <option value="1 day">{tr("1 day")}</option>
+                        <option value="2 days">{tr("2 days")}</option>
+                        <option value="1 week">{tr("1 week")}</option>
                       </select>
                     </div>
                   </div>
 
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Description
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Description")}</label>
                     <textarea
                       value={step.description}
                       onChange={(e) =>
@@ -661,14 +641,12 @@ export default function NewProcessPage() {
                       }
                       rows="2"
                       className={fieldClass}
-                      placeholder="Describe what happens in this step"
+                      placeholder={tr("Describe what happens in this step")}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Assign To (Optional)
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Assign To (Optional)")}</label>
                     <select
                       value={step.assignee}
                       onChange={(e) =>
@@ -676,7 +654,7 @@ export default function NewProcessPage() {
                       }
                       className={fieldClass}
                     >
-                      <option value="">Select team member</option>
+                      <option value="">{tr("Select team member")}</option>
                       {workspaceUsers
                         .filter(
                           (member) =>
@@ -685,7 +663,7 @@ export default function NewProcessPage() {
                         )
                         .map((member) => (
                         <option key={member._id} value={member._id}>
-                          {member.name} ({member.role})
+                          {member.name} ({tr(member.role)})
                         </option>
                       ))}
                     </select>
@@ -698,16 +676,12 @@ export default function NewProcessPage() {
               <div className="flex items-start gap-3">
                 <FiHelpCircle className="h-5 w-5 text-blue-700 mt-0.5" />
                 <div>
-                  <p className="font-medium text-gray-900">Pro Tips</p>
+                  <p className="font-medium text-gray-900">{tr("Pro Tips")}</p>
                   <ul className="text-sm text-gray-600 mt-2 space-y-1">
-                    <li>
-                      • Keep each step focused on a single task or decision
-                    </li>
-                    <li>• Use decision blocks for branching workflows</li>
-                    <li>
-                      • Add notes to provide helpful context for team members
-                    </li>
-                    <li>• Drag steps to reorder them as needed</li>
+                    <li>{tr("• Keep each step focused on a single task or decision")}</li>
+                    <li>{tr("• Use decision blocks for branching workflows")}</li>
+                    <li>{tr("• Add notes to provide helpful context for team members")}</li>
+                    <li>{tr("• Drag steps to reorder them as needed")}</li>
                   </ul>
                 </div>
               </div>
@@ -719,23 +693,19 @@ export default function NewProcessPage() {
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Assign Team Members
-              </h3>
-              <p className="text-gray-600 mb-6">
-                Select team members who can view and participate in this process
-              </p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">{tr("Assign Team Members")}</h3>
+              <p className="text-gray-600 mb-6">{tr("Select team members who can view and participate in this process")}</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {loadingUsers ? (
                   <div className="col-span-2 py-12 flex flex-col items-center justify-center bg-gray-50 rounded-2xl border border-dashed border-gray-200">
                     <div className="mb-2 h-8 w-8 animate-spin rounded-full border-b-2 border-blue-700"></div>
-                    <p className="text-sm text-gray-500">Fetching workspace members...</p>
+                    <p className="text-sm text-gray-500">{tr("Fetching workspace members...")}</p>
                   </div>
                 ) : workspaceUsers.length === 0 ? (
                   <div className="col-span-2 py-12 text-center bg-gray-50 rounded-2xl">
                     <FiUsers className="h-8 w-8 text-gray-300 mx-auto mb-2" />
-                    <p className="text-sm text-gray-500">No team members found</p>
+                    <p className="text-sm text-gray-500">{tr("No team members found")}</p>
                   </div>
                 ) : (
                   workspaceUsers
@@ -788,7 +758,7 @@ export default function NewProcessPage() {
                               : "bg-gray-100 text-gray-600"
                         }`}
                       >
-                        {member.role}
+                        {tr(member.role)}
                       </span>
                     </div>
                   ))
@@ -800,12 +770,8 @@ export default function NewProcessPage() {
               <div className="flex items-start gap-3">
                 <FiUsers className="h-5 w-5 text-blue-600 mt-0.5" />
                 <div>
-                  <p className="font-medium text-gray-900">Assignment Notes</p>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Assigned members will receive notifications about process
-                    updates. You can also assign specific team members to
-                    individual steps in the previous section.
-                  </p>
+                  <p className="font-medium text-gray-900">{tr("Assignment Notes")}</p>
+                  <p className="text-sm text-gray-600 mt-1">{tr("Assigned members will receive notifications about process updates. You can also assign specific team members to individual steps in the previous section.")}</p>
                 </div>
               </div>
             </div>
@@ -816,17 +782,13 @@ export default function NewProcessPage() {
         return (
           <div className="space-y-8">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-6">
-                Process Settings
-              </h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-6">{tr("Process Settings")}</h3>
 
               <div className="space-y-6">
                 {/* Notifications Section */}
                 <div>
                   <h4 className="font-medium text-gray-900 mb-4 flex items-center gap-2">
-                    <FiBell className="h-4 w-4 text-blue-700" />
-                    Notification Settings
-                  </h4>
+                    <FiBell className="h-4 w-4 text-blue-700" />{tr("Notification Settings")}</h4>
                   <div className="space-y-3">
                     {Object.entries(formData.notifications).map(
                       ([key, value]) => (
@@ -835,16 +797,14 @@ export default function NewProcessPage() {
                           className="flex items-center justify-between p-4 bg-gray-50 rounded-xl"
                         >
                           <div>
-                            <p className="font-medium text-gray-900 capitalize">
-                              {key} Notifications
-                            </p>
+                            <p className="font-medium text-gray-900 capitalize">{tr("{0} Notifications", [key])}</p>
                             <p className="text-sm text-gray-500">
                               {key === "email" &&
-                                "Receive email notifications for process updates and assignments"}
+                                tr("Receive email notifications for process updates and assignments")}
                               {key === "slack" &&
-                                "Get notified in Slack channel when tasks are assigned or completed"}
+                                tr("Get notified in Slack channel when tasks are assigned or completed")}
                               {key === "inApp" &&
-                                "Show real-time notifications within the application"}
+                                tr("Show real-time notifications within the application")}
                             </p>
                           </div>
                           <button
@@ -874,9 +834,7 @@ export default function NewProcessPage() {
                 {/* Automation Section */}
                 <div>
                   <h4 className="font-medium text-gray-900 mb-4 flex items-center gap-2">
-                    <FiZap className="h-4 w-4 text-blue-700" />
-                    Automation Rules
-                  </h4>
+                    <FiZap className="h-4 w-4 text-blue-700" />{tr("Automation Rules")}</h4>
                   <div className="space-y-3">
                     {Object.entries(formData.automation).map(([key, value]) => (
                       <div
@@ -886,18 +844,18 @@ export default function NewProcessPage() {
                         <div>
                           <p className="font-medium text-gray-900">
                             {key === "autoAssign"
-                              ? "Auto-assign Tasks"
+                              ? tr("Auto-assign Tasks")
                               : key === "dueDateReminders"
-                                ? "Due Date Reminders"
-                                : "Escalate Overdue Tasks"}
+                                ? tr("Due Date Reminders")
+                                : tr("Escalate Overdue Tasks")}
                           </p>
                           <p className="text-sm text-gray-500">
                             {key === "autoAssign" &&
-                              "Automatically assign tasks to available team members based on workload"}
+                              tr("Automatically assign tasks to available team members based on workload")}
                             {key === "dueDateReminders" &&
-                              "Send automatic reminders 24 hours before tasks are due"}
+                              tr("Send automatic reminders 24 hours before tasks are due")}
                             {key === "escalation" &&
-                              "Escalate overdue tasks to managers and notify stakeholders"}
+                              tr("Escalate overdue tasks to managers and notify stakeholders")}
                           </p>
                         </div>
                         <button
@@ -925,31 +883,20 @@ export default function NewProcessPage() {
 
                 {/* Attachments Section */}
                 <div>
-                  <h4 className="font-medium text-gray-900 mb-4">
-                    Attachments (Optional)
-                  </h4>
+                  <h4 className="font-medium text-gray-900 mb-4">{tr("Attachments (Optional)")}</h4>
                   <div className="cursor-pointer rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition-colors hover:border-blue-300">
                     <FiUpload className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                    <p className="text-gray-600 mb-2">
-                      Drag and drop files here, or click to browse
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      Supports PDF, DOC, XLS, PNG, JPG up to 10MB each
-                    </p>
+                    <p className="text-gray-600 mb-2">{tr("Drag and drop files here, or click to browse")}</p>
+                    <p className="text-sm text-gray-500">{tr("Supports PDF, DOC, XLS, PNG, JPG up to 10MB each")}</p>
                     <button
                       type="button"
                       className="mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
                       onClick={() =>
-                        alert("File upload dialog would open here")
+                        alert(tr("File upload dialog would open here"))
                       }
-                    >
-                      Browse Files
-                    </button>
+                    >{tr("Browse Files")}</button>
                   </div>
-                  <p className="text-xs text-gray-500 mt-3">
-                    Upload process documentation, guidelines, templates, or
-                    training materials
-                  </p>
+                  <p className="text-xs text-gray-500 mt-3">{tr("Upload process documentation, guidelines, templates, or training materials")}</p>
                 </div>
 
                 {/* Review Summary */}
@@ -957,40 +904,25 @@ export default function NewProcessPage() {
                   <div className="flex items-start gap-3">
                     <FiSettings className="h-5 w-5 text-blue-700 mt-0.5" />
                     <div>
-                      <p className="font-semibold text-gray-900">
-                        Ready to Create?
-                      </p>
-                      <p className="text-sm text-gray-600 mt-1">
-                        You`re about to create{" "}
+                      <p className="font-semibold text-gray-900">{tr("Ready to Create?")}</p>
+                      <p className="text-sm text-gray-600 mt-1">{tr("You`re about to create")}{" "}
                         <strong className="text-blue-700">
-                          {formData.name || "your process"}
-                        </strong>{" "}
-                        with
-                        <strong> {formData.steps.length} steps</strong> assigned
-                        to
-                        <strong>
-                          {" "}
-                          {formData.assignedTo.length} team members
-                        </strong>
+                          {formData.name || tr("your process")}
+                        </strong>{" "}{tr("with")}<strong>{" "}{tr("{0} steps", [formData.steps.length])}</strong>{" "}{tr("assigned to")}<strong>
+                          {" "}{tr("{0} team members", [formData.assignedTo.length])}</strong>
                         .
                         {formData.automation.dueDateReminders &&
-                          " Automation rules will be applied automatically."}
+                          tr(" Automation rules will be applied automatically.")}
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {formData.automation.autoAssign && (
-                          <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                            Auto-assign ON
-                          </span>
+                          <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">{tr("Auto-assign ON")}</span>
                         )}
                         {formData.automation.dueDateReminders && (
-                          <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">
-                            Reminders ON
-                          </span>
+                          <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">{tr("Reminders ON")}</span>
                         )}
                         {formData.automation.escalation && (
-                          <span className="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded-full">
-                            Escalation ON
-                          </span>
+                          <span className="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded-full">{tr("Escalation ON")}</span>
                         )}
                       </div>
                     </div>
@@ -1013,23 +945,15 @@ export default function NewProcessPage() {
           <div className="bg-green-100 rounded-full p-4 w-fit mx-auto mb-4">
             <FiCheck className="h-12 w-12 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Process Created Successfully!
-          </h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">{tr("Process Created Successfully!")}</h2>
           <p className="text-gray-600 mb-2">{successMessage}</p>
-          <p className="text-gray-500 mb-6">
-            {formData.name} has been created with {formData.steps.length} steps
-          </p>
-          <p className="text-sm text-gray-500 mb-6">
-            Redirecting to processes list...
-          </p>
+          <p className="text-gray-500 mb-6">{tr("{0} has been created with {1} steps", [formData.name, formData.steps.length])}</p>
+          <p className="text-sm text-gray-500 mb-6">{tr("Redirecting to processes list...")}</p>
           <div className="flex space-x-3 justify-center">
             <Link
               href="/processes"
               className={primaryButtonClass}
-            >
-              View All Processes
-            </Link>
+            >{tr("View All Processes")}</Link>
             <button
               type="button"
               onClick={() => {
@@ -1048,8 +972,8 @@ export default function NewProcessPage() {
                   steps: [
                     {
                       id: 1,
-                      title: "Initial Review",
-                      description: "Review initial requirements",
+                      title: tr("Initial Review"),
+                      description: tr("Review initial requirements"),
                       assignee: "",
                       timeEstimate: "2 hours",
                       order: 1,
@@ -1057,8 +981,8 @@ export default function NewProcessPage() {
                     },
                     {
                       id: 2,
-                      title: "Approval",
-                      description: "Get manager approval",
+                      title: tr("Approval"),
+                      description: tr("Get manager approval"),
                       assignee: "",
                       timeEstimate: "1 day",
                       order: 2,
@@ -1074,9 +998,7 @@ export default function NewProcessPage() {
                 });
               }}
               className={secondaryButtonClass}
-            >
-              Create Another Process
-            </button>
+            >{tr("Create Another Process")}</button>
           </div>
         </div>
       </div>
@@ -1092,7 +1014,7 @@ export default function NewProcessPage() {
             <FiAlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
           </div>
           <div className="flex-1">
-            <h3 className="font-medium text-red-900">Error</h3>
+            <h3 className="font-medium text-red-900">{tr("Error")}</h3>
             <p className="text-sm text-red-700 mt-1">{error}</p>
           </div>
           <button
@@ -1110,18 +1032,12 @@ export default function NewProcessPage() {
             href="/processes"
             className="inline-flex items-center text-sm font-semibold text-slate-600 transition hover:text-blue-700"
           >
-            <FiArrowLeft className="mr-2 h-4 w-4" />
-            Back to Processes
-          </Link>
+            <FiArrowLeft className="mr-2 h-4 w-4" />{tr("Back to Processes")}</Link>
         </div>
 
         <div className="text-center md:absolute md:left-1/2 md:-translate-x-1/2">
-          <h1 className="text-2xl font-black text-slate-950">
-            Create New Process
-          </h1>
-          <p className="mt-1 text-xs font-medium text-slate-500">
-            Configure your high-fidelity enterprise workflow.
-          </p>
+          <h1 className="text-2xl font-black text-slate-950">{tr("Create New Process")}</h1>
+          <p className="mt-1 text-xs font-medium text-slate-500">{tr("Configure your high-fidelity enterprise workflow.")}</p>
         </div>
 
         <button
@@ -1130,7 +1046,7 @@ export default function NewProcessPage() {
           className={secondaryButtonClass}
         >
           <FiEye className="h-4 w-4" />
-          {showPreview ? "Hide Preview" : "Show Preview"}
+          {showPreview ? tr("Hide Preview") : tr("Show Preview")}
         </button>
       </div>
 
@@ -1157,18 +1073,14 @@ export default function NewProcessPage() {
                       href="/processes"
                       className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
                     >
-                      <span className="text-lg leading-none">x</span>
-                      Cancel
-                    </Link>
+                      <span className="text-lg leading-none">x</span>{tr("Cancel")}</Link>
                   ) : (
                     <button
                       type="button"
                       onClick={handleBack}
                       className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
                     >
-                      <FiChevronLeft className="w-4 h-4" />
-                      Previous
-                    </button>
+                      <FiChevronLeft className="w-4 h-4" />{tr("Previous")}</button>
                   )}
 
                   {activeStep === steps.length ? (
@@ -1180,14 +1092,10 @@ export default function NewProcessPage() {
                     >
                       {isSubmitting ? (
                         <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Creating Process...
-                        </>
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>{tr("Creating Process...")}</>
                       ) : (
                         <>
-                          <FiSave className="w-4 h-4" />
-                          Create Process
-                        </>
+                          <FiSave className="w-4 h-4" />{tr("Create Process")}</>
                       )}
                     </button>
                   ) : (
@@ -1195,9 +1103,7 @@ export default function NewProcessPage() {
                       type="button"
                       onClick={handleNext}
                       className={primaryButtonClass}
-                    >
-                      Save & Continue
-                      <FiChevronRight className="w-4 h-4" />
+                    >{tr("Save & Continue")}<FiChevronRight className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -1212,53 +1118,45 @@ export default function NewProcessPage() {
             <div className="sticky top-24 overflow-hidden rounded-xl border border-white/70 bg-white/90 shadow-[0_18px_45px_rgba(37,99,235,0.08)]">
               <div className="border-b border-slate-200 bg-blue-50/70 px-5 py-4">
                 <h2 className="flex items-center gap-2 text-base font-black text-slate-950">
-                  <FiEye className="h-4 w-4 text-blue-700" />
-                  Live Preview
-                </h2>
-                <p className="mt-1 text-xs font-medium text-slate-500">
-                  See how your process will look
-                </p>
+                  <FiEye className="h-4 w-4 text-blue-700" />{tr("Live Preview")}</h2>
+                <p className="mt-1 text-xs font-medium text-slate-500">{tr("See how your process will look")}</p>
               </div>
               <div className="p-5 space-y-5">
                 <div>
-                  <h3 className="mb-3 text-xs font-black uppercase text-slate-900">
-                    Basic Info
-                  </h3>
+                  <h3 className="mb-3 text-xs font-black uppercase text-slate-900">{tr("Basic Info")}</h3>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Name:</span>
+                      <span className="text-slate-500">{tr("Name:")}</span>
                       <span className="max-w-[180px] truncate font-bold text-slate-900">
-                        {formData.name || "Not set"}
+                        {formData.name || tr("Not set")}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Category:</span>
+                      <span className="text-slate-500">{tr("Category:")}</span>
                       <span className="font-bold text-slate-900">
-                        {formData.category || "Not set"}
+                        {formData.category || tr("Not set")}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Visibility:</span>
+                      <span className="text-slate-500">{tr("Visibility:")}</span>
                       <span className="font-bold capitalize text-slate-900">
-                        {formData.visibility}
+                        {tr(formData.visibility)}
                       </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="border-t border-slate-200 pt-3">
-                  <h3 className="mb-3 text-xs font-black uppercase text-slate-900">
-                    Workflow
-                  </h3>
+                  <h3 className="mb-3 text-xs font-black uppercase text-slate-900">{tr("Workflow")}</h3>
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Total Steps:</span>
+                      <span className="text-slate-500">{tr("Total Steps:")}</span>
                       <span className="font-bold text-slate-900">
                         {formData.steps.length}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Assigned Members:</span>
+                      <span className="text-slate-500">{tr("Assigned Members:")}</span>
                       <span className="font-bold text-slate-900">
                         {formData.assignedTo.length}
                       </span>
@@ -1267,9 +1165,7 @@ export default function NewProcessPage() {
                 </div>
 
                 <div className="border-t border-slate-200 pt-3">
-                  <h3 className="mb-3 text-xs font-black uppercase text-slate-900">
-                    Steps Preview
-                  </h3>
+                  <h3 className="mb-3 text-xs font-black uppercase text-slate-900">{tr("Steps Preview")}</h3>
                   <div className="space-y-2 max-h-48 overflow-y-auto">
                     {formData.steps.slice(0, 4).map((step) => (
                       <div
@@ -1284,14 +1180,12 @@ export default function NewProcessPage() {
                         </span>
                         <FiClock className="h-3 w-3 text-slate-400" />
                         <span className="text-xs text-slate-500">
-                          {step.timeEstimate}
+                          {tr(step.timeEstimate)}
                         </span>
                       </div>
                     ))}
                     {formData.steps.length > 4 && (
-                      <p className="mt-2 text-center text-xs text-slate-500">
-                        +{formData.steps.length - 4} more steps
-                      </p>
+                      <p className="mt-2 text-center text-xs text-slate-500">{tr("+{0} more steps", [formData.steps.length - 4])}</p>
                     )}
                   </div>
                 </div>
@@ -1309,8 +1203,8 @@ export default function NewProcessPage() {
           <div className="relative w-full max-w-xl overflow-hidden rounded-xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between bg-blue-700 px-6 py-5">
               <div>
-                <h2 className="text-white font-bold text-xl">Save Options</h2>
-                <p className="mt-1 text-sm text-blue-100">How would you like to save this configuration?</p>
+                <h2 className="text-white font-bold text-xl">{tr("Save Options")}</h2>
+                <p className="mt-1 text-sm text-blue-100">{tr("How would you like to save this configuration?")}</p>
               </div>
               <button 
                 onClick={() => !saveProgress && setShowSaveModal(false)}
@@ -1344,13 +1238,9 @@ export default function NewProcessPage() {
                     <div className="ml-4">
                       <div className="flex items-center gap-2">
                         <FiLayers className={`h-5 w-5 ${saveOptions.process ? 'text-blue-700' : 'text-gray-400'}`} />
-                        <span className={`block text-lg font-semibold ${saveOptions.process ? 'text-blue-950' : 'text-gray-900'}`}>
-                          Save as Active Process
-                        </span>
+                        <span className={`block text-lg font-semibold ${saveOptions.process ? 'text-blue-950' : 'text-gray-900'}`}>{tr("Save as Active Process")}</span>
                       </div>
-                      <span className="block text-sm text-gray-500 mt-1">
-                        Creates a live process instance. Assigned members will be notified, and progress tracking will begin immediately.
-                      </span>
+                      <span className="block text-sm text-gray-500 mt-1">{tr("Creates a live process instance. Assigned members will be notified, and progress tracking will begin immediately.")}</span>
                     </div>
                   </div>
                 </label>
@@ -1370,13 +1260,9 @@ export default function NewProcessPage() {
                     <div className="ml-4">
                       <div className="flex items-center gap-2">
                         <FiCopy className={`h-5 w-5 ${saveOptions.template ? 'text-blue-700' : 'text-gray-400'}`} />
-                        <span className={`block text-lg font-semibold ${saveOptions.template ? 'text-blue-950' : 'text-gray-900'}`}>
-                          Save as Reusable Template
-                        </span>
+                        <span className={`block text-lg font-semibold ${saveOptions.template ? 'text-blue-950' : 'text-gray-900'}`}>{tr("Save as Reusable Template")}</span>
                       </div>
-                      <span className="block text-sm text-gray-500 mt-1">
-                        Adds this framework to the Templates library. It does not notify assignees, but serves as a blueprint for future processes.
-                      </span>
+                      <span className="block text-sm text-gray-500 mt-1">{tr("Adds this framework to the Templates library. It does not notify assignees, but serves as a blueprint for future processes.")}</span>
                     </div>
                   </div>
                 </label>
@@ -1388,9 +1274,7 @@ export default function NewProcessPage() {
                   onClick={() => setShowSaveModal(false)}
                   disabled={saveProgress}
                   className="flex-1 py-3 px-4 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors disabled:opacity-50"
-                >
-                  Cancel
-                </button>
+                >{tr("Cancel")}</button>
                 <button
                   type="button"
                   onClick={executeSave}
@@ -1399,14 +1283,10 @@ export default function NewProcessPage() {
                 >
                   {saveProgress ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Saving...
-                    </>
+                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>{tr("Saving...")}</>
                   ) : (
                     <>
-                      <FiCheck className="h-5 w-5" />
-                      Confirm & Create
-                    </>
+                      <FiCheck className="h-5 w-5" />{tr("Confirm & Create")}</>
                   )}
                 </button>
               </div>

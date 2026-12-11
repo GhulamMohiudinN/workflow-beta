@@ -11,22 +11,23 @@ import { toast } from "../../../components/Toast";
 import { irisReportingAPI } from "../../api/irisReportingAPI";
 import { userAPI } from "../../api/userAPI";
 import { reportTemplateAPI } from "../../api/reportTemplateAPI";
+import { tr, dateLocale } from "../../../i18n/tr";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const TABS = ["Dashboard", "Obligations", "Approvals", "Report Pack"];
 
 const STATUS_META = {
-  planned:     { label: "Planned",     color: "bg-slate-100 text-slate-600",     dot: "bg-slate-400"    },
-  in_progress: { label: "In Progress", color: "bg-amber-100 text-amber-700",     dot: "bg-amber-500"    },
-  completed:   { label: "Completed",   color: "bg-emerald-100 text-emerald-700", dot: "bg-emerald-500"  },
-  blocked:     { label: "Blocked",     color: "bg-red-100 text-red-700",         dot: "bg-red-500"      },
+  planned:     { get label() { return tr("Planned"); },     color: "bg-slate-100 text-slate-600",     dot: "bg-slate-400"    },
+  in_progress: { get label() { return tr("In Progress"); }, color: "bg-amber-100 text-amber-700",     dot: "bg-amber-500"    },
+  completed:   { get label() { return tr("Completed"); },   color: "bg-emerald-100 text-emerald-700", dot: "bg-emerald-500"  },
+  blocked:     { get label() { return tr("Blocked"); },     color: "bg-red-100 text-red-700",         dot: "bg-red-500"      },
 };
 
 const APPROVAL_META = {
-  pending:      { label: "Pending",      color: "text-amber-700 bg-amber-50 border-amber-200"       },
-  approved:     { label: "Approved",     color: "text-emerald-700 bg-emerald-50 border-emerald-200" },
-  rejected:     { label: "Rejected",     color: "text-red-700 bg-red-50 border-red-200"             },
-  not_required: { label: "Not Required", color: "text-slate-600 bg-slate-50 border-slate-200"       },
+  pending:      { get label() { return tr("Pending"); },      color: "text-amber-700 bg-amber-50 border-amber-200"       },
+  approved:     { get label() { return tr("Approved"); },     color: "text-emerald-700 bg-emerald-50 border-emerald-200" },
+  rejected:     { get label() { return tr("Rejected"); },     color: "text-red-700 bg-red-50 border-red-200"             },
+  not_required: { get label() { return tr("Not Required"); }, color: "text-slate-600 bg-slate-50 border-slate-200"       },
 };
 
 const MAT_COLOR = {
@@ -62,7 +63,7 @@ function ApprovalBadge({ status }) {
 }
 
 function MatBadge({ value }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${MAT_COLOR[value] || MAT_COLOR.Standard}`}>{value}</span>;
+  return <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${MAT_COLOR[value] || MAT_COLOR.Standard}`}>{tr(value)}</span>;
 }
 
 // ─── Report Pack table columns ────────────────────────────────────────────────
@@ -71,37 +72,37 @@ function MatBadge({ value }) {
 // someone opts into more. Obligation is locked — hiding the identifier would
 // leave rows you can't tell apart.
 const fmtDate = (value) =>
-  value ? new Date(value).toLocaleDateString("en-AU", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+  value ? new Date(value).toLocaleDateString(dateLocale("en-AU"), { day: "2-digit", month: "short", year: "numeric" }) : "—";
 
 const REPORT_COLUMNS = [
-  { key: "title", label: "Obligation", locked: true, cellClass: "max-w-[200px]",
+  { key: "title", get label() { return tr("Obligation"); }, locked: true, cellClass: "max-w-[200px]",
     render: (r) => (
       <>
         <p className="text-sm font-black text-slate-900 truncate">{r.title}</p>
         {r.legislationRef && <p className="text-[11px] font-mono text-slate-400 truncate">{r.legislationRef}</p>}
       </>
     ) },
-  { key: "source",         label: "Source",        defaultOn: true, cellClass: "text-xs text-slate-600 max-w-[150px] truncate", render: (r) => r.source || "—" },
-  { key: "owner",          label: "Owner",         defaultOn: true, cellClass: "text-xs text-slate-600",                        render: (r) => r.owner || "—" },
-  { key: "dueDate",        label: "Due Date",      defaultOn: true, cellClass: "text-xs text-slate-600 whitespace-nowrap",      render: (r) => fmtDate(r.dueDate) },
-  { key: "status",         label: "Status",        defaultOn: true,                                                            render: (r) => <StatusBadge status={r.status} /> },
-  { key: "materiality",    label: "Materiality",   defaultOn: true,                                                            render: (r) => <MatBadge value={r.materiality} /> },
-  { key: "evidenceFiles",  label: "Evidence Files", defaultOn: true, cellClass: "text-xs font-black text-slate-900",            render: (r) => r.evidenceFiles?.length || 0 },
+  { key: "source",         get label() { return tr("Source"); },        defaultOn: true, cellClass: "text-xs text-slate-600 max-w-[150px] truncate", render: (r) => r.source || "—" },
+  { key: "owner",          get label() { return tr("Owner"); },         defaultOn: true, cellClass: "text-xs text-slate-600",                        render: (r) => r.owner || "—" },
+  { key: "dueDate",        get label() { return tr("Due Date"); },      defaultOn: true, cellClass: "text-xs text-slate-600 whitespace-nowrap",      render: (r) => fmtDate(r.dueDate) },
+  { key: "status",         get label() { return tr("Status"); },        defaultOn: true,                                                            render: (r) => <StatusBadge status={r.status} /> },
+  { key: "materiality",    get label() { return tr("Materiality"); },   defaultOn: true,                                                            render: (r) => <MatBadge value={r.materiality} /> },
+  { key: "evidenceFiles",  get label() { return tr("Evidence Files"); }, defaultOn: true, cellClass: "text-xs font-black text-slate-900",            render: (r) => r.evidenceFiles?.length || 0 },
 
   // Optional — off until the user turns them on
-  { key: "legislationRef",     label: "Legislation Ref",     cellClass: "text-xs font-mono text-slate-600",               render: (r) => r.legislationRef || "—" },
-  { key: "category",           label: "Category",            cellClass: "text-xs text-slate-600",                         render: (r) => r.category || "—" },
-  { key: "obligationType",     label: "Type",                cellClass: "text-xs text-slate-600 capitalize",              render: (r) => (r.obligationType || "—").replace(/_/g, " ") },
-  { key: "reportType",         label: "Report Type",         cellClass: "text-xs text-slate-600",                         render: (r) => r.reportType || "—" },
-  { key: "reportingPeriod",    label: "Period",              cellClass: "text-xs text-slate-600 whitespace-nowrap",       render: (r) => r.reportingPeriod || "—" },
-  { key: "approvalStatus",     label: "Approval",
+  { key: "legislationRef",     get label() { return tr("Legislation Ref"); },     cellClass: "text-xs font-mono text-slate-600",               render: (r) => r.legislationRef || "—" },
+  { key: "category",           get label() { return tr("Category"); },            cellClass: "text-xs text-slate-600",                         render: (r) => r.category || "—" },
+  { key: "obligationType",     get label() { return tr("Type"); },                cellClass: "text-xs text-slate-600 capitalize",              render: (r) => (r.obligationType || "—").replace(/_/g, " ") },
+  { key: "reportType",         get label() { return tr("Report Type"); },         cellClass: "text-xs text-slate-600",                         render: (r) => r.reportType || "—" },
+  { key: "reportingPeriod",    get label() { return tr("Period"); },              cellClass: "text-xs text-slate-600 whitespace-nowrap",       render: (r) => r.reportingPeriod || "—" },
+  { key: "approvalStatus",     get label() { return tr("Approval"); },
     render: (r) => (r.approvalRequired ? <ApprovalBadge status={r.approvalStatus} /> : <span className="text-xs text-slate-400">—</span>) },
-  { key: "evidenceRequired",   label: "Evidence Required",   cellClass: "text-xs text-slate-600",                         render: (r) => r.evidenceRequired?.filter(Boolean).length || 0 },
-  { key: "comments",           label: "Comments",            cellClass: "text-xs text-slate-600",                         render: (r) => r.comments?.length || 0 },
-  { key: "ownerEmail",         label: "Owner Email",         cellClass: "text-xs text-slate-600 max-w-[180px] truncate",  render: (r) => r.ownerEmail || "—" },
-  { key: "legislationVersion", label: "Legislation Version", cellClass: "text-xs text-slate-600 max-w-[160px] truncate",  render: (r) => r.legislationVersion || "—" },
-  { key: "ruleVersion",        label: "Rule Version",        cellClass: "text-xs text-slate-600",                         render: (r) => r.ruleVersion || "—" },
-  { key: "updatedAt",          label: "Last Updated",        cellClass: "text-xs text-slate-600 whitespace-nowrap",       render: (r) => fmtDate(r.updatedAt) },
+  { key: "evidenceRequired",   get label() { return tr("Evidence Required"); },   cellClass: "text-xs text-slate-600",                         render: (r) => r.evidenceRequired?.filter(Boolean).length || 0 },
+  { key: "comments",           get label() { return tr("Comments"); },            cellClass: "text-xs text-slate-600",                         render: (r) => r.comments?.length || 0 },
+  { key: "ownerEmail",         get label() { return tr("Owner Email"); },         cellClass: "text-xs text-slate-600 max-w-[180px] truncate",  render: (r) => r.ownerEmail || "—" },
+  { key: "legislationVersion", get label() { return tr("Legislation Version"); }, cellClass: "text-xs text-slate-600 max-w-[160px] truncate",  render: (r) => r.legislationVersion || "—" },
+  { key: "ruleVersion",        get label() { return tr("Rule Version"); },        cellClass: "text-xs text-slate-600",                         render: (r) => r.ruleVersion || "—" },
+  { key: "updatedAt",          get label() { return tr("Last Updated"); },        cellClass: "text-xs text-slate-600 whitespace-nowrap",       render: (r) => fmtDate(r.updatedAt) },
 ];
 
 const DEFAULT_COLUMN_KEYS = REPORT_COLUMNS.filter((c) => c.locked || c.defaultOn).map((c) => c.key);
@@ -194,7 +195,7 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
   const addFiles = (fileList) => {
     const incoming = Array.from(fileList).filter((f) => f.size <= 10 * 1024 * 1024);
     const oversize = Array.from(fileList).length - incoming.length;
-    if (oversize > 0) toast.error(`${oversize} file(s) skipped — max 10 MB each`);
+    if (oversize > 0) toast.error(tr("{0} file(s) skipped — max 10 MB each", [oversize]));
     setPendingFiles((prev) => {
       // Deduplicate by name+size
       const existing = new Set(prev.map((f) => `${f.name}-${f.size}`));
@@ -212,34 +213,34 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
     <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-base font-black text-slate-900">{editId ? "Edit Obligation" : "New Obligation"}</h3>
-          <p className="text-xs text-slate-500 mt-0.5">Capture the reporting requirement, source legislation, owner and evidence needs.</p>
+          <h3 className="text-base font-black text-slate-900">{editId ? tr("Edit Obligation") : tr("New Obligation")}</h3>
+          <p className="text-xs text-slate-500 mt-0.5">{tr("Capture the reporting requirement, source legislation, owner and evidence needs.")}</p>
         </div>
         <button type="button" onClick={onCancel} className="text-slate-400 hover:text-slate-600"><FiX size={18} /></button>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Obligation Title *</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Obligation Title *")}</label>
           <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
-            placeholder="e.g. Annual Financial Statements — FMA s.51"
+            placeholder={tr("e.g. Annual Financial Statements — FMA s.51")}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Source Legislation</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Source Legislation")}</label>
           <input value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })}
-            placeholder="e.g. Financial Management Act 1994 (Vic)"
+            placeholder={tr("e.g. Financial Management Act 1994 (Vic)")}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Legislation Reference</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Legislation Reference")}</label>
           {/* Searchable dropdown from the pre-loaded FMA / SD / AASB library */}
           <div className="relative" ref={legRef}>
             <input
               value={legSearch || form.legislationRef}
               onChange={(e) => { setLegSearch(e.target.value); setShowLegDropdown(true); setForm({ ...form, legislationRef: e.target.value }); }}
               onFocus={() => setShowLegDropdown(true)}
-              placeholder="Search or type (e.g. SD 4.2.1, FMA s.51)"
+              placeholder={tr("Search or type (e.g. SD 4.2.1, FMA s.51)")}
               className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
             />
             {showLegDropdown && filteredLib.length > 0 && (
@@ -254,21 +255,21 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
                   </button>
                 ))}
                 {filteredLib.length === 0 && (
-                  <p className="px-3 py-3 text-xs text-slate-400 italic">No matches — type your own reference</p>
+                  <p className="px-3 py-3 text-xs text-slate-400 italic">{tr("No matches — type your own reference")}</p>
                 )}
               </div>
             )}
           </div>
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Category</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Category")}</label>
           <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none">
-            {["Reporting","Legislation","Policy","Accounting standard","Compliance","Other"].map((c) => <option key={c}>{c}</option>)}
+            {["Reporting","Legislation","Policy","Accounting standard","Compliance","Other"].map((c) => <option key={c} value={c}>{tr(c)}</option>)}
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Obligation Type</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Obligation Type")}</label>
           <select value={form.obligationType} onChange={(e) => setForm({ ...form, obligationType: e.target.value })}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none">
             {["statutory_reporting","compliance_review","disclosure_pack","audit_evidence","reporting","approval","other"].map((t) => (
@@ -277,73 +278,70 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1.5">
-            Owner
-            {form.ownerEmail && (
+          <label className="text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1.5">{tr("Owner")}{form.ownerEmail && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                <FiMail size={9} /> reminders enabled
-              </span>
+                <FiMail size={9} />{" "}{tr("reminders enabled")}</span>
             )}
           </label>
           <AssigneeAutocomplete
             value={form.owner}
             members={members}
-            placeholder="e.g. Chief Finance Officer, or search team member"
+            placeholder={tr("e.g. Chief Finance Officer, or search team member")}
             onChange={(val) => setForm({ ...form, owner: val, ownerEmail: "" })}
             onSelectMember={(m) => setForm({ ...form, owner: m.name || m.email, ownerEmail: m.email || "" })}
           />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Due Date</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Due Date")}</label>
           <input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Status</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Status")}</label>
           <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none">
-            <option value="planned">Planned</option>
-            <option value="in_progress">In Progress</option>
-            <option value="completed">Completed</option>
-            <option value="blocked">Blocked</option>
+            <option value="planned">{tr("Planned")}</option>
+            <option value="in_progress">{tr("In Progress")}</option>
+            <option value="completed">{tr("Completed")}</option>
+            <option value="blocked">{tr("Blocked")}</option>
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Materiality</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Materiality")}</label>
           <select value={form.materiality} onChange={(e) => setForm({ ...form, materiality: e.target.value })}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none">
-            {["Low","Standard","Medium","High","Critical"].map((m) => <option key={m}>{m}</option>)}
+            {["Low","Standard","Medium","High","Critical"].map((m) => <option key={m} value={m}>{tr(m)}</option>)}
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Report Type</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Report Type")}</label>
           <input value={form.reportType} onChange={(e) => setForm({ ...form, reportType: e.target.value })}
-            placeholder="e.g. Financial statements"
+            placeholder={tr("e.g. Financial statements")}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Reporting Period</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Reporting Period")}</label>
           <input value={form.reportingPeriod} onChange={(e) => setForm({ ...form, reportingPeriod: e.target.value })}
-            placeholder="e.g. FY2025-26"
+            placeholder={tr("e.g. FY2025-26")}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-1 block">Legislation Version</label>
+          <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Legislation Version")}</label>
           <input value={form.legislationVersion} onChange={(e) => setForm({ ...form, legislationVersion: e.target.value })}
-            placeholder="e.g. FMA 1994 — 2018 Amendment"
+            placeholder={tr("e.g. FMA 1994 — 2018 Amendment")}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none" />
         </div>
         <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
           <input type="checkbox" id="approvalRequired" checked={form.approvalRequired}
             onChange={(e) => setForm({ ...form, approvalRequired: e.target.checked })}
             className="h-4 w-4 rounded border-slate-300 text-blue-700" />
-          <label htmlFor="approvalRequired" className="text-sm font-medium text-slate-700">Approval workflow required</label>
+          <label htmlFor="approvalRequired" className="text-sm font-medium text-slate-700">{tr("Approval workflow required")}</label>
         </div>
       </div>
 
       {form.approvalRequired && (
         <div>
-          <label className="text-xs font-semibold text-slate-600 mb-2 block">Approval Steps</label>
+          <label className="text-xs font-semibold text-slate-600 mb-2 block">{tr("Approval Steps")}</label>
           <div className="space-y-2">
             {form.approvalSteps.map((step, i) => (
               <div key={step._id || `new-${i}`} className="flex gap-2">
@@ -352,7 +350,7 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
                 </span>
                 <input value={step.stepName || ""}
                   onChange={(e) => { const n = [...form.approvalSteps]; n[i] = { ...n[i], stepName: e.target.value }; setForm({ ...form, approvalSteps: n }); }}
-                  placeholder="Step name (e.g. CFO Review)"
+                  placeholder={tr("Step name (e.g. CFO Review)")}
                   className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 outline-none" />
                 <AssigneeAutocomplete
                   value={step.assignedTo || ""}
@@ -370,34 +368,31 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
               </div>
             ))}
             {form.approvalSteps.length === 0 && (
-              <p className="text-xs text-amber-600 italic">
-                No approval steps yet — this obligation can never be marked Completed until at least one step is added and approved.
-              </p>
+              <p className="text-xs text-amber-600 italic">{tr("No approval steps yet — this obligation can never be marked Completed until at least one step is added and approved.")}</p>
             )}
           </div>
           <button type="button"
             onClick={() => setForm({ ...form, approvalSteps: [...form.approvalSteps, { stepName: "", assignedTo: "" }] })}
             className="mt-2 flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900">
-            <FiPlus size={12} /> Add approval step
-          </button>
+            <FiPlus size={12} />{" "}{tr("Add approval step")}</button>
         </div>
       )}
 
       <div>
-        <label className="text-xs font-semibold text-slate-600 mb-1 block">Details / Context</label>
+        <label className="text-xs font-semibold text-slate-600 mb-1 block">{tr("Details / Context")}</label>
         <textarea value={form.details} rows={3} onChange={(e) => setForm({ ...form, details: e.target.value })}
-          placeholder="Describe the obligation, specific requirements and context..."
+          placeholder={tr("Describe the obligation, specific requirements and context...")}
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 outline-none resize-none" />
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-slate-600 mb-2 block">Evidence Requirements</label>
+        <label className="text-xs font-semibold text-slate-600 mb-2 block">{tr("Evidence Requirements")}</label>
         <div className="space-y-2">
           {form.evidenceRequired.map((item, i) => (
             <div key={i} className="flex gap-2">
               <input value={item}
                 onChange={(e) => { const n = [...form.evidenceRequired]; n[i] = e.target.value; setForm({ ...form, evidenceRequired: n }); }}
-                placeholder={`Evidence item ${i + 1}`}
+                placeholder={tr("Evidence item {0}", [i + 1])}
                 className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 outline-none" />
               <button type="button"
                 onClick={() => { const n = form.evidenceRequired.filter((_, idx) => idx !== i); setForm({ ...form, evidenceRequired: n.length ? n : [""] }); }}
@@ -410,15 +405,12 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
         <button type="button"
           onClick={() => setForm({ ...form, evidenceRequired: [...form.evidenceRequired, ""] })}
           className="mt-2 flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900">
-          <FiPlus size={12} /> Add evidence item
-        </button>
+          <FiPlus size={12} />{" "}{tr("Add evidence item")}</button>
       </div>
 
       {/* ── Document Upload Section ──────────────────────────────────────── */}
       <div>
-        <label className="text-xs font-semibold text-slate-600 mb-2 block">
-          Attach Supporting Documents
-          <span className="ml-2 font-normal text-slate-400">(PDF, Word, Excel, Images, ZIP — max 10 MB each)</span>
+        <label className="text-xs font-semibold text-slate-600 mb-2 block">{tr("Attach Supporting Documents")}<span className="ml-2 font-normal text-slate-400">{tr("(PDF, Word, Excel, Images, ZIP — max 10 MB each)")}</span>
         </label>
 
         {/* Drop zone */}
@@ -435,9 +427,9 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
             <FiUploadCloud size={28} className={dragging ? "text-blue-600" : "text-slate-400"} />
             <div>
               <p className="text-sm font-semibold text-slate-700">
-                {dragging ? "Drop files here" : "Drag & drop files, or click to browse"}
+                {dragging ? tr("Drop files here") : tr("Drag & drop files, or click to browse")}
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">All files will be uploaded when you save the obligation</p>
+              <p className="text-xs text-slate-400 mt-0.5">{tr("All files will be uploaded when you save the obligation")}</p>
             </div>
             <input
               type="file"
@@ -452,7 +444,7 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
         {/* Pending file list */}
         {pendingFiles.length > 0 && (
           <div className="mt-3 space-y-2">
-            <p className="text-xs font-bold text-slate-500">{pendingFiles.length} file{pendingFiles.length > 1 ? "s" : ""} queued for upload</p>
+            <p className="text-xs font-bold text-slate-500">{tr(pendingFiles.length > 1 ? "{0} files" : "{0} file", [pendingFiles.length])}{" "}{tr("queued for upload")}</p>
             {pendingFiles.map((file, idx) => {
               const ext = file.name.split(".").pop()?.toLowerCase();
               const iconColor =
@@ -467,7 +459,7 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
                     <FiFileText size={14} className={`${iconColor} shrink-0`} />
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-slate-800 truncate">{file.name}</p>
-                      <p className="text-[11px] text-slate-400">{(file.size / 1024).toFixed(1)} KB</p>
+                      <p className="text-[11px] text-slate-400">{(file.size / 1024).toFixed(1)}{" "}{tr("KB")}</p>
                     </div>
                   </div>
                   <button type="button"
@@ -485,12 +477,10 @@ function ObligationForm({ form, setForm, onSubmit, saving, onCancel, editId, pen
       <div className="flex items-center gap-3 pt-2 border-t border-slate-200">
         <button type="submit" disabled={saving}
           className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50 transition-colors">
-          {saving ? "Saving…" : editId ? "Update Obligation" : "Create Obligation"}
+          {saving ? tr("Saving…") : editId ? tr("Update Obligation") : tr("Create Obligation")}
         </button>
         <button type="button" onClick={onCancel}
-          className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-          Cancel
-        </button>
+          className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{tr("Cancel")}</button>
       </div>
     </form>
   );
@@ -522,7 +512,7 @@ function AssigneeAutocomplete({ value, onChange, onSelectMember, members = [], p
         value={value || ""}
         onChange={(e) => { onChange(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
-        placeholder={placeholder || "Search team member or type a name"}
+        placeholder={placeholder || tr("Search team member or type a name")}
         className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 outline-none"
       />
       {open && filtered.length > 0 && (
@@ -540,7 +530,7 @@ function AssigneeAutocomplete({ value, onChange, onSelectMember, members = [], p
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-slate-800">{m.name || m.email}</span>
-                {m.role && <span className="block truncate text-[11px] text-slate-400 capitalize">{m.role}</span>}
+                {m.role && <span className="block truncate text-[11px] text-slate-400 capitalize">{tr(m.role)}</span>}
               </span>
             </button>
           ))}
@@ -572,7 +562,7 @@ async function accessEvidence(requirementId, file, mode) {
   const links = res.data?.file;
   if (!res.success || !links) {
     if (tab) tab.close();
-    toast.error(res.error || "Could not open that file");
+    toast.error(res.error || tr("Could not open that file"));
     return;
   }
 
@@ -653,12 +643,11 @@ function ObligationCard({
               {item.approvalRequired && <ApprovalBadge status={item.approvalStatus || "pending"} />}
               {overdue && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-bold text-red-700">
-                  <FiAlertTriangle size={10} /> Overdue
-                </span>
+                  <FiAlertTriangle size={10} />{" "}{tr("Overdue")}</span>
               )}
               {(item.evidenceFiles?.length > 0) && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-600">
-                  <FiFileText size={10} /> {item.evidenceFiles.length} file{item.evidenceFiles.length > 1 ? "s" : ""}
+                  <FiFileText size={10} />{" "}{tr(item.evidenceFiles.length > 1 ? "{0} files" : "{0} file", [item.evidenceFiles.length])}
                 </span>
               )}
             </div>
@@ -676,14 +665,14 @@ function ObligationCard({
               expanded ? "border-blue-200 bg-blue-50 text-blue-700" : "border-slate-200 bg-slate-50 text-slate-500 hover:border-blue-200 hover:text-blue-600"
             }`}
               onClick={() => setExpanded((v) => !v)}>
-              {expanded ? <><FiChevronUp size={13} /> Collapse</> : <><FiChevronDown size={13} /> View All</>}
+              {expanded ? <><FiChevronUp size={13} />{" "}{tr("Collapse")}</> : <><FiChevronDown size={13} />{" "}{tr("View All")}</>}
             </span>
             <button onClick={() => onEdit(item)}
-              className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 transition-colors" title="Edit obligation">
+              className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 transition-colors" title={tr("Edit obligation")}>
               <FiEdit2 size={14} />
             </button>
             <button onClick={() => onDelete(item)}
-              className="rounded-lg border border-red-100 bg-white p-2 text-red-400 hover:border-red-300 hover:bg-red-50 hover:text-red-600 transition-colors" title="Delete obligation">
+              className="rounded-lg border border-red-100 bg-white p-2 text-red-400 hover:border-red-300 hover:bg-red-50 hover:text-red-600 transition-colors" title={tr("Delete obligation")}>
               <FiTrash2 size={14} />
             </button>
           </div>
@@ -692,12 +681,12 @@ function ObligationCard({
         {/* ── Always-visible summary meta strip ─────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-5 pb-4 border-t border-slate-100 pt-3">
           {[
-            { label: "Source",   value: item.source || "—" },
-            { label: "Owner",    value: item.owner  || "—" },
-            { label: "Due Date", value: item.dueDate
-                ? new Date(item.dueDate).toLocaleDateString("en-AU", { day:"2-digit", month:"short", year:"numeric" })
-                : "Not set", red: overdue },
-            { label: "Period",   value: item.reportingPeriod || "—" },
+            { label: tr("Source"),   value: item.source || "—" },
+            { label: tr("Owner"),    value: item.owner  || "—" },
+            { label: tr("Due Date"), value: item.dueDate
+                ? new Date(item.dueDate).toLocaleDateString(dateLocale("en-AU"), { day:"2-digit", month:"short", year:"numeric" })
+                : tr("Not set"), red: overdue },
+            { label: tr("Period"),   value: item.reportingPeriod || "—" },
           ].map(({ label, value, red }) => (
             <div key={label}>
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
@@ -714,16 +703,16 @@ function ObligationCard({
           {/* Full field grid — ALL obligation fields visible when expanded */}
           <div className="px-5 pt-4 pb-3 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
             {[
-              { label: "Category",          value: item.category || "—"           },
-              { label: "Obligation Type",   value: (item.obligationType || "—").replace(/_/g, " ") },
-              { label: "Report Type",       value: item.reportType || "—"         },
-              { label: "Legislation Ver.",  value: item.legislationVersion || "—" },
-              { label: "Rule Version",      value: item.ruleVersion || "—"        },
-              { label: "Approval Required", value: item.approvalRequired ? "Yes" : "No" },
+              { label: tr("Category"),          value: item.category || "—"           },
+              { label: tr("Obligation Type"),   value: (item.obligationType || "—").replace(/_/g, " ") },
+              { label: tr("Report Type"),       value: item.reportType || "—"         },
+              { label: tr("Legislation Ver."),  value: item.legislationVersion || "—" },
+              { label: tr("Rule Version"),      value: item.ruleVersion || "—"        },
+              { label: tr("Approval Required"), value: item.approvalRequired ? tr("Yes") : tr("No") },
             ].map(({ label, value }) => (
               <div key={label}>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
-                <p className="text-xs font-semibold text-slate-700 mt-0.5 capitalize">{value}</p>
+                <p className="text-xs font-semibold text-slate-700 mt-0.5 capitalize">{tr(value)}</p>
               </div>
             ))}
           </div>
@@ -731,7 +720,7 @@ function ObligationCard({
           {/* Details */}
           {item.details && (
             <div className="px-5 pb-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Details / Context</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{tr("Details / Context")}</p>
               <p className="text-sm text-slate-600 leading-relaxed">{item.details}</p>
             </div>
           )}
@@ -739,7 +728,7 @@ function ObligationCard({
           {/* Required evidence chips */}
           {item.evidenceRequired?.filter(Boolean).length > 0 && (
             <div className="px-5 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Required Evidence</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">{tr("Required Evidence")}</p>
               <div className="flex flex-wrap gap-2">
                 {item.evidenceRequired.filter(Boolean).map((ev, i) => (
                   <span key={i} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700">{ev}</span>
@@ -751,10 +740,10 @@ function ObligationCard({
           {/* Section switcher */}
           <div className="flex border-t border-slate-100 bg-slate-50">
             {[
-              { key: "evidence", label: `Evidence (${item.evidenceFiles?.length || 0})` },
-              { key: "comments", label: `Comments (${item.comments?.length || 0})` },
+              { key: "evidence", label: tr("Evidence ({0})", [item.evidenceFiles?.length || 0]) },
+              { key: "comments", label: tr("Comments ({0})", [item.comments?.length || 0]) },
               ...(item.approvalRequired
-                ? [{ key: "approval", label: `Approval (${item.approvalSteps?.length || 0})` }]
+                ? [{ key: "approval", label: tr("Approval ({0})", [item.approvalSteps?.length || 0]) }]
                 : []),
             ].map(({ key, label }) => (
               <button key={key} onClick={() => setActiveSection(key)}
@@ -775,13 +764,13 @@ function ObligationCard({
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs font-semibold text-slate-600">
                   {item.evidenceFiles?.length
-                    ? `${item.evidenceFiles.length} file${item.evidenceFiles.length > 1 ? "s" : ""} attached`
-                    : "No files attached yet"}
+                    ? tr("{0} file{1} attached", [item.evidenceFiles.length, item.evidenceFiles.length > 1 ? "s" : ""])
+                    : tr("No files attached yet")}
                 </p>
                 <label htmlFor={inputId}
                   className={`flex items-center gap-1.5 cursor-pointer rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-colors ${uploading === item._id ? "opacity-60 pointer-events-none" : ""}`}>
                   <FiUploadCloud size={13} />
-                  {uploading === item._id ? "Uploading…" : "Attach Document"}
+                  {uploading === item._id ? tr("Uploading…") : tr("Attach Document")}
                 </label>
                 <input
                   id={inputId}
@@ -794,9 +783,7 @@ function ObligationCard({
               </div>
 
               {/* Accepted file types hint */}
-              <p className="text-[11px] text-slate-400 mb-3">
-                Accepted: PDF, Word, Excel, Images, ZIP, CSV — max 10 MB
-              </p>
+              <p className="text-[11px] text-slate-400 mb-3">{tr("Accepted: PDF, Word, Excel, Images, ZIP, CSV — max 10 MB")}</p>
 
               {item.evidenceFiles?.length > 0 ? (
                 <div className="space-y-2">
@@ -815,9 +802,8 @@ function ObligationCard({
                           <div className="min-w-0">
                             <p className="text-xs font-semibold text-slate-800 truncate">{file.fileName}</p>
                             <p className="text-[11px] text-slate-400">
-                              {(file.fileSize / 1024).toFixed(1)} KB
-                              {" · "}
-                              {new Date(file.uploadedAt).toLocaleDateString("en-AU", { day:"2-digit", month:"short", year:"numeric" })}
+                              {(file.fileSize / 1024).toFixed(1)}{" "}{tr("KB")}{" · "}
+                              {new Date(file.uploadedAt).toLocaleDateString(dateLocale("en-AU"), { day:"2-digit", month:"short", year:"numeric" })}
                               {file.uploadedBy && file.uploadedBy !== "System" && ` · ${file.uploadedBy}`}
                             </p>
                           </div>
@@ -825,10 +811,9 @@ function ObligationCard({
                         <div className="flex gap-1 shrink-0 ml-2">
                           <button onClick={() => accessEvidence(item._id, file, "view")}
                             className="flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 hover:bg-blue-100 transition-colors">
-                            <FiEye size={11} /> View
-                          </button>
+                            <FiEye size={11} />{" "}{tr("View")}</button>
                           <button onClick={() => accessEvidence(item._id, file, "download")}
-                            title="Download"
+                            title={tr("Download")}
                             className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50 transition-colors">
                             <FiDownload size={11} />
                           </button>
@@ -844,9 +829,7 @@ function ObligationCard({
               ) : (
                 <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 py-8 text-center">
                   <FiUploadCloud size={24} className="text-slate-300 mb-2" />
-                  <p className="text-xs font-semibold text-slate-400">
-                    Click &ldquo;Attach Document&rdquo; to upload evidence
-                  </p>
+                  <p className="text-xs font-semibold text-slate-400">{tr("Click “Attach Document” to upload evidence")}</p>
                 </div>
               )}
             </div>
@@ -865,7 +848,7 @@ function ObligationCard({
                       <p className="text-[11px] font-bold text-slate-500">
                         {c.authorName}
                         {" · "}
-                        {new Date(c.createdAt).toLocaleDateString("en-AU", { day:"2-digit", month:"short" })}
+                        {new Date(c.createdAt).toLocaleDateString(dateLocale("en-AU"), { day:"2-digit", month:"short" })}
                       </p>
                       <p className="text-xs text-slate-800 mt-0.5">{c.text}</p>
                     </div>
@@ -875,12 +858,12 @@ function ObligationCard({
                     </button>
                   </div>
                 )) : (
-                  <p className="text-xs text-slate-400 italic text-center py-4">No comments yet.</p>
+                  <p className="text-xs text-slate-400 italic text-center py-4">{tr("No comments yet.")}</p>
                 )}
               </div>
               <form onSubmit={handleComment} className="flex gap-2 pt-1 border-t border-slate-100">
                 <input value={commentText} onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="Add a reviewer note or comment…"
+                  placeholder={tr("Add a reviewer note or comment…")}
                   className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs focus:border-blue-500 outline-none" />
                 <button type="submit" disabled={!commentText.trim() || submitting}
                   className="rounded-lg bg-blue-700 px-3 py-2 text-white disabled:opacity-40 hover:bg-blue-800 transition-colors">
@@ -914,13 +897,9 @@ function ObligationCard({
                     {step.status === "pending" ? (
                       <div className="flex gap-1.5">
                         <button onClick={() => onApproveStep(item._id, step._id, "approved")}
-                          className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">
-                          Approve
-                        </button>
+                          className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">{tr("Approve")}</button>
                         <button onClick={() => onApproveStep(item._id, step._id, "rejected")}
-                          className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-700 hover:bg-red-100">
-                          Reject
-                        </button>
+                          className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-700 hover:bg-red-100">{tr("Reject")}</button>
                       </div>
                     ) : (
                       <ApprovalBadge status={step.status} />
@@ -928,9 +907,7 @@ function ObligationCard({
                   </div>
                 </div>
               )) : (
-                <p className="text-xs text-slate-400 italic text-center py-4">
-                  No approval steps configured. Add steps when editing this obligation.
-                </p>
+                <p className="text-xs text-slate-400 italic text-center py-4">{tr("No approval steps configured. Add steps when editing this obligation.")}</p>
               )}
             </div>
           )}
@@ -1107,7 +1084,7 @@ export default function IrisReportingPage() {
     ]);
 
     if (overviewRes.success) setData(overviewRes.data);
-    else setError(overviewRes.error || "Unable to load IRIS reporting data");
+    else setError(overviewRes.error || tr("Unable to load IRIS reporting data"));
 
     if (libRes.success && Array.isArray(libRes.data?.library)) {
       setLegLibrary(libRes.data.library);
@@ -1188,16 +1165,16 @@ export default function IrisReportingPage() {
         setUploadingId(targetId);
         for (const file of pendingFiles) {
           const uploadRes = await irisReportingAPI.uploadEvidenceFile(targetId, file);
-          if (!uploadRes.success) toast.error(`Failed to upload ${file.name}`);
+          if (!uploadRes.success) toast.error(tr("Failed to upload {0}", [file.name]));
         }
         setUploadingId(null);
       }
-      toast.success(editId ? "Obligation updated" : "Obligation created");
+      toast.success(editId ? tr("Obligation updated") : tr("Obligation created"));
       await loadData(true);
       resetForm();
     } else {
       // Business rule error from backend — show it clearly
-      toast.error(res.error || "Failed to save");
+      toast.error(res.error || tr("Failed to save"));
       setRuleWarnings((prev) => res.error ? [res.error, ...prev] : prev);
     }
     setSaving(false);
@@ -1229,8 +1206,8 @@ export default function IrisReportingPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     const res = await irisReportingAPI.deleteRequirement(deleteTarget._id);
-    if (res.success) { toast.success("Obligation deleted"); await loadData(true); }
-    else toast.error(res.error || "Failed to delete");
+    if (res.success) { toast.success(tr("Obligation deleted")); await loadData(true); }
+    else toast.error(res.error || tr("Failed to delete"));
     setDeleting(false);
     setDeleteTarget(null);
   };
@@ -1247,10 +1224,10 @@ export default function IrisReportingPage() {
         );
         await loadData(true);
       } else {
-        toast("Nothing new to import — every legislation reference already has an obligation.");
+        toast(tr("Nothing new to import — every legislation reference already has an obligation."));
       }
     } else {
-      toast.error(res.error || "Import failed");
+      toast.error(res.error || tr("Import failed"));
     }
     setImporting(false);
     setShowImportModal(false);
@@ -1261,16 +1238,16 @@ export default function IrisReportingPage() {
     e.target.value = "";
     if (!file) return;
     if (!/\.(docx|xlsx)$/i.test(file.name)) {
-      toast.error("Only .docx and .xlsx templates are supported");
+      toast.error(tr("Only .docx and .xlsx templates are supported"));
       return;
     }
     setUploadingTemplate(true);
     const res = await reportTemplateAPI.uploadTemplate(file);
     if (res.success) {
-      toast.success(`"${file.name}" uploaded`);
+      toast.success(tr("\"{0}\" uploaded", [file.name]));
       await loadData(true);
     } else {
-      toast.error(res.error || "Failed to upload template");
+      toast.error(res.error || tr("Failed to upload template"));
     }
     setUploadingTemplate(false);
   };
@@ -1281,15 +1258,15 @@ export default function IrisReportingPage() {
     if (!deleteTemplateTarget) return;
     setDeletingTemplate(true);
     const res = await reportTemplateAPI.deleteTemplate(deleteTemplateTarget._id);
-    if (res.success) { toast.success("Template deleted"); await loadData(true); }
-    else toast.error(res.error || "Failed to delete template");
+    if (res.success) { toast.success(tr("Template deleted")); await loadData(true); }
+    else toast.error(res.error || tr("Failed to delete template"));
     setDeletingTemplate(false);
     setDeleteTemplateTarget(null);
   };
 
   const handleGenerateFromTemplate = async (template) => {
     if (selectedReportIds.size === 0) {
-      toast.error("Select at least one obligation first (checkboxes above)");
+      toast.error(tr("Select at least one obligation first (checkboxes above)"));
       return;
     }
     setGeneratingTemplateId(template._id);
@@ -1297,7 +1274,7 @@ export default function IrisReportingPage() {
     if (res.success) {
       setPreviewData(res);
     } else {
-      toast.error(res.error || "Failed to generate report from template");
+      toast.error(res.error || tr("Failed to generate report from template"));
     }
     setGeneratingTemplateId(null);
   };
@@ -1305,36 +1282,36 @@ export default function IrisReportingPage() {
   const handleUpload = async (reqId, file) => {
     setUploadingId(reqId);
     const res = await irisReportingAPI.uploadEvidenceFile(reqId, file);
-    if (res.success) { toast.success("File uploaded"); await loadData(true); }
-    else toast.error(res.error || "Upload failed");
+    if (res.success) { toast.success(tr("File uploaded")); await loadData(true); }
+    else toast.error(res.error || tr("Upload failed"));
     setUploadingId(null);
   };
 
   const handleDeleteFile = async (reqId, fileId) => {
     const res = await irisReportingAPI.deleteEvidenceFile(reqId, fileId);
-    if (res.success) { toast.success("File deleted"); await loadData(true); }
-    else toast.error(res.error || "Delete failed");
+    if (res.success) { toast.success(tr("File deleted")); await loadData(true); }
+    else toast.error(res.error || tr("Delete failed"));
   };
 
   const handleApproveStep = async (reqId, stepId, decision) => {
     const notes = decision === "rejected"
-      ? (window.prompt("Reason for rejection (optional):") || "")
+      ? (window.prompt(tr("Reason for rejection (optional):")) || "")
       : "";
     const res = await irisReportingAPI.decideApprovalStep(reqId, stepId, decision, notes);
-    if (res.success) { toast.success(`Step ${decision}`); await loadData(true); }
-    else toast.error(res.error || "Action failed");
+    if (res.success) { toast.success(tr("Step {0}", [decision])); await loadData(true); }
+    else toast.error(res.error || tr("Action failed"));
   };
 
   const handleAddComment = async (reqId, text) => {
     const res = await irisReportingAPI.addComment(reqId, text);
     if (res.success) await loadData(true);
-    else toast.error(res.error || "Comment failed");
+    else toast.error(res.error || tr("Comment failed"));
   };
 
   const handleDeleteComment = async (reqId, commentId) => {
     const res = await irisReportingAPI.deleteComment(reqId, commentId);
     if (res.success) await loadData(true);
-    else toast.error(res.error || "Failed");
+    else toast.error(res.error || tr("Failed"));
   };
 
   // ── Loading & Error states ─────────────────────────────────────────────────
@@ -1343,7 +1320,7 @@ export default function IrisReportingPage() {
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-100 border-t-blue-700" />
-          <p className="text-sm font-semibold text-slate-500">Loading IRIS workspace…</p>
+          <p className="text-sm font-semibold text-slate-500">{tr("Loading IRIS workspace…")}</p>
         </div>
       </div>
     );
@@ -1353,13 +1330,10 @@ export default function IrisReportingPage() {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-8">
         <div className="flex items-center gap-2 font-bold text-red-700 mb-2">
-          <FiAlertCircle /> Unable to load IRIS reporting
-        </div>
+          <FiAlertCircle />{" "}{tr("Unable to load IRIS reporting")}</div>
         <p className="text-sm text-red-600 mb-4">{error}</p>
         <button onClick={() => loadData()}
-          className="rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800">
-          Retry
-        </button>
+          className="rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800">{tr("Retry")}</button>
       </div>
     );
   }
@@ -1372,45 +1346,41 @@ export default function IrisReportingPage() {
       <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-900 to-slate-700 p-6 sm:p-8 text-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-slate-400">IRIS Reporting and Evidence Map</p>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-black">Policy-Driven Statutory Reporting</h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-300">
-              Configure obligations, assign evidence requirements, and track reporting progress — from the Financial Management Act 1994 through to AASB/IFRS compliance.
-            </p>
+            <p className="text-xs font-bold uppercase tracking-[0.3em] text-slate-400">{tr("IRIS Reporting and Evidence Map")}</p>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-black">{tr("Policy-Driven Statutory Reporting")}</h1>
+            <p className="mt-2 max-w-2xl text-sm text-slate-300">{tr("Configure obligations, assign evidence requirements, and track reporting progress — from the Financial Management Act 1994 through to AASB/IFRS compliance.")}</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="rounded-2xl border border-white/20 bg-white/10 px-5 py-4 text-center">
               <p className="text-3xl font-black text-white">{summary?.complianceScore ?? 0}%</p>
-              <p className="text-xs font-semibold text-slate-300 mt-0.5">Compliance Score</p>
+              <p className="text-xs font-semibold text-slate-300 mt-0.5">{tr("Compliance Score")}</p>
             </div>
             <button onClick={() => loadData(true)} disabled={refreshing}
               className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition-colors disabled:opacity-50">
-              <FiRefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
-              Refresh
-            </button>
+              <FiRefreshCw size={14} className={refreshing ? "animate-spin" : ""} />{tr("Refresh")}</button>
           </div>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard label="Total Obligations" value={summary?.total ?? 0}
-          sub="across all categories" icon={FiDatabase} tone="blue" />
-        <StatCard label="Completed" value={summary?.completed ?? 0}
-          sub={`${requirements.length ? Math.round((summary?.completed / summary?.total) * 100) : 0}% complete`}
+        <StatCard label={tr("Total Obligations")} value={summary?.total ?? 0}
+          sub={tr("across all categories")} icon={FiDatabase} tone="blue" />
+        <StatCard label={tr("Completed")} value={summary?.completed ?? 0}
+          sub={tr("{0}% complete", [requirements.length ? Math.round((summary?.completed / summary?.total) * 100) : 0])}
           icon={FiCheckCircle} tone="emerald" />
-        <StatCard label="In Progress" value={summary?.inProgress ?? 0}
-          sub={summary?.overdueCount ? `${summary.overdueCount} overdue` : "On track"}
+        <StatCard label={tr("In Progress")} value={summary?.inProgress ?? 0}
+          sub={summary?.overdueCount ? tr("{0} overdue", [summary.overdueCount]) : tr("On track")}
           icon={FiClock} tone={summary?.overdueCount > 0 ? "red" : "amber"} />
-        <StatCard label="Evidence Files" value={summary?.evidenceCount ?? 0}
-          sub="uploaded across obligations" icon={FiUploadCloud} tone="blue" />
+        <StatCard label={tr("Evidence Files")} value={summary?.evidenceCount ?? 0}
+          sub={tr("uploaded across obligations")} icon={FiUploadCloud} tone="blue" />
       </div>
 
       {/* Tabs */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-200 bg-slate-50 flex overflow-x-auto">
           {TABS.map((t) => (
-            <Tab key={t} label={t} active={activeTab === t} onClick={() => setActiveTab(t)}
+            <Tab key={t} label={tr(t)} active={activeTab === t} onClick={() => setActiveTab(t)}
               count={t === "Approvals" ? pendingApprovals.length : t === "Obligations" ? requirements.length : undefined} />
           ))}
           <div className="ml-auto flex items-center gap-2 px-4">
@@ -1419,15 +1389,13 @@ export default function IrisReportingPage() {
                 <button
                   onClick={() => setShowImportModal(true)}
                   className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-colors">
-                  <FiDownload size={13} /> Import from Library
-                </button>
+                  <FiDownload size={13} />{" "}{tr("Import from Library")}</button>
                 <button
                   onClick={() => { setEditId(null); setForm(EMPTY_FORM); setPendingFiles([]); setShowForm(true);
                     setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 100);
                   }}
                   className="flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-bold text-white hover:bg-blue-800 transition-colors">
-                  <FiPlus size={13} /> New Obligation
-                </button>
+                  <FiPlus size={13} />{" "}{tr("New Obligation")}</button>
               </>
             )}
           </div>
@@ -1441,13 +1409,13 @@ export default function IrisReportingPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {/* Progress by status */}
                 <div className="rounded-2xl border border-slate-200 p-5">
-                  <h3 className="text-sm font-black text-slate-900 mb-4">Obligation Progress</h3>
+                  <h3 className="text-sm font-black text-slate-900 mb-4">{tr("Obligation Progress")}</h3>
                   <div className="space-y-4">
                     {[
-                      { label: "Completed",   count: summary?.completed  || 0, color: "bg-emerald-500" },
-                      { label: "In Progress", count: summary?.inProgress || 0, color: "bg-amber-500"   },
-                      { label: "Blocked",     count: summary?.blocked    || 0, color: "bg-red-500"     },
-                      { label: "Planned",     count: (summary?.total || 0) - (summary?.completed || 0) - (summary?.inProgress || 0) - (summary?.blocked || 0), color: "bg-slate-300" },
+                      { label: tr("Completed"),   count: summary?.completed  || 0, color: "bg-emerald-500" },
+                      { label: tr("In Progress"), count: summary?.inProgress || 0, color: "bg-amber-500"   },
+                      { label: tr("Blocked"),     count: summary?.blocked    || 0, color: "bg-red-500"     },
+                      { label: tr("Planned"),     count: (summary?.total || 0) - (summary?.completed || 0) - (summary?.inProgress || 0) - (summary?.blocked || 0), color: "bg-slate-300" },
                     ].map(({ label, count, color }) => (
                       <div key={label}>
                         <div className="flex items-center justify-between text-xs mb-1.5">
@@ -1462,7 +1430,7 @@ export default function IrisReportingPage() {
 
                 {/* Next due / overdue */}
                 <div className="rounded-2xl border border-slate-200 p-5">
-                  <h3 className="text-sm font-black text-slate-900 mb-4">Upcoming Deadlines</h3>
+                  <h3 className="text-sm font-black text-slate-900 mb-4">{tr("Upcoming Deadlines")}</h3>
                   <div className="space-y-3">
                     {requirements
                       .filter((r) => r.dueDate && r.status !== "completed")
@@ -1474,17 +1442,17 @@ export default function IrisReportingPage() {
                           <div key={r._id} className="flex items-center justify-between gap-3">
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold text-slate-800 truncate">{r.title}</p>
-                              <p className="text-[11px] text-slate-400">{r.owner || "Unassigned"}</p>
+                              <p className="text-[11px] text-slate-400">{r.owner || tr("Unassigned")}</p>
                             </div>
                             <span className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${overdue ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-600"}`}>
-                              {new Date(r.dueDate).toLocaleDateString("en-AU", { day:"2-digit", month:"short" })}
+                              {new Date(r.dueDate).toLocaleDateString(dateLocale("en-AU"), { day:"2-digit", month:"short" })}
                             </span>
                           </div>
                         );
                       })
                     }
                     {requirements.filter((r) => r.dueDate && r.status !== "completed").length === 0 && (
-                      <p className="text-sm text-slate-400 italic">No upcoming deadlines.</p>
+                      <p className="text-sm text-slate-400 italic">{tr("No upcoming deadlines.")}</p>
                     )}
                   </div>
                 </div>
@@ -1492,7 +1460,7 @@ export default function IrisReportingPage() {
 
               {/* Recent obligations */}
               <div>
-                <h3 className="text-sm font-black text-slate-900 mb-3">Recent Obligations</h3>
+                <h3 className="text-sm font-black text-slate-900 mb-3">{tr("Recent Obligations")}</h3>
                 <div className="space-y-2">
                   {requirements.slice(0, 3).map((r) => (
                     <div key={r._id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
@@ -1503,12 +1471,12 @@ export default function IrisReportingPage() {
                       <div className="flex items-center gap-2 shrink-0">
                         <MatBadge value={r.materiality} />
                         <button onClick={() => { setActiveTab("Obligations"); handleEdit(r); }}
-                          className="text-xs font-bold text-blue-700 hover:underline">Edit</button>
+                          className="text-xs font-bold text-blue-700 hover:underline">{tr("Edit")}</button>
                       </div>
                     </div>
                   ))}
                   {requirements.length === 0 && (
-                    <p className="text-sm text-slate-400 italic text-center py-6">No obligations yet. Create your first one in the Obligations tab.</p>
+                    <p className="text-sm text-slate-400 italic text-center py-6">{tr("No obligations yet. Create your first one in the Obligations tab.")}</p>
                   )}
                 </div>
               </div>
@@ -1526,11 +1494,11 @@ export default function IrisReportingPage() {
                       className={`rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
                         filterStatus === s ? "bg-blue-700 text-white" : "text-slate-500 hover:text-slate-900"
                       }`}>
-                      {s === "all" ? "All" : s.replace("_", " ")}
+                      {s === "all" ? tr("All") : s.replace("_", " ")}
                     </button>
                   ))}
                 </div>
-                <p className="text-xs font-semibold text-slate-500">{filtered.length} obligation{filtered.length !== 1 ? "s" : ""}</p>
+                <p className="text-xs font-semibold text-slate-500">{tr(filtered.length !== 1 ? "{0} obligations" : "{0} obligation", [filtered.length])}</p>
               </div>
 
               {/* Search */}
@@ -1540,7 +1508,7 @@ export default function IrisReportingPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-                  placeholder="Search obligations by title, owner, or legislation reference…"
+                  placeholder={tr("Search obligations by title, owner, or legislation reference…")}
                   className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-9 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
                 />
                 {searchQuery && (
@@ -1565,9 +1533,7 @@ export default function IrisReportingPage() {
                 {filtered.length === 0 && !showForm && (
                   <div className="flex flex-col items-center justify-center py-12 text-center text-slate-400">
                     <FiShield size={32} className="mb-3 opacity-30" />
-                    <p className="text-sm font-semibold">
-                      No obligations
-                      {searchQuery ? ` matching "${searchQuery}"` : filterStatus !== "all" ? ` with status "${filterStatus.replace("_"," ")}"` : ""}
+                    <p className="text-sm font-semibold">{tr("No obligations")}{searchQuery ? tr(" matching \"{0}\"", [searchQuery]) : filterStatus !== "all" ? tr(" with status \"{0}\"", [filterStatus.replace("_"," ")]) : ""}
                     </p>
                   </div>
                 )}
@@ -1576,19 +1542,15 @@ export default function IrisReportingPage() {
               {/* Pagination */}
               {filtered.length > PAGE_SIZE && (
                 <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                  <p className="text-xs font-semibold text-slate-500">
-                    Page {page} of {totalPages}
-                  </p>
+                  <p className="text-xs font-semibold text-slate-500">{tr("Page {0} of {1}", [page, totalPages])}</p>
                   <div className="flex items-center gap-2">
                     <button type="button" disabled={page <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">
-                      <FiChevronLeft size={13} /> Prev
-                    </button>
+                      <FiChevronLeft size={13} />{" "}{tr("Prev")}</button>
                     <button type="button" disabled={page >= totalPages}
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">
-                      Next <FiChevronRight size={13} />
+                      className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">{tr("Next")}{" "}<FiChevronRight size={13} />
                     </button>
                   </div>
                 </div>
@@ -1618,8 +1580,7 @@ export default function IrisReportingPage() {
                 <button
                   onClick={() => { setEditId(null); setForm(EMPTY_FORM); setPendingFiles([]); setShowForm(true); }}
                   className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 py-5 text-sm font-bold text-slate-500 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 transition-all">
-                  <FiPlus size={16} /> Add New Obligation
-                </button>
+                  <FiPlus size={16} />{" "}{tr("Add New Obligation")}</button>
               )}
             </div>
           )}
@@ -1631,8 +1592,8 @@ export default function IrisReportingPage() {
                 <FiAlertTriangle size={16} className="text-amber-600 shrink-0" />
                 <p className="text-sm font-semibold text-amber-800">
                   {pendingApprovals.length > 0
-                    ? `${pendingApprovals.length} obligation${pendingApprovals.length > 1 ? "s require" : " requires"} approval.`
-                    : "No pending approvals. All obligations are either approved or do not require approval."}
+                    ? tr(pendingApprovals.length > 1 ? "{0} obligations require approval." : "{0} obligation requires approval.", [pendingApprovals.length])
+                    : tr("No pending approvals. All obligations are either approved or do not require approval.")}
                 </p>
               </div>
               {pendingApprovals.map((item) => (
@@ -1640,17 +1601,15 @@ export default function IrisReportingPage() {
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <h3 className="text-sm font-black text-slate-900">{item.title}</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">{item.source || "—"} · Owner: {item.owner || "—"}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{item.source || "—"}{" "}{tr("· Owner:")}{" "}{item.owner || "—"}</p>
                     </div>
                     <ApprovalBadge status={item.approvalStatus || "pending"} />
                   </div>
                   {item.details && <p className="text-sm text-slate-600 mb-3">{item.details}</p>}
                   <div className="flex items-center gap-3 pt-3 border-t border-slate-100">
-                    <p className="text-xs text-slate-400 flex-1">Awaiting sign-off before report finalisation.</p>
+                    <p className="text-xs text-slate-400 flex-1">{tr("Awaiting sign-off before report finalisation.")}</p>
                     <button onClick={() => handleEdit(item)}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                      Review & Edit
-                    </button>
+                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">{tr("Review & Edit")}</button>
                   </div>
                 </div>
               ))}
@@ -1664,13 +1623,13 @@ export default function IrisReportingPage() {
                 <div className="flex items-start gap-3">
                   <FiShield size={20} className="text-blue-700 mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-sm font-black text-blue-900">Compliance Score: {summary?.complianceScore ?? 0}%</p>
+                    <p className="text-sm font-black text-blue-900">{tr("Compliance Score:")}{" "}{summary?.complianceScore ?? 0}%</p>
                     <p className="text-xs text-blue-700 mt-1">
                       {(summary?.complianceScore ?? 0) >= 80
-                        ? "Strong compliance posture. Ensure all evidence is uploaded before sign-off."
+                        ? tr("Strong compliance posture. Ensure all evidence is uploaded before sign-off.")
                         : (summary?.complianceScore ?? 0) >= 50
-                        ? "Moderate compliance. Review in-progress and blocked obligations."
-                        : "Compliance needs attention. Prioritise blocked and overdue obligations."}
+                        ? tr("Moderate compliance. Review in-progress and blocked obligations.")
+                        : tr("Compliance needs attention. Prioritise blocked and overdue obligations.")}
                     </p>
                   </div>
                 </div>
@@ -1684,13 +1643,13 @@ export default function IrisReportingPage() {
                     type="text"
                     value={reportSearch}
                     onChange={(e) => setReportSearch(e.target.value)}
-                    placeholder="Search obligations…"
+                    placeholder={tr("Search obligations…")}
                     className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
                   />
                 </div>
                 <div className="flex items-center gap-3">
                   <p className="text-xs font-semibold text-slate-500">
-                    {selectedReportIds.size > 0 ? `${selectedReportIds.size} selected` : "Select obligations to build a custom report"}
+                    {selectedReportIds.size > 0 ? tr("{0} selected", [selectedReportIds.size]) : tr("Select obligations to build a custom report")}
                   </p>
 
                   {/* Column picker */}
@@ -1699,8 +1658,7 @@ export default function IrisReportingPage() {
                       type="button"
                       onClick={() => setColumnMenuOpen((open) => !open)}
                       className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors">
-                      <FiSliders size={13} /> Columns
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-black text-slate-500">
+                      <FiSliders size={13} />{" "}{tr("Columns")}<span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-black text-slate-500">
                         {activeColumns.length}
                       </span>
                       <FiChevronDown size={12} className={`transition-transform ${columnMenuOpen ? "rotate-180" : ""}`} />
@@ -1709,11 +1667,9 @@ export default function IrisReportingPage() {
                     {columnMenuOpen && (
                       <div className="absolute right-0 top-full z-50 mt-1.5 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
                         <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
-                          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">Show columns</p>
+                          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">{tr("Show columns")}</p>
                           <button type="button" onClick={resetColumns}
-                            className="text-[11px] font-bold text-blue-700 hover:text-blue-900">
-                            Reset
-                          </button>
+                            className="text-[11px] font-bold text-blue-700 hover:text-blue-900">{tr("Reset")}</button>
                         </div>
                         <div className="max-h-72 overflow-y-auto py-1">
                           {REPORT_COLUMNS.map((col) => {
@@ -1731,7 +1687,7 @@ export default function IrisReportingPage() {
                                   className="h-3.5 w-3.5 rounded border-slate-300 text-blue-700"
                                 />
                                 <span className="font-semibold text-slate-700">{col.label}</span>
-                                {col.locked && <span className="ml-auto text-[10px] font-bold text-slate-400">Always</span>}
+                                {col.locked && <span className="ml-auto text-[10px] font-bold text-slate-400">{tr("Always")}</span>}
                               </label>
                             );
                           })}
@@ -1745,8 +1701,7 @@ export default function IrisReportingPage() {
                     disabled={selectedReportIds.size === 0}
                     onClick={() => setShowCustomReport(true)}
                     className="flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors">
-                    <FiFileText size={13} /> Generate Report
-                  </button>
+                    <FiFileText size={13} />{" "}{tr("Generate Report")}</button>
                 </div>
               </div>
 
@@ -1754,20 +1709,15 @@ export default function IrisReportingPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-black text-slate-900">Your Report Templates</p>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Upload your own Word or Excel template — we auto-fill what we track (title, owner, due date, status,
-                      legislation reference, evidence) and leave the rest for you to fill in.
-                    </p>
+                    <p className="text-sm font-black text-slate-900">{tr("Your Report Templates")}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{tr("Upload your own Word or Excel template — we auto-fill what we track (title, owner, due date, status, legislation reference, evidence) and leave the rest for you to fill in.")}</p>
                   </div>
                   <label className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors">
                     {uploadingTemplate ? (
                       <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600" />
                     ) : (
                       <FiUploadCloud size={13} />
-                    )}
-                    Upload Template
-                    <input type="file" accept=".docx,.xlsx" className="hidden" onChange={handleUploadTemplate} disabled={uploadingTemplate} />
+                    )}{tr("Upload Template")}<input type="file" accept=".docx,.xlsx" className="hidden" onChange={handleUploadTemplate} disabled={uploadingTemplate} />
                   </label>
                 </div>
 
@@ -1779,21 +1729,19 @@ export default function IrisReportingPage() {
                           <FiFileText size={14} className="shrink-0 text-slate-400" />
                           <div className="min-w-0">
                             <p className="truncate text-xs font-bold text-slate-800">{t.name}</p>
-                            <p className="text-[10px] uppercase text-slate-400">{t.fileType} · uploaded by {t.uploadedBy || "—"}</p>
+                            <p className="text-[10px] uppercase text-slate-400">{tr("{0} · uploaded by", [t.fileType])}{" "}{t.uploadedBy || "—"}</p>
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
                           <button type="button" onClick={() => handleGenerateFromTemplate(t)}
                             disabled={generatingTemplateId === t._id || selectedReportIds.size === 0}
-                            title={selectedReportIds.size === 0 ? "Select obligations below first" : "Generate from this template"}
+                            title={selectedReportIds.size === 0 ? tr("Select obligations below first") : tr("Generate from this template")}
                             className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40 transition-colors">
                             {generatingTemplateId === t._id ? (
                               <span className="h-3 w-3 animate-spin rounded-full border-2 border-blue-300 border-t-blue-700" />
                             ) : (
                               <FiDownload size={11} />
-                            )}
-                            Generate
-                          </button>
+                            )}{tr("Generate")}</button>
                           <button type="button" onClick={() => handleDeleteTemplate(t._id, t.name)}
                             className="rounded-lg border border-red-100 bg-white p-1.5 text-red-400 hover:border-red-300 hover:bg-red-50 hover:text-red-600 transition-colors">
                             <FiTrash2 size={12} />
@@ -1825,7 +1773,7 @@ export default function IrisReportingPage() {
                   <tbody className="divide-y divide-slate-100 bg-white">
                     {reportFiltered.length === 0 ? (
                       <tr><td colSpan={activeColumns.length + 1} className="px-4 py-10 text-center text-sm text-slate-400">
-                        {reportSearch ? `No obligations matching "${reportSearch}"` : "No obligations defined yet."}
+                        {reportSearch ? tr("No obligations matching \"{0}\"", [reportSearch]) : tr("No obligations defined yet.")}
                       </td></tr>
                     ) : reportFiltered.map((r) => (
                       <tr key={r._id} className={`transition-colors ${selectedReportIds.has(r._id) ? "bg-blue-50/60" : "hover:bg-slate-50"}`}>
@@ -1846,10 +1794,8 @@ export default function IrisReportingPage() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">Recommended Next Step</p>
-                <p className="text-sm text-slate-700">
-                  Maintain a single evidence register per obligation and attach each item to the appropriate report template before final sign-off.
-                </p>
+                <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">{tr("Recommended Next Step")}</p>
+                <p className="text-sm text-slate-700">{tr("Maintain a single evidence register per obligation and attach each item to the appropriate report template before final sign-off.")}</p>
               </div>
             </div>
           )}
@@ -1909,7 +1855,7 @@ function CustomReportView({ items, onClose }) {
     }
   }, []);
 
-  const generatedAt = new Date().toLocaleString("en-AU", {
+  const generatedAt = new Date().toLocaleString(dateLocale("en-AU"), {
     day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
 
@@ -1918,28 +1864,25 @@ function CustomReportView({ items, onClose }) {
       {/* Toolbar — never printed */}
       <div className="iris-no-print sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
         <div>
-          <h2 className="text-base font-black text-slate-900">Custom Report</h2>
-          <p className="text-xs text-slate-500">{items.length} obligation{items.length !== 1 ? "s" : ""} selected</p>
+          <h2 className="text-base font-black text-slate-900">{tr("Custom Report")}</h2>
+          <p className="text-xs text-slate-500">{tr(items.length !== 1 ? "{0} obligations" : "{0} obligation", [items.length])}{" "}{tr("selected")}</p>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => window.print()}
             className="flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-bold text-white hover:bg-blue-800 transition-colors">
-            <FiDownload size={13} /> Print / Save as PDF
-          </button>
+            <FiDownload size={13} />{" "}{tr("Print / Save as PDF")}</button>
           <button type="button" onClick={onClose}
             className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors">
-            <FiX size={13} /> Close
-          </button>
+            <FiX size={13} />{" "}{tr("Close")}</button>
         </div>
       </div>
 
       {/* Printable report body — only this prints, via the .iris-print-area rule in globals.css */}
       <div className="iris-print-area mx-auto max-w-4xl px-8 py-10">
         <div className="mb-8 border-b border-slate-200 pb-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Compliance Obligation Report</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{tr("Compliance Obligation Report")}</p>
           <h1 className="mt-1 text-2xl font-black text-slate-900">{workspaceName}</h1>
-          <p className="mt-2 text-xs text-slate-500">
-            Generated {generatedAt} · {items.length} obligation{items.length !== 1 ? "s" : ""}
+          <p className="mt-2 text-xs text-slate-500">{tr(items.length !== 1 ? "Generated {0} · {1} obligations" : "Generated {0} · {1} obligation", [generatedAt, items.length])}
           </p>
         </div>
 
@@ -1949,7 +1892,7 @@ function CustomReportView({ items, onClose }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {idx + 1}. {r.category || "Obligation"}
+                    {idx + 1}. {r.category || tr("Obligation")}
                   </p>
                   <h3 className="text-base font-black text-slate-900">{r.title}</h3>
                   {r.legislationRef && (
@@ -1964,37 +1907,37 @@ function CustomReportView({ items, onClose }) {
 
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
-                  <p className="text-[10px] font-bold uppercase text-slate-400">Owner</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{tr("Owner")}</p>
                   <p className="mt-0.5 text-xs font-semibold text-slate-700">{r.owner || "—"}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase text-slate-400">Due Date</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{tr("Due Date")}</p>
                   <p className="mt-0.5 text-xs font-semibold text-slate-700">
-                    {r.dueDate ? new Date(r.dueDate).toLocaleDateString("en-AU", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
+                    {r.dueDate ? new Date(r.dueDate).toLocaleDateString(dateLocale("en-AU"), { day: "2-digit", month: "short", year: "numeric" }) : "—"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase text-slate-400">Reporting Period</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{tr("Reporting Period")}</p>
                   <p className="mt-0.5 text-xs font-semibold text-slate-700">{r.reportingPeriod || "—"}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase text-slate-400">Approval</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{tr("Approval")}</p>
                   <p className="mt-0.5 text-xs font-semibold capitalize text-slate-700">
-                    {r.approvalRequired ? (r.approvalStatus || "pending").replace("_", " ") : "Not required"}
+                    {r.approvalRequired ? (r.approvalStatus || "pending").replace("_", " ") : tr("Not required")}
                   </p>
                 </div>
               </div>
 
               {r.details && (
                 <div className="mt-4">
-                  <p className="text-[10px] font-bold uppercase text-slate-400">Details</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{tr("Details")}</p>
                   <p className="mt-0.5 text-xs text-slate-600">{r.details}</p>
                 </div>
               )}
 
               {r.evidenceRequired?.length > 0 && (
                 <div className="mt-4">
-                  <p className="text-[10px] font-bold uppercase text-slate-400">Evidence Required</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{tr("Evidence Required")}</p>
                   <ul className="mt-1 list-inside list-disc text-xs text-slate-600">
                     {r.evidenceRequired.map((e, i) => <li key={i}>{e}</li>)}
                   </ul>
@@ -2002,24 +1945,21 @@ function CustomReportView({ items, onClose }) {
               )}
 
               <div className="mt-4">
-                <p className="text-[10px] font-bold uppercase text-slate-400">
-                  Evidence Files ({r.evidenceFiles?.length || 0})
+                <p className="text-[10px] font-bold uppercase text-slate-400">{tr("Evidence Files (")}{r.evidenceFiles?.length || 0})
                 </p>
                 {r.evidenceFiles?.length > 0 ? (
                   <ul className="mt-1 text-xs text-slate-600">
                     {r.evidenceFiles.map((f) => <li key={f._id}>{f.fileName}</li>)}
                   </ul>
                 ) : (
-                  <p className="mt-1 text-xs italic text-slate-400">No files attached</p>
+                  <p className="mt-1 text-xs italic text-slate-400">{tr("No files attached")}</p>
                 )}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-10 border-t border-slate-200 pt-4 text-center text-[10px] text-slate-400">
-          Generated from {workspaceName} — for internal board and third-party review purposes.
-        </div>
+        <div className="mt-10 border-t border-slate-200 pt-4 text-center text-[10px] text-slate-400">{tr("Generated from {0} — for internal board and third-party review purposes.", [workspaceName])}</div>
       </div>
     </div>
   );
@@ -2059,8 +1999,8 @@ function TemplatePreviewModal({ data, onClose }) {
   const handleDownloadXlsx = async () => {
     setDownloading(true);
     const res = await reportTemplateAPI.finalizeXlsx(data.fileName, sheets);
-    if (res.success) { downloadBlob(res.blob, data.fileName); toast.success("Downloaded"); }
-    else toast.error(res.error || "Failed to download");
+    if (res.success) { downloadBlob(res.blob, data.fileName); toast.success(tr("Downloaded")); }
+    else toast.error(res.error || tr("Failed to download"));
     setDownloading(false);
   };
 
@@ -2078,7 +2018,7 @@ function TemplatePreviewModal({ data, onClose }) {
           <div>
             <p className="text-sm font-black text-slate-900">{data.fileName}</p>
             <p className="text-xs text-slate-500">
-              {isXlsx ? "Review and edit any cell below before downloading" : "Preview only — edit in Word after downloading"}
+              {isXlsx ? tr("Review and edit any cell below before downloading") : tr("Preview only — edit in Word after downloading")}
             </p>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
@@ -2128,12 +2068,10 @@ function TemplatePreviewModal({ data, onClose }) {
 
         <div className="flex items-center justify-end gap-3 border-t border-slate-200 px-5 py-4">
           <button type="button" onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
-            Cancel
-          </button>
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">{tr("Cancel")}</button>
           <button type="button" onClick={isXlsx ? handleDownloadXlsx : handleDownloadDocx} disabled={downloading}
             className="flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50 transition-colors">
-            <FiDownload size={14} /> {downloading ? "Preparing…" : "Download"}
+            <FiDownload size={14} /> {downloading ? tr("Preparing…") : tr("Download")}
           </button>
         </div>
       </div>
@@ -2147,7 +2085,7 @@ function ImportLibraryModal({ count, loading, onClose, onConfirm }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        aria-label="Close import dialog"
+        aria-label={tr("Close import dialog")}
         className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm"
         onClick={onClose}
       />
@@ -2155,21 +2093,15 @@ function ImportLibraryModal({ count, loading, onClose, onConfirm }) {
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
           <FiDownload className="h-7 w-7" />
         </div>
-        <h2 className="text-xl font-black text-slate-950">Import from Legislation Library?</h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-slate-600">
-          This creates an obligation for every one of the <span className="font-bold text-slate-950">{count}</span> legislation
-          references in your library (FMA, Standing Directions, AASB, and others) that isn&apos;t already tracked here. Entries
-          already present are skipped — safe to run more than once.
-        </p>
+        <h2 className="text-xl font-black text-slate-950">{tr("Import from Legislation Library?")}</h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-slate-600">{tr("This creates an obligation for every one of the")}{" "}<span className="font-bold text-slate-950">{count}</span>{" "}{tr("legislation references in your library (FMA, Standing Directions, AASB, and others) that isn't already tracked here. Entries already present are skipped — safe to run more than once.")}</p>
         <div className="mt-6 flex gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Cancel
-          </button>
+          >{tr("Cancel")}</button>
           <button
             type="button"
             onClick={onConfirm}
@@ -2180,9 +2112,7 @@ function ImportLibraryModal({ count, loading, onClose, onConfirm }) {
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
             ) : (
               <FiDownload className="h-4 w-4" />
-            )}
-            Import All
-          </button>
+            )}{tr("Import All")}</button>
         </div>
       </div>
     </div>
@@ -2195,7 +2125,7 @@ function DeleteConfirmModal({ itemLabel = "Item", title, loading, onClose, onCon
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        aria-label="Close delete dialog"
+        aria-label={tr("Close delete dialog")}
         className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm"
         onClick={onClose}
       />
@@ -2203,21 +2133,16 @@ function DeleteConfirmModal({ itemLabel = "Item", title, loading, onClose, onCon
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-red-50 text-red-600">
           <FiAlertCircle className="h-7 w-7" />
         </div>
-        <h2 className="text-xl font-black text-slate-950">Delete {itemLabel}?</h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-slate-600">
-          Are you sure you want to delete{" "}
-          <span className="font-bold text-slate-950">{title || `this ${itemLabel.toLowerCase()}`}</span>?
-          This action cannot be undone.
-        </p>
+        <h2 className="text-xl font-black text-slate-950">{tr("Delete")}{" "}{itemLabel}?</h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-slate-600">{tr("Are you sure you want to delete")}{" "}
+          <span className="font-bold text-slate-950">{title || tr("this {0}", [itemLabel.toLowerCase()])}</span>{tr("? This action cannot be undone.")}</p>
         <div className="mt-6 flex gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Cancel
-          </button>
+          >{tr("Cancel")}</button>
           <button
             type="button"
             onClick={onConfirm}
@@ -2228,9 +2153,7 @@ function DeleteConfirmModal({ itemLabel = "Item", title, loading, onClose, onCon
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
             ) : (
               <FiTrash2 className="h-4 w-4" />
-            )}
-            Delete
-          </button>
+            )}{tr("Delete")}</button>
         </div>
       </div>
     </div>

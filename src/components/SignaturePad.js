@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, useImperativeHandle, forwardRef } from "react";
 import { FiRotateCcw } from "react-icons/fi";
+import { tr } from "../i18n/tr";
 
 /**
  * Lightweight canvas-based signature capture — no external library.
@@ -85,9 +86,7 @@ const SignaturePad = forwardRef(function SignaturePad({ height = 180 }, ref) {
           onTouchEnd={stop}
         />
         {empty && (
-          <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-medium text-[var(--color-faint)]">
-            Sign here
-          </p>
+          <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-medium text-[var(--color-faint)]">{tr("Sign here")}</p>
         )}
       </div>
       <button
@@ -95,8 +94,7 @@ const SignaturePad = forwardRef(function SignaturePad({ height = 180 }, ref) {
         onClick={clear}
         className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)]"
       >
-        <FiRotateCcw size={12} /> Clear
-      </button>
+        <FiRotateCcw size={12} />{" "}{tr("Clear")}</button>
     </div>
   );
 });

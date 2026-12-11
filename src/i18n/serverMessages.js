@@ -74,7 +74,66 @@ const FR = {
   "Verify the company first: its KYC is not approved yet": "Vérifiez d'abord l'entreprise : son KYC n'est pas encore approuvé",
   "No workspace for this account": "Aucun espace de travail pour ce compte",
   "Your organisation must be verified before it can see requests": "Votre organisation doit être vérifiée avant de voir les demandes",
+  // Notifications (stored in English by the server)
+  "Funding request approved": "Demande de financement approuvée",
+  "Funding request not approved": "Demande de financement non approuvée",
+  "A donor replied": "Un donateur a répondu",
+  "Company verified": "Société vérifiée",
+  "Company verification needs attention": "La vérification de la société demande votre attention",
+  "Your company is verified for Budget management.": "Votre société est vérifiée pour la Gestion budgétaire.",
 };
+
+// Activity log and notification sentences carry names, so they are matched
+// by shape. Names and titles inside them are kept as written.
+const REPLY_FR = { Interested: "Intéressé", "Needs more information": "Besoin de plus d'informations", Declined: "Refusé" };
+const DECISION_FR = { approved: "approuvé", rejected: "refusé" };
+const AS_ROLE_FR = { admin: "en tant qu'admin", editor: "en tant qu'éditeur", viewer: "en tant que lecteur", member: "en tant que membre" };
+const ACTIVITY_PATTERNS = [
+  [/^(.+) (created|deleted|updated) process "(.*)"$/s, (m) => `${m[1]} a ${{ created: "créé", deleted: "supprimé", updated: "mis à jour" }[m[2]]} le processus « ${m[3]} »`],
+  [/^(.+) (created|deleted|updated) IRIS obligation "(.*)"$/s, (m) => `${m[1]} a ${{ created: "créé", deleted: "supprimé", updated: "mis à jour" }[m[2]]} l'obligation IRIS « ${m[3]} »`],
+  [/^(.+) cancelled "(.*)"$/s, (m) => `${m[1]} a annulé « ${m[2]} »`],
+  [/^(.+) deleted a comment on "(.*)"$/s, (m) => `${m[1]} a supprimé un commentaire sur « ${m[2]} »`],
+  [/^(.+) deleted evidence "(.*)" from "(.*)"$/s, (m) => `${m[1]} a supprimé la preuve « ${m[2]} » de « ${m[3]} »`],
+  [/^(.+) uploaded evidence "(.*)" to "(.*)"$/s, (m) => `${m[1]} a téléversé la preuve « ${m[2]} » dans « ${m[3]} »`],
+  [/^(.+) imported (\d+) obligations? from the legislation library$/s, (m) => `${m[1]} a importé ${m[2]} obligation(s) depuis la bibliothèque législative`],
+  [/^(.+) sent "(.*)" to (.+) for signature$/s, (m) => `${m[1]} a envoyé « ${m[2]} » à ${m[3]} pour signature`],
+  [/^(.+) commented on "(.*)"$/s, (m) => `${m[1]} a commenté « ${m[2]} »`],
+  [/^(.+) (approved|rejected) approval step "(.*)" on "(.*)"$/s, (m) => `${m[1]} a ${DECISION_FR[m[2]]} l'étape d'approbation « ${m[3]} » de « ${m[4]} »`],
+  [/^(\d+) step\(s\) created for process (.+)$/s, (m) => `${m[1]} étape(s) créée(s) pour le processus ${m[2]}`],
+  [/^(.+) accepted the workspace invitation$/s, (m) => `${m[1]} a accepté l'invitation à l'espace`],
+  [/^(.+) changed their password$/s, (m) => `${m[1]} a changé son mot de passe`],
+  [/^(.+) invited (.+) \((.+)\) as (\w+)$/s, (m) => `${m[1]} a invité ${m[2]} (${m[3]}) ${AS_ROLE_FR[m[4]] || `en tant que ${m[4]}`}`],
+  [/^(.+) removed a team member from the workspace$/s, (m) => `${m[1]} a retiré un membre de l'espace`],
+  [/^(.+) updated organization settings — (.*)$/s, (m) => `${m[1]} a mis à jour les paramètres de l'organisation — ${m[2]}`],
+  [/^(.+) updated team member (.+)$/s, (m) => `${m[1]} a mis à jour le membre ${m[2]}`],
+  [/^(.+) updated their profile information$/s, (m) => `${m[1]} a mis à jour son profil`],
+  [/^(.+) and all of its data have been permanently deleted\.$/s, (m) => `${m[1]} et toutes ses données ont été définitivement supprimées.`],
+  [/^(.+) created\. An invitation has been sent to (.+)\.$/s, (m) => `${m[1]} a été créée. Une invitation a été envoyée à ${m[2]}.`],
+  [/^A new invitation has been sent to (.+)\.$/s, (m) => `Une nouvelle invitation a été envoyée à ${m[1]}.`],
+  [/^Process (.+) (deleted|updated)$/s, (m) => `Processus ${m[1]} ${m[2] === "deleted" ? "supprimé" : "mis à jour"}`],
+  [/^Step (.+) created for process (.+)$/s, (m) => `Étape ${m[1]} créée pour le processus ${m[2]}`],
+  [/^Step (.+) (completed|deleted|updated)$/s, (m) => `Étape ${m[1]} ${{ completed: "terminée", deleted: "supprimée", updated: "mise à jour" }[m[2]]}`],
+  // notifications
+  [/^"(.*)" was signed$/s, (m) => `« ${m[1]} » a été signé`],
+  [/^Signed by (.+)$/s, (m) => `Signé par ${m[1]}`],
+  [/^(.+) signed "(.*)"$/s, (m) => `${m[1]} a signé « ${m[2]} »`],
+  [/^You own "(.*)"$/s, (m) => `Vous êtes responsable de « ${m[1]} »`],
+  [/^Due (.+)$/s, (m) => `Échéance : ${m[1]}`],
+  [/^Overdue: (.+)$/s, (m) => `En retard : ${m[1]}`],
+  [/^Reminder: (.+) is due (.+)$/s, (m) => `Rappel : ${m[1]} arrive à échéance le ${m[2]}`],
+  [/^(.+) (approved|rejected) — (.+)$/s, (m) => `${m[1]} ${DECISION_FR[m[2]]} — ${m[3]}`],
+  [/^By a reviewer(?:: (.*))?$/s, (m) => `Par un examinateur${m[1] ? ` : ${m[1]}` : ""}`],
+  [/^By (.+)$/s, (m) => `Par ${m[1]}`],
+  [/^Step assigned to you: (.+)$/s, (m) => `Étape qui vous est assignée : ${m[1]}`],
+  [/^(\d+) steps assigned to you$/s, (m) => `${m[1]} étapes vous sont assignées`],
+  [/^In "(.*)", from (.+)$/s, (m) => `Dans « ${m[1]} », de la part de ${m[2]}`],
+  [/^In "(.*)"$/s, (m) => `Dans « ${m[1]} »`],
+  [/^(.+) joined the workspace$/s, (m) => `${m[1]} a rejoint l'espace`],
+  [/^"(.*)" was approved and sent to the selected donors\.$/s, (m) => `« ${m[1]} » a été approuvée et envoyée aux donateurs choisis.`],
+  [/^A donor replied to "(.*)": (Interested|Needs more information|Declined)\.$/s, (m) => `Un donateur a répondu à « ${m[1]} » : ${REPLY_FR[m[2]]}.`],
+  [/^"(.*)" was not approved\.(.*)$/s, (m) => `« ${m[1]} » n'a pas été approuvée.${m[2]}`],
+  [/^Your verification was not approved: (.*)$/s, (m) => `Votre vérification n'a pas été approuvée : ${m[1]}`],
+];
 
 const FR_PATTERNS = [
   [/^Too many failed sign-in attempts\. Try again in (\d+) minute\(s\), or reset your password\.$/,
@@ -83,15 +142,17 @@ const FR_PATTERNS = [
   [/^(Request|Donor|Donor profile|Company|Document|Reply) not found$/, (m) => `${{
     Request: "Demande", Donor: "Donateur", "Donor profile": "Profil donateur", Company: "Entreprise", Document: "Document", Reply: "Réponse",
   }[m[1]]} introuvable`],
+  ...ACTIVITY_PATTERNS,
 ];
 
-export function translateServerMessage(message, lang) {
+export function translateServerMessage(message, lang, { patterns = true } = {}) {
   if (lang !== "fr" || typeof message !== "string" || !message) return message;
   const exact = FR[message.trim()];
   if (exact) return exact;
+  if (!patterns) return message;
   for (const [re, fn] of FR_PATTERNS) {
     const m = message.trim().match(re);
-    if (m) return fn(m);
+    if (m) return fn(m).replace(/^Someone /, "Quelqu'un ");
   }
   return message;
 }

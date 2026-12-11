@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../../i18n/tr";
 import { useEffect, useState } from "react";
 import {
   FiShield, FiSave, FiEye, FiEyeOff, FiAlertCircle, FiTrash2, FiLock,
@@ -52,30 +53,30 @@ export default function SettingsPage() {
 
   const submitChangePassword = async (e) => {
     e.preventDefault();
-    if (passwordData.newPassword !== passwordData.confirmPassword) { toast.error("New passwords do not match"); return; }
+    if (passwordData.newPassword !== passwordData.confirmPassword) { toast.error(tr("New passwords do not match")); return; }
     if (passwordData.newPassword.length < 8 || !/\d/.test(passwordData.newPassword) || !/[a-zA-Z]/.test(passwordData.newPassword)) {
-      toast.error("Password must be at least 8 characters and include a letter and a number"); return;
+      toast.error(tr("Password must be at least 8 characters and include a letter and a number")); return;
     }
     setChangingPassword(true);
     try {
       await authAPI.changePassword(passwordData.currentPassword, passwordData.newPassword);
-      toast.success("Password updated successfully");
+      toast.success(tr("Password updated successfully"));
       setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to change password");
+      toast.error(error.response?.data?.message || tr("Failed to change password"));
     } finally { setChangingPassword(false); }
   };
 
   const handleDeleteWorkspace = async () => {
-    if (confirmName !== workspaceName) { toast.error("Iris Monde Workspace name does not match"); return; }
+    if (confirmName !== workspaceName) { toast.error(tr("Iris Monde Workspace name does not match")); return; }
     setIsDeleting(true);
     try {
       await workspaceAPI.deleteWorkspace(confirmName);
-      toast.success("Iris Monde Workspace deleted successfully");
+      toast.success(tr("Iris Monde Workspace deleted successfully"));
       localStorage.clear();
       router.push("/login");
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to delete workspace");
+      toast.error(error.response?.data?.message || tr("Failed to delete workspace"));
       setIsDeleting(false);
     }
   };
@@ -85,8 +86,8 @@ export default function SettingsPage() {
 
       {/* ── Page Header ──────────────────────────────────────────────────── */}
       <div>
-        <h1 className="text-2xl font-black text-[var(--color-text)]">Security & Iris Monde Workspace</h1>
-        <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">Manage your account protection and Iris Monde Workspace lifecycle.</p>
+        <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Security & Iris Monde Workspace")}</h1>
+        <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">{tr("Manage your account protection and Iris Monde Workspace lifecycle.")}</p>
       </div>
 
       <div className="space-y-6">
@@ -99,8 +100,8 @@ export default function SettingsPage() {
                 <FiShield size={17} />
               </div>
               <div>
-                <h2 className="text-sm font-black text-[var(--color-text)]">Password & Security</h2>
-                <p className="text-xs font-medium text-[var(--color-muted)]">Update your credentials to keep your account safe</p>
+                <h2 className="text-sm font-black text-[var(--color-text)]">{tr("Password & Security")}</h2>
+                <p className="text-xs font-medium text-[var(--color-muted)]">{tr("Update your credentials to keep your account safe")}</p>
               </div>
             </div>
           </CardHeader>
@@ -109,7 +110,7 @@ export default function SettingsPage() {
             <form onSubmit={submitChangePassword} className="space-y-5">
               {/* Current password */}
               <div className="md:col-span-2">
-                <label className="block text-xs font-black text-[var(--color-text)] mb-1.5">Current Password</label>
+                <label className="block text-xs font-black text-[var(--color-text)] mb-1.5">{tr("Current Password")}</label>
                 <div className="relative">
                   <input
                     type={showCurrentPass ? "text" : "password"} name="currentPassword"
@@ -126,11 +127,11 @@ export default function SettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* New password */}
                 <div>
-                  <label className="block text-xs font-black text-[var(--color-text)] mb-1.5">New Password</label>
+                  <label className="block text-xs font-black text-[var(--color-text)] mb-1.5">{tr("New Password")}</label>
                   <div className="relative">
                     <input type={showNewPass ? "text" : "password"} name="newPassword"
                       value={passwordData.newPassword} onChange={handlePasswordChange} required
-                      className={inputCls} placeholder="Min. 8, with a letter and a number" />
+                      className={inputCls} placeholder={tr("Min. 8, with a letter and a number")} />
                     <button type="button" onClick={() => setShowNewPass(!showNewPass)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-faint)] hover:text-[var(--color-primary)] transition-colors">
                       {showNewPass ? <FiEyeOff className="h-4 w-4" /> : <FiEye className="h-4 w-4" />}
@@ -140,7 +141,7 @@ export default function SettingsPage() {
 
                 {/* Confirm password */}
                 <div>
-                  <label className="block text-xs font-black text-[var(--color-text)] mb-1.5">Confirm New Password</label>
+                  <label className="block text-xs font-black text-[var(--color-text)] mb-1.5">{tr("Confirm New Password")}</label>
                   <div className="relative">
                     <input type={showConfirmPass ? "text" : "password"} name="confirmPassword"
                       value={passwordData.confirmPassword} onChange={handlePasswordChange} required
@@ -155,7 +156,7 @@ export default function SettingsPage() {
 
               <div className="pt-3 border-t border-[var(--color-border)] flex justify-end">
                 <Button type="submit" icon={FiSave} loading={changingPassword} disabled={changingPassword}>
-                  {changingPassword ? "Updating..." : "Update Password"}
+                  {changingPassword ? tr("Updating...") : tr("Update Password")}
                 </Button>
               </div>
             </form>
@@ -170,17 +171,17 @@ export default function SettingsPage() {
                 <FiCheckCircle size={17} />
               </div>
               <div>
-                <h2 className="text-sm font-black text-[var(--color-text)]">Security Overview</h2>
-                <p className="text-xs font-medium text-[var(--color-muted)]">Your Iris Monde Workspace security status</p>
+                <h2 className="text-sm font-black text-[var(--color-text)]">{tr("Security Overview")}</h2>
+                <p className="text-xs font-medium text-[var(--color-muted)]">{tr("Your Iris Monde Workspace security status")}</p>
               </div>
             </div>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { icon: FiShield,   color: "bg-blue-50 text-blue-600",    label: "Enterprise Encryption", desc: "All data encrypted at rest & in transit" },
-                { icon: FiDatabase, color: "bg-indigo-50 text-indigo-600", label: "Secure Backend",        desc: "MongoDB enterprise-grade security" },
-                { icon: FiUsers,    color: "bg-teal-50 text-teal-600",     label: "Role-Based Access",     desc: "Fine-grained permission controls" },
+                { icon: FiShield,   color: "bg-blue-50 text-blue-600",    label: tr("Enterprise Encryption"), desc: tr("All data encrypted at rest & in transit") },
+                { icon: FiDatabase, color: "bg-indigo-50 text-indigo-600", label: tr("Secure Backend"),        desc: tr("MongoDB enterprise-grade security") },
+                { icon: FiUsers,    color: "bg-teal-50 text-teal-600",     label: tr("Role-Based Access"),     desc: tr("Fine-grained permission controls") },
               ].map(({ icon: Icon, color, label, desc }) => (
                 <div key={label} className="flex items-start gap-3 p-4 bg-[var(--color-bg-soft)] rounded-lg border border-[var(--color-border)]">
                   <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${color}`}>
@@ -206,24 +207,20 @@ export default function SettingsPage() {
               <FiAlertCircle size={17} />
             </div>
             <div>
-              <h2 className="text-sm font-black text-red-900">Danger Zone</h2>
-              <p className="text-xs font-medium text-red-700/70">Irreversible actions that affect your entire Iris Monde Workspace</p>
+              <h2 className="text-sm font-black text-red-900">{tr("Danger Zone")}</h2>
+              <p className="text-xs font-medium text-red-700/70">{tr("Irreversible actions that affect your entire Iris Monde Workspace")}</p>
             </div>
           </div>
           <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div>
-              <h3 className="text-sm font-black text-[var(--color-text)]">Delete this Iris Monde Workspace</h3>
-              <p className="text-xs font-medium text-[var(--color-muted)] max-w-md mt-1 leading-relaxed">
-                Once you delete an Iris Monde Workspace, there is no going back. All data, users, and processes will be permanently removed.
-              </p>
+              <h3 className="text-sm font-black text-[var(--color-text)]">{tr("Delete this Iris Monde Workspace")}</h3>
+              <p className="text-xs font-medium text-[var(--color-muted)] max-w-md mt-1 leading-relaxed">{tr("Once you delete an Iris Monde Workspace, there is no going back. All data, users, and processes will be permanently removed.")}</p>
             </div>
             <Button
               variant="danger"
               icon={FiTrash2}
               onClick={() => setShowDeleteModal(true)}
-            >
-              Delete Iris Monde Workspace
-            </Button>
+            >{tr("Delete Iris Monde Workspace")}</Button>
           </div>
         </div>
         )}
@@ -239,21 +236,19 @@ export default function SettingsPage() {
               <div className="bg-white/20 p-3 rounded-full mb-3">
                 <FiTrash2 className="h-8 w-8 text-white" />
               </div>
-              <h3 className="text-xl font-black">Hold On!</h3>
-              <p className="text-red-100 text-sm mt-1 font-medium">This action is irreversible.</p>
+              <h3 className="text-xl font-black">{tr("Hold On!")}</h3>
+              <p className="text-red-100 text-sm mt-1 font-medium">{tr("This action is irreversible.")}</p>
             </div>
 
             <div className="p-6 space-y-5">
-              <p className="text-sm font-medium text-[var(--color-muted)] text-center">
-                To confirm, type the Iris Monde Workspace name:
-                <span className="block mt-1 font-black text-[var(--color-text)] tracking-wide">
+              <p className="text-sm font-medium text-[var(--color-muted)] text-center">{tr("To confirm, type the Iris Monde Workspace name:")}<span className="block mt-1 font-black text-[var(--color-text)] tracking-wide">
                   &ldquo;{workspaceName}&rdquo;
                 </span>
               </p>
 
               <input
                 type="text" value={confirmName} onChange={(e) => setConfirmName(e.target.value)}
-                placeholder="Type Iris Monde Workspace name"
+                placeholder={tr("Type Iris Monde Workspace name")}
                 className="w-full border-2 border-red-100 rounded-lg py-3 px-4 text-sm text-center font-black tracking-wider focus:ring-2 focus:ring-red-300 focus:border-red-400 outline-none transition-all"
               />
 
@@ -263,15 +258,13 @@ export default function SettingsPage() {
                   onClick={handleDeleteWorkspace}
                   className="w-full py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-black tracking-wide transition-all shadow-md shadow-red-600/25 disabled:opacity-30 disabled:cursor-not-allowed text-sm"
                 >
-                  {isDeleting ? "Deleting..." : "Confirm Deletion"}
+                  {isDeleting ? tr("Deleting...") : tr("Confirm Deletion")}
                 </button>
                 <button
                   disabled={isDeleting}
                   onClick={() => setShowDeleteModal(false)}
                   className="w-full py-2.5 text-sm font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors disabled:opacity-50"
-                >
-                  No, Keep it
-                </button>
+                >{tr("No, Keep it")}</button>
               </div>
             </div>
           </div>

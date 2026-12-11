@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../i18n/tr";
 import { useState, useEffect } from "react";
 import NotificationBell from "../../components/NotificationBell";
 import { disconnectSocket } from "../utils/socket";
@@ -75,10 +76,10 @@ export default function UserLayout({ children }) {
         {/* Logo */}
         <div className="flex items-center justify-between h-16 px-5 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="Iris Monde" className="h-9 w-9 rounded-[7px] object-contain" />
+            <img src="/logo.png" alt={tr("Iris Monde")} className="h-9 w-9 rounded-[7px] object-contain" />
             <div>
-              <p className="font-black text-[var(--color-text)] leading-tight">Iris Monde</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)] leading-tight">Workspace</p>
+              <p className="font-black text-[var(--color-text)] leading-tight">{tr("Iris Monde")}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)] leading-tight">{tr("Workspace")}</p>
             </div>
           </div>
           <button
@@ -91,7 +92,7 @@ export default function UserLayout({ children }) {
 
         {/* Navigation */}
         <nav className="flex-1 mt-4 px-3 space-y-1 overflow-y-auto">
-          <p className="px-3 mb-2 text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wider">Main Menu</p>
+          <p className="px-3 mb-2 text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wider">{tr("Main Menu")}</p>
           {navigation.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -123,8 +124,8 @@ export default function UserLayout({ children }) {
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-black text-[var(--color-text)] truncate">{user?.name || "User"}</p>
-              <p className="text-xs text-[var(--color-muted)] truncate capitalize">{user?.role || user?.userType || "member"}</p>
+              <p className="text-sm font-black text-[var(--color-text)] truncate">{user?.name || tr("User")}</p>
+              <p className="text-xs text-[var(--color-muted)] truncate capitalize">{user?.role || user?.userType || tr("member")}</p>
             </div>
           </div>
           <button
@@ -132,7 +133,7 @@ export default function UserLayout({ children }) {
             className="flex items-center w-full px-3 py-2.5 rounded-lg text-[var(--color-muted)] hover:bg-[var(--color-bg)] hover:text-[var(--color-danger)] transition-colors"
           >
             <FiLogOut className="h-4 w-4 mr-3" />
-            <span className="text-sm font-semibold">Sign Out</span>
+            <span className="text-sm font-semibold">{tr("Sign Out")}</span>
           </button>
         </div>
       </aside>
@@ -154,7 +155,7 @@ export default function UserLayout({ children }) {
               <FiHome className="h-4 w-4" />
               <FiChevronRight className="h-3.5 w-3.5" />
               <span className="font-semibold text-[var(--color-text)] capitalize">
-                {navigation.find((n) => isActive(n.href))?.name || "Dashboard"}
+                {navigation.find((n) => isActive(n.href))?.name || tr("Dashboard")}
               </span>
             </div>
 
@@ -165,8 +166,8 @@ export default function UserLayout({ children }) {
                   {initials}
                 </div>
                 <div className="hidden md:block">
-                  <p className="text-sm font-black text-[var(--color-text)] leading-none">{user?.name || "User"}</p>
-                  <p className="text-xs text-[var(--color-muted)] mt-0.5 capitalize">{user?.role || user?.userType || "member"}</p>
+                  <p className="text-sm font-black text-[var(--color-text)] leading-none">{user?.name || tr("User")}</p>
+                  <p className="text-xs text-[var(--color-muted)] mt-0.5 capitalize">{user?.role || user?.userType || tr("member")}</p>
                 </div>
               </div>
             </div>

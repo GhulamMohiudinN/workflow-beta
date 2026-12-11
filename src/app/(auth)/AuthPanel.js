@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../i18n/tr";
 /**
  * Shared right-side panel used by all auth pages.
  * Matches the blue design system (var(--color-primary)).
@@ -21,10 +22,10 @@ export default function AuthPanel({ subtitle }) {
         <div className="max-w-sm w-full space-y-5">
           {/* Logo */}
           <div className="flex flex-col items-center space-y-3">
-            <img src="/logo.png" alt="Iris Monde" className="h-16 w-16 rounded-[7px] object-contain shadow-lg" />
+            <img src="/logo.png" alt={tr("Iris Monde")} className="h-16 w-16 rounded-[7px] object-contain shadow-lg" />
             <div className="text-center">
-              <h1 className="text-2xl font-black text-[var(--color-text)]">Iris Monde</h1>
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Workspace</p>
+              <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Iris Monde")}</h1>
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">{tr("Workspace")}</p>
               <p className="text-[var(--color-primary)] font-semibold text-sm mt-1">{subtitle}</p>
             </div>
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../../i18n/tr";
 import React, { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -22,7 +23,7 @@ function AddMemberContent() {
   const { register, handleSubmit, setValue, formState: { errors } } = useForm({ resolver: yupResolver(addMemberSchema) });
 
   useEffect(() => {
-    if (!token) { toast.error("No invitation token found"); router.push("/"); return; }
+    if (!token) { toast.error(tr("No invitation token found")); router.push("/"); return; }
     setScreenLoader(true);
     setValue("email", "Email will be verified from invitation");
     setScreenLoader(false);
@@ -32,7 +33,7 @@ function AddMemberContent() {
     setLoading(true);
     try {
       const response = await authAPI.acceptInvitation({ token, password: formData.password, confirmPassword: formData.confirmPassword });
-      toast.success("Successfully joined the workspace!");
+      toast.success(tr("Successfully joined the workspace!"));
       if (response.token) {
         localStorage.setItem("token", response.token);
         localStorage.setItem("refreshToken", response.refreshToken);
@@ -42,7 +43,7 @@ function AddMemberContent() {
       const acceptedRole = response.user?.userType || "admin";
       router.push(acceptedRole === "member" ? "/users/dashboardUsers" : "/dashboard");
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to accept invitation. Please try again.");
+      toast.error(error.response?.data?.message || tr("Failed to accept invitation. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -68,8 +69,7 @@ function AddMemberContent() {
             {/* Back */}
             <div className="flex justify-center lg:justify-start mb-6">
               <button onClick={() => router.push("/")} className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-bg-soft)] rounded-lg transition-all">
-                <FiArrowLeft className="w-4 h-4" /> Back to Home
-              </button>
+                <FiArrowLeft className="w-4 h-4" />{" "}{tr("Back to Home")}</button>
             </div>
 
             {/* Heading */}
@@ -78,69 +78,68 @@ function AddMemberContent() {
                 <div className="bg-blue-50 p-2 rounded-lg border border-blue-100">
                   <FiUserPlus className="h-5 w-5 text-[var(--color-primary)]" />
                 </div>
-                <h2 className="text-2xl font-black text-[var(--color-text)]">Join Workspace</h2>
+                <h2 className="text-2xl font-black text-[var(--color-text)]">{tr("Join Workspace")}</h2>
               </div>
-              <p className="text-sm text-[var(--color-muted)] font-medium">Set your password to join the workspace</p>
+              <p className="text-sm text-[var(--color-muted)] font-medium">{tr("Set your password to join the workspace")}</p>
             </div>
 
             <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
               {/* Password */}
               <div>
-                <label className="block text-sm font-semibold text-[var(--color-text)] mb-1.5">Create Password</label>
+                <label className="block text-sm font-semibold text-[var(--color-text)] mb-1.5">{tr("Create Password")}</label>
                 <div className="relative">
                   <FiLock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-faint)]" />
-                  <input {...register("password")} type={showPassword ? "text" : "password"} className={inputCls} placeholder="Minimum 8 characters" />
+                  <input {...register("password")} type={showPassword ? "text" : "password"} className={inputCls} placeholder={tr("Minimum 8 characters")} />
                   <button type="button" className="absolute inset-y-0 right-0 pr-3 flex items-center" onClick={() => setShowPassword(!showPassword)}>
                     {showPassword ? <FiEyeOff className="h-4 w-4 text-[var(--color-faint)]" /> : <FiEye className="h-4 w-4 text-[var(--color-faint)]" />}
                   </button>
                 </div>
-                <p className="mt-1 text-xs text-[var(--color-faint)] font-medium">Must contain at least 1 letter and 1 number</p>
-                {errors.password && <p className="text-red-500 text-xs mt-1 font-medium">{errors.password.message}</p>}
+                <p className="mt-1 text-xs text-[var(--color-faint)] font-medium">{tr("Must contain at least 1 letter and 1 number")}</p>
+                {errors.password && <p className="text-red-500 text-xs mt-1 font-medium">{tr(errors.password.message)}</p>}
               </div>
 
               {/* Confirm Password */}
               <div>
-                <label className="block text-sm font-semibold text-[var(--color-text)] mb-1.5">Confirm Password</label>
+                <label className="block text-sm font-semibold text-[var(--color-text)] mb-1.5">{tr("Confirm Password")}</label>
                 <div className="relative">
                   <FiLock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-faint)]" />
-                  <input type={showConfirmPassword ? "text" : "password"} {...register("confirmPassword")} className={inputCls} placeholder="Re-enter your password" />
+                  <input type={showConfirmPassword ? "text" : "password"} {...register("confirmPassword")} className={inputCls} placeholder={tr("Re-enter your password")} />
                   <button type="button" className="absolute inset-y-0 right-0 pr-3 flex items-center" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
                     {showConfirmPassword ? <FiEyeOff className="h-4 w-4 text-[var(--color-faint)]" /> : <FiEye className="h-4 w-4 text-[var(--color-faint)]" />}
                   </button>
                 </div>
-                {errors.confirmPassword && <p className="text-red-500 text-xs mt-1 font-medium">{errors.confirmPassword.message}</p>}
+                {errors.confirmPassword && <p className="text-red-500 text-xs mt-1 font-medium">{tr(errors.confirmPassword.message)}</p>}
               </div>
 
               {/* Terms */}
               <div className="flex items-start gap-3">
                 <input id="terms" type="checkbox" {...register("terms")}
                   className="h-4 w-4 mt-0.5 rounded border-[var(--color-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]" />
-                <label htmlFor="terms" className="text-xs text-[var(--color-muted)] font-medium">
-                  I agree to the{" "}
-                  <a href="#" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">Terms of Service</a>
-                  {" "}and{" "}
-                  <a href="#" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">Privacy Policy</a>
+                <label htmlFor="terms" className="text-xs text-[var(--color-muted)] font-medium">{tr("I agree to the")}{" "}
+                  <a href="#" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{tr("Terms of Service")}</a>
+                  {" "}{tr("and")}{" "}
+                  <a href="#" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{tr("Privacy Policy")}</a>
                 </label>
               </div>
 
               {/* Security note */}
               <div className="flex items-center gap-2">
                 <FiShield className="h-4 w-4 text-[var(--color-primary)] shrink-0" />
-                <span className="text-xs text-[var(--color-muted)] font-medium">Your data is encrypted and stored securely</span>
+                <span className="text-xs text-[var(--color-muted)] font-medium">{tr("Your data is encrypted and stored securely")}</span>
               </div>
 
               {/* Submit */}
               <button type="submit" disabled={loading}
                 className="w-full flex justify-center items-center py-3 px-4 rounded-lg text-sm font-black text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
               >
-                {loading ? (<><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />Joining Workspace...</>) : "Join Workspace"}
+                {loading ? (<><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />{tr("Joining Workspace...")}</>) : tr("Join Workspace")}
               </button>
             </form>
           </div>
         </div>
 
         {/* ── Right: panel ────────────────────────────────────────────── */}
-        <AuthPanel subtitle="Enterprise Workflow Platform" />
+        <AuthPanel subtitle={tr("Enterprise Workflow Platform")} />
       </div>
     </React.Fragment>
   );

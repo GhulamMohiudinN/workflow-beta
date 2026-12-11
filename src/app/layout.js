@@ -1,8 +1,9 @@
+import { tr } from "../i18n/tr";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ReduxProvider } from "./store/provider";
 import { Toaster } from "../components/Toast";
-import { HtmlLang } from "../i18n";
+import { LanguageRoot } from "../i18n";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,11 +16,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Iris Monde",
-  description: "Iris Monde Workspace",
+  get title() { return tr("Iris Monde"); },
+  get description() { return tr("Iris Monde Workspace"); },
   // Tab icon and home-screen icons come from app/favicon.ico, app/icon.png and
   // app/apple-icon.png (Next adds the <link> tags). The manifest is app/manifest.js.
-  appleWebApp: { title: "Iris Monde", statusBarStyle: "default" },
+  appleWebApp: { get title() { return tr("Iris Monde"); }, statusBarStyle: "default" },
 };
 
 // Colours the installed app's title bar to match the brand.
@@ -31,9 +32,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
-        <HtmlLang />
         <ReduxProvider>
-          {children}
+          <LanguageRoot>{children}</LanguageRoot>
           <Toaster />
         </ReduxProvider>
       </body>

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, dateLocale } from "../../../i18n/tr";
 import { useEffect, useState } from "react";
 import {
   FiAlertCircle,
@@ -20,7 +21,7 @@ import { QuickActions } from "./QuickActions";
 import { TeamOverview } from "./TeamOverview";
 
 const formatTimeAgo = (dateString) => {
-  if (!dateString) return "Just now";
+  if (!dateString) return tr("Just now");
 
   const now = new Date();
   const past = new Date(dateString);
@@ -29,12 +30,12 @@ const formatTimeAgo = (dateString) => {
   const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
   const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
 
-  if (diffInMinutes < 1) return "Just now";
-  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
-  if (diffInHours < 24) return `${diffInHours}h ago`;
-  if (diffInDays === 1) return "Yesterday";
+  if (diffInMinutes < 1) return tr("Just now");
+  if (diffInMinutes < 60) return tr("{0}m ago", [diffInMinutes]);
+  if (diffInHours < 24) return tr("{0}h ago", [diffInHours]);
+  if (diffInDays === 1) return tr("Yesterday");
 
-  return past.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return past.toLocaleDateString(dateLocale("en-US"), { month: "short", day: "numeric" });
 };
 
 const safeCount = (value) => value || 0;
@@ -69,7 +70,7 @@ export default function DashboardPage() {
           throw new Error(
             overviewData?.error ||
               overviewData?.message ||
-              "Failed to fetch overview data",
+              tr("Failed to fetch overview data"),
           );
         }
 
@@ -94,7 +95,7 @@ export default function DashboardPage() {
         }
       } catch (dashboardError) {
         console.error("Dashboard initialization error:", dashboardError);
-        setError("Unable to load latest dashboard metrics. Please try again.");
+        setError(tr("Unable to load latest dashboard metrics. Please try again."));
       } finally {
         setLoading(false);
       }
@@ -107,9 +108,7 @@ export default function DashboardPage() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center">
         <div className="mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]" />
-        <p className="text-sm font-semibold text-[var(--color-muted)]">
-          Preparing your command center...
-        </p>
+        <p className="text-sm font-semibold text-[var(--color-muted)]">{tr("Preparing your command center...")}</p>
       </div>
     );
   }
@@ -119,17 +118,13 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-lg py-12 text-center">
         <div className="app-card p-8">
           <FiAlertCircle className="mx-auto mb-4 h-11 w-11 text-red-500" />
-          <h2 className="text-xl font-black text-[var(--color-text)]">
-            Something went wrong
-          </h2>
+          <h2 className="text-xl font-black text-[var(--color-text)]">{tr("Something went wrong")}</h2>
           <p className="mt-2 text-sm text-[var(--color-muted)]">{error}</p>
           <Button
             onClick={() => window.location.reload()}
             className="mt-6"
             icon={FiRefreshCw}
-          >
-            Retry
-          </Button>
+          >{tr("Retry")}</Button>
         </div>
       </div>
     );
@@ -177,56 +172,48 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-[var(--color-text)]">
-            Command Center Overview
-          </h1>
-          <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">
-            Good {timeOfDay}, {greetingName}. Here is what is happening in your
-            workspace today.
-          </p>
+          <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Command Center Overview")}</h1>
+          <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">{tr("{0}, {1}. Here is what is happening in your workspace today.", [timeOfDay === "morning" ? tr("Good morning") : timeOfDay === "afternoon" ? tr("Good afternoon") : tr("Good evening"), greetingName === "there" ? tr("there") : greetingName])}</p>
         </div>
         <DashboardActions role={role} />
       </div>
 
       {overview?.fallback && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-          Limited metrics are shown because your role cannot access the full
-          workspace overview endpoint.
-        </div>
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">{tr("Limited metrics are shown because your role cannot access the full workspace overview endpoint.")}</div>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <DashboardMetricCard
-          title="Total Members"
+          title={tr("Total Members")}
           value={membersTotal.toLocaleString()}
-          detail={membersTotal > 0 ? `${membersTotal} workspace member${membersTotal !== 1 ? "s" : ""}` : "No members yet"}
+          detail={membersTotal > 0 ? tr(membersTotal !== 1 ? "{0} workspace members" : "{0} workspace member", [membersTotal]) : tr("No members yet")}
           icon={FiUsers}
           tone="primary"
           chart="line"
           chartValues={memberSparkline}
         />
         <DashboardMetricCard
-          title="Active Workflows"
+          title={tr("Active Workflows")}
           value={activeProcesses}
-          detail={`${pendingTasks} pending task${pendingTasks !== 1 ? "s" : ""}`}
+          detail={tr(pendingTasks !== 1 ? "{0} pending tasks" : "{0} pending task", [pendingTasks])}
           icon={FiZap}
           tone="secondary"
           chart="line"
           chartValues={workflowSparkline}
         />
         <DashboardMetricCard
-          title="Completion Rate"
+          title={tr("Completion Rate")}
           value={`${completionRate}%`}
-          detail={`${completedTotal} completed process${completedTotal !== 1 ? "es" : ""}`}
+          detail={tr(completedTotal !== 1 ? "{0} completed processes" : "{0} completed process", [completedTotal])}
           icon={FiCheckCircle}
           tone="success"
           chart="line"
           chartValues={completionSparkline}
         />
         <DashboardMetricCard
-          title="Resource Load"
+          title={tr("Resource Load")}
           value={`${resourceLoadPct}%`}
-          detail={resourceLoadPct > 75 ? "High load" : resourceLoadPct > 40 ? "Moderate" : "Capacity available"}
+          detail={resourceLoadPct > 75 ? tr("High load") : resourceLoadPct > 40 ? tr("Moderate") : tr("Capacity available")}
           icon={FiCloud}
           tone="warning"
           chart="line"

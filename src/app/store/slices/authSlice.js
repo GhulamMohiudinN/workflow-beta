@@ -1,3 +1,4 @@
+import { tr } from "../../../i18n/tr";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { authAPI } from "../../api/auth";
 
@@ -75,7 +76,7 @@ export const refreshToken = createAsyncThunk(
     try {
       const refreshToken = localStorage.getItem("refreshToken");
       if (!refreshToken) {
-        throw new Error("No refresh token");
+        throw new Error(tr("No refresh token"));
       }
 
       const response = await authAPI.refreshToken(refreshToken);

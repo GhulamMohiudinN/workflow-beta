@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../i18n/tr";
 import { colors } from "../theme";
 
 /**
@@ -25,9 +26,7 @@ export const Table = ({ columns, data, actions = null, striped = true }) => {
               </th>
             ))}
             {actions && (
-              <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                Actions
-              </th>
+              <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">{tr("Actions")}</th>
             )}
           </tr>
         </thead>
@@ -65,9 +64,7 @@ export const Table = ({ columns, data, actions = null, striped = true }) => {
               <td
                 colSpan={columns.length + (actions ? 1 : 0)}
                 className="px-6 py-8 text-center text-gray-500"
-              >
-                No data available
-              </td>
+              >{tr("No data available")}</td>
             </tr>
           )}
         </tbody>

@@ -74,10 +74,11 @@ const workspaceAPI = {
       const denied =
         data?.success === false ||
         data?.isSuccess === false ||
+        // messages can arrive translated (see api/axios.js)
         (typeof data?.message === "string" &&
-          data.message.toLowerCase().includes("permission")) ||
+          /permission|autorisation/.test(data.message.toLowerCase())) ||
         (typeof data?.error === "string" &&
-          data.error.toLowerCase().includes("permission"));
+          /permission|autorisation/.test(data.error.toLowerCase()));
 
       if (denied) {
         console.warn(

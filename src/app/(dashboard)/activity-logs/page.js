@@ -1,4 +1,5 @@
 "use client";
+import { tr, dateLocale, trServer } from "../../../i18n/tr";
 export const dynamic = "force-dynamic";
 
 import { useState, useEffect, useMemo } from "react";
@@ -16,34 +17,34 @@ import { Badge } from "../../../components/Badge";
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function formatTimeOnly(iso) {
-  return new Date(iso).toLocaleTimeString("en-US", {
+  return new Date(iso).toLocaleTimeString(dateLocale("en-US"), {
     hour: "2-digit", minute: "2-digit", hour12: true,
   });
 }
 
 function formatDate(iso) {
-  return new Date(iso).toLocaleDateString("en-US", {
+  return new Date(iso).toLocaleDateString(dateLocale("en-US"), {
     year: "numeric", month: "long", day: "numeric",
   });
 }
 
 const ACTION_META = {
-  invite_member:  { icon: FiUserPlus,     toneClass: "bg-blue-50 text-blue-600",    badgeVariant: "primary",   label: "Invite Member"  },
-  create_process: { icon: FiLayers,       toneClass: "bg-indigo-50 text-indigo-600",badgeVariant: "secondary", label: "Create Process" },
-  update_process: { icon: FiEdit2,        toneClass: "bg-amber-50 text-amber-600",  badgeVariant: "warning",   label: "Update Process" },
-  complete_task:  { icon: FiCheckCircle,  toneClass: "bg-emerald-50 text-emerald-600", badgeVariant: "success", label: "Complete Task" },
-  remove_member:  { icon: FiAlertCircle,  toneClass: "bg-red-50 text-red-600",      badgeVariant: "danger",    label: "Remove Member"  },
+  invite_member:  { icon: FiUserPlus,     toneClass: "bg-blue-50 text-blue-600",    badgeVariant: "primary",   get label() { return tr("Invite Member"); }  },
+  create_process: { icon: FiLayers,       toneClass: "bg-indigo-50 text-indigo-600",badgeVariant: "secondary", get label() { return tr("Create Process"); } },
+  update_process: { icon: FiEdit2,        toneClass: "bg-amber-50 text-amber-600",  badgeVariant: "warning",   get label() { return tr("Update Process"); } },
+  complete_task:  { icon: FiCheckCircle,  toneClass: "bg-emerald-50 text-emerald-600", badgeVariant: "success", get label() { return tr("Complete Task"); } },
+  remove_member:  { icon: FiAlertCircle,  toneClass: "bg-red-50 text-red-600",      badgeVariant: "danger",    get label() { return tr("Remove Member"); }  },
 
-  create_iris_requirement:   { icon: FiShield,       toneClass: "bg-blue-50 text-blue-600",       badgeVariant: "primary",   label: "Create IRIS Obligation" },
-  update_iris_requirement:   { icon: FiEdit2,         toneClass: "bg-amber-50 text-amber-600",     badgeVariant: "warning",   label: "Update IRIS Obligation" },
-  delete_iris_requirement:   { icon: FiAlertCircle,   toneClass: "bg-red-50 text-red-600",         badgeVariant: "danger",    label: "Delete IRIS Obligation" },
-  upload_iris_evidence:      { icon: FiUploadCloud,   toneClass: "bg-teal-50 text-teal-600",       badgeVariant: "secondary", label: "Upload Evidence"        },
-  delete_iris_evidence:      { icon: FiAlertCircle,   toneClass: "bg-red-50 text-red-600",         badgeVariant: "danger",    label: "Delete Evidence"        },
-  decide_iris_approval_step: { icon: FiCheckCircle,   toneClass: "bg-emerald-50 text-emerald-600", badgeVariant: "success",   label: "Approval Decision"      },
-  add_iris_comment:          { icon: FiMessageSquare, toneClass: "bg-indigo-50 text-indigo-600",   badgeVariant: "secondary", label: "IRIS Comment"           },
-  delete_iris_comment:       { icon: FiAlertCircle,   toneClass: "bg-red-50 text-red-600",         badgeVariant: "danger",    label: "Delete Comment"         },
+  create_iris_requirement:   { icon: FiShield,       toneClass: "bg-blue-50 text-blue-600",       badgeVariant: "primary",   get label() { return tr("Create IRIS Obligation"); } },
+  update_iris_requirement:   { icon: FiEdit2,         toneClass: "bg-amber-50 text-amber-600",     badgeVariant: "warning",   get label() { return tr("Update IRIS Obligation"); } },
+  delete_iris_requirement:   { icon: FiAlertCircle,   toneClass: "bg-red-50 text-red-600",         badgeVariant: "danger",    get label() { return tr("Delete IRIS Obligation"); } },
+  upload_iris_evidence:      { icon: FiUploadCloud,   toneClass: "bg-teal-50 text-teal-600",       badgeVariant: "secondary", get label() { return tr("Upload Evidence"); }        },
+  delete_iris_evidence:      { icon: FiAlertCircle,   toneClass: "bg-red-50 text-red-600",         badgeVariant: "danger",    get label() { return tr("Delete Evidence"); }        },
+  decide_iris_approval_step: { icon: FiCheckCircle,   toneClass: "bg-emerald-50 text-emerald-600", badgeVariant: "success",   get label() { return tr("Approval Decision"); }      },
+  add_iris_comment:          { icon: FiMessageSquare, toneClass: "bg-indigo-50 text-indigo-600",   badgeVariant: "secondary", get label() { return tr("IRIS Comment"); }           },
+  delete_iris_comment:       { icon: FiAlertCircle,   toneClass: "bg-red-50 text-red-600",         badgeVariant: "danger",    get label() { return tr("Delete Comment"); }         },
 
-  default:        { icon: FiActivity,     toneClass: "bg-slate-50 text-slate-500",  badgeVariant: "outline",   label: "Activity"       },
+  default:        { icon: FiActivity,     toneClass: "bg-slate-50 text-slate-500",  badgeVariant: "outline",   get label() { return tr("Activity"); }       },
 };
 
 function getActionMeta(action) {
@@ -51,7 +52,7 @@ function getActionMeta(action) {
 }
 
 function humaniseAction(action = "") {
-  return action.replace(/_/g, " ");
+  return tr(action.replace(/_/g, " "));
 }
 
 // ─── Log Item ─────────────────────────────────────────────────────────────────
@@ -83,14 +84,14 @@ function LogItem({ log }) {
           </div>
 
           <p className="text-sm font-semibold text-[var(--color-text)] leading-snug mb-2.5">
-            {log.message}
+            {trServer(log.message)}
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* User chip */}
             <div className="flex items-center gap-1.5 text-xs text-[var(--color-muted)] bg-[var(--color-bg-soft)] border border-[var(--color-border)] rounded-lg px-2.5 py-1.5">
               <FiUser size={11} className="text-[var(--color-primary)] shrink-0" />
-              <span className="font-black text-[var(--color-text)]">{log.userName || "System"}</span>
+              <span className="font-black text-[var(--color-text)]">{log.userName || tr("System")}</span>
               {log.userEmail && (
                 <>
                   <span className="text-[var(--color-border-strong)]">·</span>
@@ -106,7 +107,7 @@ function LogItem({ log }) {
                 className="app-focus inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] bg-blue-50 hover:bg-blue-100 rounded-lg px-2.5 py-1.5 transition-colors"
               >
                 <FiMaximize2 size={10} />
-                {expanded ? "Collapse" : "View Changes"}
+                {expanded ? tr("Collapse") : tr("View Changes")}
               </button>
             )}
           </div>
@@ -116,14 +117,14 @@ function LogItem({ log }) {
             <div className="mt-4 rounded-lg border border-[var(--color-border)] overflow-hidden shadow-sm">
               <div className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-surface-hover)] border-b border-[var(--color-border)]">
                 <FiInfo size={13} className="text-[var(--color-primary)]" />
-                <span className="text-[10px] font-black text-[var(--color-muted)] uppercase tracking-wider">Modified Properties</span>
+                <span className="text-[10px] font-black text-[var(--color-muted)] uppercase tracking-wider">{tr("Modified Properties")}</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead className="bg-[var(--color-surface-hover)]">
                     <tr>
                       {["Field", "Previous", "Updated"].map((h) => (
-                        <th key={h} className="px-4 py-2 text-left text-[10px] font-black uppercase text-[var(--color-muted)]">{h}</th>
+                        <th key={h} className="px-4 py-2 text-left text-[10px] font-black uppercase text-[var(--color-muted)]">{tr(h)}</th>
                       ))}
                     </tr>
                   </thead>
@@ -220,14 +221,14 @@ export default function ActivityLogsPage() {
         setError(
           response.error ||
           (response.status === 403
-            ? "You don't have permission to view activity logs."
-            : "Unable to reach the activity database. Please try again."),
+            ? tr("You don't have permission to view activity logs.")
+            : tr("Unable to reach the activity database. Please try again.")),
         );
         setLogs([]);
       }
     } catch (err) {
       console.error("[ActivityLogs] fetch error:", err);
-      setError("Unable to reach the activity database. Please try again.");
+      setError(tr("Unable to reach the activity database. Please try again."));
       setLogs([]);
     } finally {
       setLoading(false);
@@ -250,12 +251,12 @@ export default function ActivityLogsPage() {
 
   // Group by date
   const groupedLogs = useMemo(() => {
-    const today     = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-    const yesterday = new Date(Date.now() - 86400000).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const today     = new Date().toLocaleDateString(dateLocale("en-US"), { year: "numeric", month: "long", day: "numeric" });
+    const yesterday = new Date(Date.now() - 86400000).toLocaleDateString(dateLocale("en-US"), { year: "numeric", month: "long", day: "numeric" });
 
     return filteredLogs.reduce((groups, log) => {
-      const dateStr = new Date(log.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-      const label = dateStr === today ? "Today" : dateStr === yesterday ? "Yesterday" : dateStr.toUpperCase();
+      const dateStr = new Date(log.createdAt).toLocaleDateString(dateLocale("en-US"), { year: "numeric", month: "long", day: "numeric" });
+      const label = dateStr === today ? tr("Today") : dateStr === yesterday ? tr("Yesterday") : dateStr.toUpperCase();
       if (!groups[label]) groups[label] = [];
       groups[label].push(log);
       return groups;
@@ -300,9 +301,9 @@ export default function ActivityLogsPage() {
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-red-50 text-red-600">
               <FiAlertCircle size={24} />
             </div>
-            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">Failed to Load Logs</h2>
+            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">{tr("Failed to Load Logs")}</h2>
             <p className="text-sm text-[var(--color-muted)] mb-6">{error}</p>
-            <Button onClick={() => fetchLogs(1)} icon={FiRefreshCw}>Try Again</Button>
+            <Button onClick={() => fetchLogs(1)} icon={FiRefreshCw}>{tr("Try Again")}</Button>
           </CardContent>
         </Card>
       </div>
@@ -316,19 +317,15 @@ export default function ActivityLogsPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-[var(--color-text)]">Activity Logs</h1>
-          <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">
-            Real-time audit trail of all operations within your workspace.
-          </p>
+          <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Activity Logs")}</h1>
+          <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">{tr("Real-time audit trail of all operations within your workspace.")}</p>
         </div>
         <div className="flex items-center gap-3">
           <Button
             variant="outline" icon={FiRefreshCw}
             onClick={() => fetchLogs(pagination.page)}
             disabled={loading}
-          >
-            Refresh
-          </Button>
+          >{tr("Refresh")}</Button>
           {/* DB Debug toggle — shows raw API response to diagnose storage issues */}
           <button
             onClick={() => setShowDebug((v) => !v)}
@@ -337,11 +334,9 @@ export default function ActivityLogsPage() {
                 ? "border-violet-300 bg-violet-50 text-violet-700"
                 : "border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-violet-300 hover:text-violet-700"
             }`}
-            title="Toggle raw API response panel"
+            title={tr("Toggle raw API response panel")}
           >
-            <FiShield size={13} />
-            DB Debug
-          </button>
+            <FiShield size={13} />{tr("DB Debug")}</button>
         </div>
       </div>
 
@@ -351,15 +346,14 @@ export default function ActivityLogsPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-black text-violet-800">
-                <FiShield size={14} className="text-violet-600" />
-                Raw API Response — <code className="font-mono text-xs">GET /activity-log/list</code>
+                <FiShield size={14} className="text-violet-600" />{tr("Raw API Response —")}{" "}<code className="font-mono text-xs">GET /activity-log/list</code>
               </h2>
               <span className={`text-xs font-bold px-2 py-1 rounded-full ${
                 rawDebug?.success
                   ? "bg-emerald-100 text-emerald-700"
                   : "bg-red-100 text-red-700"
               }`}>
-                {rawDebug?.success ? "✓ Success" : rawDebug ? "✗ Failed" : "No data yet"}
+                {rawDebug?.success ? tr("✓ Success") : rawDebug ? tr("✗ Failed") : tr("No data yet")}
               </span>
             </div>
           </CardHeader>
@@ -386,10 +380,10 @@ export default function ActivityLogsPage() {
                   <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3">
                     <FiAlertCircle size={14} className="mt-0.5 text-red-500 shrink-0" />
                     <div>
-                      <p className="text-xs font-black text-red-800">API Error</p>
+                      <p className="text-xs font-black text-red-800">{tr("API Error")}</p>
                       <p className="text-xs text-red-700">{rawDebug.error}</p>
                       {rawDebug.status && (
-                        <p className="text-[10px] text-red-500 mt-0.5">HTTP {rawDebug.status}</p>
+                        <p className="text-[10px] text-red-500 mt-0.5">{tr("HTTP {0}", [rawDebug.status])}</p>
                       )}
                     </div>
                   </div>
@@ -397,16 +391,14 @@ export default function ActivityLogsPage() {
 
                 {/* Raw JSON */}
                 <div>
-                  <p className="text-[10px] font-black uppercase text-violet-500 mb-1.5">
-                    Full Response ({rawDebug.logs?.length ?? 0} log records)
-                  </p>
+                  <p className="text-[10px] font-black uppercase text-violet-500 mb-1.5">{tr("Full Response (")}{rawDebug.logs?.length ?? 0}{" "}{tr("log records)")}</p>
                   <pre className="max-h-[360px] overflow-auto rounded-lg border border-violet-200 bg-white p-4 text-[11px] leading-relaxed text-slate-700">
                     {JSON.stringify(rawDebug, null, 2)}
                   </pre>
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-[var(--color-muted)]">No data captured yet — click Refresh to fetch.</p>
+              <p className="text-sm text-[var(--color-muted)]">{tr("No data captured yet — click Refresh to fetch.")}</p>
             )}
           </CardContent>
         </Card>
@@ -414,10 +406,10 @@ export default function ActivityLogsPage() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard label="Total Logs"       value={pagination.total}               icon={FiList}        toneClass="bg-blue-50 text-blue-600" />
-        <StatCard label="Members Invited"  value={actionCounts.invite_member}     icon={FiUserPlus}    toneClass="bg-indigo-50 text-indigo-600" />
-        <StatCard label="Processes Updated" value={actionCounts.update_process}   icon={FiEdit2}       toneClass="bg-amber-50 text-amber-600" />
-        <StatCard label="Tasks Completed"  value={actionCounts.complete_task}     icon={FiCheckCircle} toneClass="bg-emerald-50 text-emerald-600" />
+        <StatCard label={tr("Total Logs")}       value={pagination.total}               icon={FiList}        toneClass="bg-blue-50 text-blue-600" />
+        <StatCard label={tr("Members Invited")}  value={actionCounts.invite_member}     icon={FiUserPlus}    toneClass="bg-indigo-50 text-indigo-600" />
+        <StatCard label={tr("Processes Updated")} value={actionCounts.update_process}   icon={FiEdit2}       toneClass="bg-amber-50 text-amber-600" />
+        <StatCard label={tr("Tasks Completed")}  value={actionCounts.complete_task}     icon={FiCheckCircle} toneClass="bg-emerald-50 text-emerald-600" />
       </div>
 
       {/* Search Bar */}
@@ -429,7 +421,7 @@ export default function ActivityLogsPage() {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by user, message, or action…"
+              placeholder={tr("Search by user, message, or action…")}
               className="app-focus h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] pl-10 pr-9 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)]"
             />
             {searchTerm && (
@@ -442,8 +434,7 @@ export default function ActivityLogsPage() {
             )}
           </div>
           {searchTerm && (
-            <span className="text-xs font-bold text-[var(--color-muted)] shrink-0">
-              {filteredLogs.length} result{filteredLogs.length !== 1 ? "s" : ""}
+            <span className="text-xs font-bold text-[var(--color-muted)] shrink-0">{tr(filteredLogs.length !== 1 ? "{0} results" : "{0} result", [filteredLogs.length])}
             </span>
           )}
         </CardContent>
@@ -460,8 +451,7 @@ export default function ActivityLogsPage() {
                   <FiClock size={11} />
                   {date}
                 </span>
-                <span className="text-[10px] font-bold text-[var(--color-faint)]">
-                  {dayLogs.length} event{dayLogs.length !== 1 ? "s" : ""}
+                <span className="text-[10px] font-bold text-[var(--color-faint)]">{tr(dayLogs.length !== 1 ? "{0} events" : "{0} event", [dayLogs.length])}
                 </span>
               </div>
 
@@ -480,17 +470,15 @@ export default function ActivityLogsPage() {
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-blue-50 text-[var(--color-primary)]">
               <FiActivity size={24} />
             </div>
-            <h3 className="text-lg font-black text-[var(--color-text)]">No activity found</h3>
+            <h3 className="text-lg font-black text-[var(--color-text)]">{tr("No activity found")}</h3>
             <p className="mt-2 max-w-sm text-sm font-medium text-[var(--color-muted)]">
-              {searchTerm ? "Try adjusting your search term." : "No activity has been recorded yet."}
+              {searchTerm ? tr("Try adjusting your search term.") : tr("No activity has been recorded yet.")}
             </p>
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm("")}
                 className="mt-4 text-xs font-bold text-[var(--color-primary)] hover:underline"
-              >
-                Clear search
-              </button>
+              >{tr("Clear search")}</button>
             )}
           </CardContent>
         </Card>
@@ -500,14 +488,11 @@ export default function ActivityLogsPage() {
       {!searchTerm && pagination.totalPages > 1 && (
         <Card className="bg-white/90">
           <CardContent className="flex items-center justify-between gap-4">
-            <p className="hidden text-xs font-semibold text-[var(--color-muted)] sm:block">
-              Showing{" "}
+            <p className="hidden text-xs font-semibold text-[var(--color-muted)] sm:block">{tr("Showing")}{" "}
               <span className="font-black text-[var(--color-text)]">
                 {(pagination.page - 1) * pagination.limit + 1}–{Math.min(pagination.page * pagination.limit, pagination.total)}
-              </span>{" "}
-              of{" "}
-              <span className="font-black text-[var(--color-text)]">{pagination.total}</span> logs
-            </p>
+              </span>{" "}{tr("of")}{" "}
+              <span className="font-black text-[var(--color-text)]">{pagination.total}</span>{" "}{tr("logs")}</p>
 
             <div className="flex items-center gap-1.5">
               <button

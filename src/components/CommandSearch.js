@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../i18n/tr";
 /**
  * CommandSearch — global keyboard-navigable search palette.
  *
@@ -23,15 +24,15 @@ import { userAPI } from "../app/api/userAPI";
 
 // ─── Static navigation shortcuts ────────────────────────────────────────────
 const NAV_PAGES = [
-  { id: "nav-dashboard",     label: "Dashboard",       href: "/dashboard",      category: "Pages" },
-  { id: "nav-processes",     label: "Processes",       href: "/processes",      category: "Pages" },
-  { id: "nav-templates",     label: "Templates",       href: "/templates",      category: "Pages" },
-  { id: "nav-builder",       label: "Process Builder", href: "/builder",        category: "Pages" },
-  { id: "nav-company",       label: "Company",         href: "/company",        category: "Pages" },
-  { id: "nav-users",         label: "Users",           href: "/users",          category: "Pages" },
-  { id: "nav-settings",      label: "Settings",        href: "/settings",       category: "Pages" },
-  { id: "nav-activity-logs", label: "Activity Logs",   href: "/activity-logs",  category: "Pages" },
-  { id: "nav-reports",       label: "Reports",         href: "/reports",        category: "Pages" },
+  { id: "nav-dashboard",     get label() { return tr("Dashboard"); },       href: "/dashboard",      category: "Pages" },
+  { id: "nav-processes",     get label() { return tr("Processes"); },       href: "/processes",      category: "Pages" },
+  { id: "nav-templates",     get label() { return tr("Templates"); },       href: "/templates",      category: "Pages" },
+  { id: "nav-builder",       get label() { return tr("Process Builder"); }, href: "/builder",        category: "Pages" },
+  { id: "nav-company",       get label() { return tr("Company"); },         href: "/company",        category: "Pages" },
+  { id: "nav-users",         get label() { return tr("Users"); },           href: "/users",          category: "Pages" },
+  { id: "nav-settings",      get label() { return tr("Settings"); },        href: "/settings",       category: "Pages" },
+  { id: "nav-activity-logs", get label() { return tr("Activity Logs"); },   href: "/activity-logs",  category: "Pages" },
+  { id: "nav-reports",       get label() { return tr("Reports"); },         href: "/reports",        category: "Pages" },
 ];
 
 // ─── Category metadata ───────────────────────────────────────────────────────
@@ -129,7 +130,7 @@ export default function CommandSearch() {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError("Search failed. Please try again.");
+        setError(tr("Search failed. Please try again."));
         setLoading(false);
       });
 
@@ -243,8 +244,8 @@ export default function CommandSearch() {
           onChange={(e) => { setQuery(e.target.value); setIsOpen(true); }}
           onFocus={() => setIsOpen(true)}
           className="app-focus h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] pl-10 pr-10 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)]"
-          placeholder="Search Command Center…"
-          aria-label="Global search"
+          placeholder={tr("Search Command Center…")}
+          aria-label={tr("Global search")}
           aria-haspopup="listbox"
           aria-expanded={showDropdown}
           autoComplete="off"
@@ -258,7 +259,7 @@ export default function CommandSearch() {
               type="button"
               onClick={() => { setQuery(""); setIsOpen(false); inputRef.current?.focus(); }}
               className="text-[var(--color-faint)] hover:text-[var(--color-muted)] transition-colors"
-              aria-label="Clear search"
+              aria-label={tr("Clear search")}
             >
               <FiX size={14} />
             </button>
@@ -276,7 +277,7 @@ export default function CommandSearch() {
         <div
           className="absolute left-0 right-0 top-full z-[500] mt-2 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-popover)]"
           role="listbox"
-          aria-label="Search results"
+          aria-label={tr("Search results")}
         >
           {/* Error state */}
           {error && (
@@ -290,7 +291,7 @@ export default function CommandSearch() {
           {!debouncedQuery && !error && (
             <div ref={listRef} className="max-h-[360px] overflow-y-auto py-2">
               <div className="px-3 pb-1 pt-2">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-faint)]">Quick Navigation</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-faint)]">{tr("Quick Navigation")}</p>
               </div>
               {NAV_PAGES.map((item, i) => {
                 const meta = CATEGORY_META.Pages;
@@ -324,8 +325,8 @@ export default function CommandSearch() {
             <div ref={listRef} className="max-h-[420px] overflow-y-auto py-2">
               {allItems.length === 0 && !loading && (
                 <div className="px-4 py-8 text-center">
-                  <p className="text-sm font-semibold text-[var(--color-muted)]">No results for &ldquo;{debouncedQuery}&rdquo;</p>
-                  <p className="mt-1 text-xs text-[var(--color-faint)]">Try a different keyword</p>
+                  <p className="text-sm font-semibold text-[var(--color-muted)]">{tr("No results for “{0}”", [debouncedQuery])}</p>
+                  <p className="mt-1 text-xs text-[var(--color-faint)]">{tr("Try a different keyword")}</p>
                 </div>
               )}
 
@@ -337,7 +338,7 @@ export default function CommandSearch() {
                     <div className="flex items-center gap-2 px-3 pb-1 pt-3">
                       <CatIcon size={11} className={meta.color} />
                       <p className={`text-[10px] font-bold uppercase tracking-wider ${meta.color}`}>
-                        {category}
+                        {tr(category)}
                       </p>
                     </div>
                     {items.map((item) => {
@@ -377,9 +378,9 @@ export default function CommandSearch() {
           {/* Footer */}
           <div className="border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2">
             <div className="flex items-center gap-4 text-[10px] text-[var(--color-faint)]">
-              <span><kbd className="font-mono">↑↓</kbd> navigate</span>
-              <span><kbd className="font-mono">↵</kbd> open</span>
-              <span><kbd className="font-mono">Esc</kbd> close</span>
+              <span><kbd className="font-mono">↑↓</kbd>{" "}{tr("navigate")}</span>
+              <span><kbd className="font-mono">↵</kbd>{" "}{tr("open")}</span>
+              <span><kbd className="font-mono">Esc</kbd>{" "}{tr("close")}</span>
             </div>
           </div>
         </div>

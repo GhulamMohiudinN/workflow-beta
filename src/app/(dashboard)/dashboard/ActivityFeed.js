@@ -1,3 +1,4 @@
+import { tr, trServer } from "../../../i18n/tr";
 import Link from "next/link";
 import {
   FiActivity,
@@ -40,10 +41,12 @@ const activityMeta = {
   },
 };
 
-const renderActivityMessage = (message = "") => {
-  const quotedMatch = message.match(/"([^"]+)"/);
+const renderActivityMessage = (raw = "") => {
+  const message = trServer(raw) || "";
+  const quotedMatch = message.match(/"([^"]+)"|« ([^»]+) »/);
   if (quotedMatch) {
-    const [quotedText, label] = quotedMatch;
+    const quotedText = quotedMatch[0];
+    const label = quotedMatch[1] || quotedMatch[2];
     const [before, after] = message.split(quotedText);
 
     return (
@@ -97,14 +100,12 @@ const getActivityMeta = (activity) => {
 
 export const ActivityFeed = ({ activities = [], formatTimeAgo }) => (
   <SectionCard
-    title="Recent Activity"
+    title={tr("Recent Activity")}
     action={
       <Link
         href="/activity-logs"
         className="text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]"
-      >
-        View All
-      </Link>
+      >{tr("View All")}</Link>
     }
     className="h-full min-h-[380px]"
     contentClassName="px-4 py-5 sm:px-5"
@@ -129,7 +130,7 @@ export const ActivityFeed = ({ activities = [], formatTimeAgo }) => (
                 <p className="mt-0.5 text-xs font-semibold text-[var(--color-muted)]">
                   {formatTimeAgo?.(activity.createdAt) ||
                     activity.time ||
-                    "Just now"}
+                    tr("Just now")}
                   {activity.userName ? ` - ${activity.userName}` : ""}
                 </p>
               </div>
@@ -142,12 +143,8 @@ export const ActivityFeed = ({ activities = [], formatTimeAgo }) => (
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-bg)] text-[var(--color-muted)]">
           <FiActivity size={22} />
         </div>
-        <p className="text-sm font-bold text-[var(--color-text)]">
-          No recent activity
-        </p>
-        <p className="mt-1 text-xs text-[var(--color-muted)]">
-          Workspace events will appear here.
-        </p>
+        <p className="text-sm font-bold text-[var(--color-text)]">{tr("No recent activity")}</p>
+        <p className="mt-1 text-xs text-[var(--color-muted)]">{tr("Workspace events will appear here.")}</p>
       </div>
     )}
   </SectionCard>

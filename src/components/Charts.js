@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../i18n/tr";
 import { Line, Bar, Doughnut, Pie } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -168,7 +169,7 @@ export const generateChartData = (type = "line") => {
       labels,
       datasets: [
         {
-          label: "Dataset 1",
+          label: tr("Dataset 1"),
           data: [65, 59, 80, 81, 56, 55],
           borderColor: colors.primary[600],
           backgroundColor: `${colors.primary[600]}20`,
@@ -181,7 +182,7 @@ export const generateChartData = (type = "line") => {
       labels,
       datasets: [
         {
-          label: "Dataset 1",
+          label: tr("Dataset 1"),
           data: [65, 59, 80, 81, 56, 55],
           backgroundColor: colors.primary[600],
         },

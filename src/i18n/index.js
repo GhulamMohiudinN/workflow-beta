@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useSyncExternalStore } from "react";
 import en from "./en";
 import fr from "./fr";
 import { translateServerMessage } from "./serverMessages";
+import { LANGUAGE_COOKIE, getLanguage, setRenderLanguage } from "./tr";
+
+export { tr, getLanguage } from "./tr";
 
 /**
  * English / French for the whole app.
@@ -27,25 +30,11 @@ export const LANGUAGES = [
 ];
 
 const DICTIONARIES = { en, fr };
-const COOKIE = "iris_lang";
 const listeners = new Set();
-
-function readCookie() {
-  const m = document.cookie.match(new RegExp(`(?:^|; )${COOKIE}=([^;]*)`));
-  return m ? decodeURIComponent(m[1]) : null;
-}
-
-/** The language in use. Always "en" on the server, where nobody has chosen yet. */
-export function getLanguage() {
-  if (typeof document === "undefined") return "en";
-  const chosen = readCookie();
-  if (chosen && DICTIONARIES[chosen]) return chosen;
-  return (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
-}
 
 export function setLanguage(code) {
   if (!DICTIONARIES[code]) return;
-  document.cookie = `${COOKIE}=${code}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+  document.cookie = `${LANGUAGE_COOKIE}=${code}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
   listeners.forEach((fn) => fn());
 }
 
@@ -81,13 +70,19 @@ export function useT() {
   return { t: tr, msg, lang, locale: localeOf(lang), setLanguage };
 }
 
-/** Keeps <html lang> in step with the chosen language (screen readers, spell-check). */
-export function HtmlLang() {
-  const { lang } = useT();
+/**
+ * Wraps the app. Renders in English while React takes over the server's
+ * HTML (which is always English), then in the chosen language; changing the
+ * language renders the app again from the top, so every tr() text follows.
+ * Also keeps <html lang> in step (screen readers, spell-check).
+ */
+export function LanguageRoot({ children }) {
+  const lang = useSyncExternalStore(subscribe, getLanguage, () => "en");
+  setRenderLanguage(lang);
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-  return null;
+  return <Fragment key={lang}>{children}</Fragment>;
 }
 
 /** EN | FR switch. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, dateLocale } from "../../../../i18n/tr";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -28,7 +29,7 @@ import { Badge } from "../../../../components/Badge";
 
 function formatDate(iso) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-US", {
+  return new Date(iso).toLocaleDateString(dateLocale("en-US"), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -40,12 +41,12 @@ function formatTimeAgo(iso) {
   const date = new Date(iso);
   const diffMs = Date.now() - date.getTime();
   const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return tr("just now");
+  if (minutes < 60) return tr("{0}m ago", [minutes]);
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return tr("{0}h ago", [hours]);
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return tr("{0}d ago", [days]);
 }
 
 function formatAssignee(assignee) {
@@ -122,10 +123,10 @@ export default function UserProcessDetailPage() {
       if (result.success) {
         setProcess(result.data);
       } else {
-        setError(result.error || "Failed to load process details.");
+        setError(result.error || tr("Failed to load process details."));
       }
     } catch (err) {
-      setError("Something went wrong. Please try again.");
+      setError(tr("Something went wrong. Please try again."));
     } finally {
       setIsLoading(false);
     }
@@ -146,7 +147,7 @@ export default function UserProcessDetailPage() {
       const result = await processAPI.completeStep(selectedStep._id);
 
       if (!result.success) {
-        throw new Error(result.error || "Failed to complete step");
+        throw new Error(result.error || tr("Failed to complete step"));
       }
 
       // Reload to sync with server
@@ -201,13 +202,13 @@ export default function UserProcessDetailPage() {
         <Card className="max-w-md w-full">
           <CardContent className="py-10 flex flex-col items-center">
             <FiAlertCircle className="h-12 w-12 text-[var(--color-danger)] mx-auto mb-4" />
-            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">Could not load process</h2>
+            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">{tr("Could not load process")}</h2>
             <p className="text-sm text-[var(--color-muted)] mb-6">{error}</p>
             <div className="flex gap-3 justify-center">
               <Link href="/users/processesUsers">
-                <Button variant="outline" icon={FiArrowLeft}>Go Back</Button>
+                <Button variant="outline" icon={FiArrowLeft}>{tr("Go Back")}</Button>
               </Link>
-              <Button onClick={loadProcess} icon={FiRefreshCw}>Retry</Button>
+              <Button onClick={loadProcess} icon={FiRefreshCw}>{tr("Retry")}</Button>
             </div>
           </CardContent>
         </Card>
@@ -231,9 +232,7 @@ export default function UserProcessDetailPage() {
           href="/users/processesUsers"
           className="flex items-center gap-1.5 text-[var(--color-muted)] hover:text-[var(--color-text)] text-sm font-semibold mt-1 shrink-0 transition-colors"
         >
-          <FiArrowLeft className="h-4 w-4" />
-          Back
-        </Link>
+          <FiArrowLeft className="h-4 w-4" />{tr("Back")}</Link>
         <div className="min-w-0">
           <h1 className="text-2xl font-black text-[var(--color-text)] leading-tight">
             {process.name}
@@ -251,7 +250,7 @@ export default function UserProcessDetailPage() {
             </span>
             {process.category && (
               <span className="text-xs px-3 py-1 rounded-full bg-[var(--color-bg-soft)] text-[var(--color-muted)] font-bold">
-                {process.category}
+                {tr(process.category)}
               </span>
             )}
           </div>
@@ -261,9 +260,7 @@ export default function UserProcessDetailPage() {
       {/* Read-only notice */}
       <div className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-4 py-3">
         <FiEye className="h-4 w-4 text-[var(--color-primary)] shrink-0" />
-        <p className="text-sm font-semibold text-[var(--color-muted)]">
-          View-only mode — you can see all process details but cannot make changes.
-        </p>
+        <p className="text-sm font-semibold text-[var(--color-muted)]">{tr("View-only mode — you can see all process details but cannot make changes.")}</p>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -272,10 +269,8 @@ export default function UserProcessDetailPage() {
           <Card>
             <div className="px-5 py-4 border-b border-[var(--color-border)] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-black text-[var(--color-text)]">Process Steps</h2>
-                <p className="text-xs text-[var(--color-muted)] mt-0.5">
-                  {steps.filter((s) => s.status === "completed").length} of {steps.length} completed
-                </p>
+                <h2 className="text-sm font-black text-[var(--color-text)]">{tr("Process Steps")}</h2>
+                <p className="text-xs text-[var(--color-muted)] mt-0.5">{tr("{0} of {1} completed", [steps.filter((s) => s.status === "completed").length, steps.length])}</p>
               </div>
               {steps.length > 0 && (
                 <span className="text-sm font-black text-[var(--color-primary)]">{progress}%</span>
@@ -286,7 +281,7 @@ export default function UserProcessDetailPage() {
               {steps.length === 0 ? (
                 <div className="text-center py-10 text-[var(--color-faint)]">
                   <FiLayers className="h-10 w-10 mx-auto mb-2 opacity-40" />
-                  <p className="text-sm font-semibold">No steps defined yet.</p>
+                  <p className="text-sm font-semibold">{tr("No steps defined yet.")}</p>
                 </div>
               ) : (
                 <div className="relative">
@@ -313,28 +308,26 @@ export default function UserProcessDetailPage() {
                           }`}>
                             <div className="flex items-start justify-between gap-2 flex-wrap">
                               <div>
-                                <span className="text-[9px] font-black text-[var(--color-faint)] uppercase tracking-wide">Step {stepOrder}</span>
+                                <span className="text-[9px] font-black text-[var(--color-faint)] uppercase tracking-wide">{tr("Step {0}", [stepOrder])}</span>
                                 <h3 className="font-black text-sm text-[var(--color-text)] mt-0.5">{step.title}</h3>
                                 {step.description && (
                                   <p className="text-xs text-[var(--color-muted)] mt-1">{step.description}</p>
                                 )}
                               </div>
                               <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${stepStatusBadge(step.status)}`}>
-                                {step.status || "pending"}
+                                {step.status || tr("pending")}
                               </span>
                             </div>
                             <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-[var(--color-muted)]">
                               {assignee && (
-                                <span className="flex items-center gap-1.5"><FiUser className="h-3.5 w-3.5" />{assignee}</span>
+                                <span className="flex items-center gap-1.5"><FiUser className="h-3.5 w-3.5" />{tr(assignee)}</span>
                               )}
                               {step.timeEstimate && (
-                                <span className="flex items-center gap-1.5"><FiClock className="h-3.5 w-3.5" />{step.timeEstimate}</span>
+                                <span className="flex items-center gap-1.5"><FiClock className="h-3.5 w-3.5" />{tr(step.timeEstimate)}</span>
                               )}
                             </div>
                             {step.notes && (
-                              <p className="mt-2 text-[10px] text-[var(--color-faint)] italic border-t border-[var(--color-border)] pt-2">
-                                Note: {step.notes}
-                              </p>
+                              <p className="mt-2 text-[10px] text-[var(--color-faint)] italic border-t border-[var(--color-border)] pt-2">{tr("Note: {0}", [step.notes])}</p>
                             )}
                           </div>
                         </div>
@@ -353,9 +346,9 @@ export default function UserProcessDetailPage() {
           {steps.length > 0 && (
             <Card>
               <CardContent>
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-4">Overall Progress</h3>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-4">{tr("Overall Progress")}</h3>
                 <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="text-[var(--color-muted)] font-semibold">Completion</span>
+                  <span className="text-[var(--color-muted)] font-semibold">{tr("Completion")}</span>
                   <span className="font-black text-[var(--color-text)]">{progress}%</span>
                 </div>
                 <div className="h-2.5 bg-[var(--color-bg-soft)] rounded-full overflow-hidden">
@@ -364,9 +357,7 @@ export default function UserProcessDetailPage() {
                     style={{ width: `${progress}%` }}
                   />
                 </div>
-                <p className="text-[10px] text-[var(--color-faint)] mt-2 text-right">
-                  {steps.filter((s) => s.status === "completed").length} / {steps.length} steps done
-                </p>
+                <p className="text-[10px] text-[var(--color-faint)] mt-2 text-right">{tr("{0} / {1} steps done", [steps.filter((s) => s.status === "completed").length, steps.length])}</p>
               </CardContent>
             </Card>
           )}
@@ -375,16 +366,14 @@ export default function UserProcessDetailPage() {
           <Card>
             <CardContent>
               <h3 className="text-sm font-black text-[var(--color-text)] mb-3 flex items-center gap-2">
-                <FiInfo className="h-4 w-4 text-[var(--color-primary)]" />
-                Process Details
-              </h3>
+                <FiInfo className="h-4 w-4 text-[var(--color-primary)]" />{tr("Process Details")}</h3>
               <div className="space-y-0.5">
-                <InfoRow label="Status"       value={process.status}       valueClass={process.status === "completed" ? "text-[var(--color-success)]" : process.status === "active" ? "text-[var(--color-primary)]" : "text-[var(--color-text)]"} />
-                <InfoRow label="Category"     value={process.category} />
-                <InfoRow label="Visibility"   value={process.visibility} />
-                <InfoRow label="Last Updated" value={formatTimeAgo(process.updatedAt)} />
-                <InfoRow label="Created"      value={formatDate(process.createdAt)} />
-                {assigneeNames.length > 0 && <InfoRow label="Assigned To" value={assigneeNames.join(", ")} />}
+                <InfoRow label={tr("Status")}       value={process.status}       valueClass={process.status === "completed" ? "text-[var(--color-success)]" : process.status === "active" ? "text-[var(--color-primary)]" : "text-[var(--color-text)]"} />
+                <InfoRow label={tr("Category")}     value={process.category} />
+                <InfoRow label={tr("Visibility")}   value={process.visibility} />
+                <InfoRow label={tr("Last Updated")} value={formatTimeAgo(process.updatedAt)} />
+                <InfoRow label={tr("Created")}      value={formatDate(process.createdAt)} />
+                {assigneeNames.length > 0 && <InfoRow label={tr("Assigned To")} value={assigneeNames.join(", ")} />}
               </div>
             </CardContent>
           </Card>
@@ -397,10 +386,8 @@ export default function UserProcessDetailPage() {
                   <FiAlertCircle size={15} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-black text-[var(--color-text)]">Need Help?</h4>
-                  <p className="text-xs text-[var(--color-muted)] mt-1">
-                    Contact your process owner or workspace admin for assistance with this workflow.
-                  </p>
+                  <h4 className="text-sm font-black text-[var(--color-text)]">{tr("Need Help?")}</h4>
+                  <p className="text-xs text-[var(--color-muted)] mt-1">{tr("Contact your process owner or workspace admin for assistance with this workflow.")}</p>
                 </div>
               </div>
             </CardContent>
@@ -438,7 +425,7 @@ function StepDetailModal({ step, isCompleting, onClose, onComplete }) {
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-[var(--color-primary)]">
                 <FiLayers className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-black text-[var(--color-text)]">Step Details</h2>
+              <h2 className="text-base font-black text-[var(--color-text)]">{tr("Step Details")}</h2>
             </div>
             <button
               onClick={onClose}
@@ -451,13 +438,13 @@ function StepDetailModal({ step, isCompleting, onClose, onComplete }) {
           {/* Content */}
           <div className="px-6 py-5 space-y-4">
             <div>
-              <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">Step Title</p>
+              <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">{tr("Step Title")}</p>
               <p className="text-sm font-black text-[var(--color-text)]">{step.title}</p>
             </div>
 
             {step.description && (
               <div>
-                <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">Description</p>
+                <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">{tr("Description")}</p>
                 <p className="text-sm text-[var(--color-muted)] leading-relaxed">{step.description}</p>
               </div>
             )}
@@ -465,7 +452,7 @@ function StepDetailModal({ step, isCompleting, onClose, onComplete }) {
             <div className="grid grid-cols-2 gap-3">
               {formatAssignee(step.assignee) && (
                 <div className="p-3 bg-blue-50 border border-blue-100 rounded-lg">
-                  <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">Assigned To</p>
+                  <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">{tr("Assigned To")}</p>
                   <div className="flex items-center gap-2">
                     <FiUser className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
                     <p className="text-xs font-black text-[var(--color-text)] truncate">{formatAssignee(step.assignee)}</p>
@@ -474,10 +461,10 @@ function StepDetailModal({ step, isCompleting, onClose, onComplete }) {
               )}
               {step.timeEstimate && (
                 <div className="p-3 bg-amber-50 border border-amber-100 rounded-lg">
-                  <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">Time Estimate</p>
+                  <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">{tr("Time Estimate")}</p>
                   <div className="flex items-center gap-2">
                     <FiClock className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0" />
-                    <p className="text-xs font-black text-[var(--color-text)]">{step.timeEstimate}</p>
+                    <p className="text-xs font-black text-[var(--color-text)]">{tr(step.timeEstimate)}</p>
                   </div>
                 </div>
               )}
@@ -485,15 +472,14 @@ function StepDetailModal({ step, isCompleting, onClose, onComplete }) {
 
             {step.notes && (
               <div className="p-3 bg-[var(--color-bg-soft)] border border-[var(--color-border)] rounded-lg">
-                <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">Notes</p>
+                <p className="text-[10px] font-black text-[var(--color-faint)] uppercase tracking-wide mb-1">{tr("Notes")}</p>
                 <p className="text-xs text-[var(--color-muted)] leading-relaxed">{step.notes}</p>
               </div>
             )}
 
             <div className="flex items-center gap-2 p-3 bg-[var(--color-bg-soft)] border border-[var(--color-border)] rounded-lg">
               <FiInfo className="w-4 h-4 text-[var(--color-muted)] shrink-0" />
-              <p className="text-xs text-[var(--color-muted)] font-semibold">
-                Current Status: <span className="font-black text-[var(--color-text)] capitalize">{step.status}</span>
+              <p className="text-xs text-[var(--color-muted)] font-semibold">{tr("Current Status:")}{" "}<span className="font-black text-[var(--color-text)] capitalize">{tr(step.status)}</span>
               </p>
             </div>
           </div>
@@ -504,20 +490,18 @@ function StepDetailModal({ step, isCompleting, onClose, onComplete }) {
               onClick={onClose}
               disabled={isCompleting}
               className="px-4 py-2 text-sm font-semibold text-[var(--color-muted)] border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-bg)] disabled:opacity-50 transition-colors"
-            >
-              Cancel
-            </button>
+            >{tr("Cancel")}</button>
             <button
               onClick={onComplete}
               disabled={isCompleting || step.status === "completed"}
               className="px-5 py-2 text-sm font-black text-white bg-[var(--color-success)] hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg flex items-center gap-2 transition-all"
             >
               {isCompleting ? (
-                <><FiLoader className="w-4 h-4 animate-spin" />Completing...</>
+                <><FiLoader className="w-4 h-4 animate-spin" />{tr("Completing...")}</>
               ) : step.status === "completed" ? (
-                <><FiCheck className="w-4 h-4" />Completed</>
+                <><FiCheck className="w-4 h-4" />{tr("Completed")}</>
               ) : (
-                <><FiCheck className="w-4 h-4" />Mark Complete</>
+                <><FiCheck className="w-4 h-4" />{tr("Mark Complete")}</>
               )}
             </button>
           </div>

@@ -1,6 +1,6 @@
 import axios from "axios";
 import { getLanguage } from "../../i18n";
-import { translateServerMessage } from "../../i18n/serverMessages";
+import { trServer } from "../../i18n/tr";
 
 // Resolve backend URL from env variables
 const backendBase =
@@ -147,7 +147,7 @@ api.interceptors.response.use(
     }
 
     translateMessageIn(error.response?.data);
-    if (!error.response && error.message) error.message = translateServerMessage(error.message, getLanguage());
+    if (!error.response && error.message) error.message = trServer(error.message);
     return Promise.reject(error);
   },
 );
@@ -155,9 +155,8 @@ api.interceptors.response.use(
 /** The server writes its messages in English; show them in the reader's language. */
 function translateMessageIn(data) {
   if (!data || typeof data !== "object") return;
-  const lang = getLanguage();
-  if (typeof data.message === "string") data.message = translateServerMessage(data.message, lang);
-  if (typeof data.error === "string") data.error = translateServerMessage(data.error, lang);
+  if (typeof data.message === "string") data.message = trServer(data.message);
+  if (typeof data.error === "string") data.error = trServer(data.error);
 }
 
 export default api;

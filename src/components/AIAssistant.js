@@ -13,6 +13,7 @@ import { FiCpu, FiX, FiSend } from "react-icons/fi";
 import { aiAPI } from "../app/api/aiAPI";
 import { adminAPI } from "../app/api/admin";
 import { irisReportingAPI } from "../app/api/irisReportingAPI";
+import { tr } from "../i18n/tr";
 
 const PAGE_LABELS = {
   "/dashboard": "Dashboard", "/processes": "Processes", "/templates": "Templates",
@@ -75,7 +76,7 @@ export default function AIAssistant() {
 
     if (name === "get_status_summary") {
       const res = await irisReportingAPI.getOverview();
-      if (!res.success) return { name, response: { success: false, message: "Could not load current status" } };
+      if (!res.success) return { name, response: { success: false, message: tr("Could not load current status") } };
       return { name, response: { success: true, summary: res.data?.summary || {} } };
     }
 
@@ -126,7 +127,7 @@ export default function AIAssistant() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Open AI assistant"
+        aria-label={tr("Open AI assistant")}
         className="fixed bottom-5 right-5 z-[400] flex h-12 w-12 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg hover:bg-blue-800 transition-colors"
       >
         {open ? <FiX size={20} /> : <FiCpu size={20} />}
@@ -136,7 +137,7 @@ export default function AIAssistant() {
         <div className="fixed bottom-20 right-5 z-[400] flex h-[480px] w-[360px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
           <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
             <FiCpu className="text-blue-700" size={16} />
-            <p className="text-sm font-black text-slate-900">Assistant</p>
+            <p className="text-sm font-black text-slate-900">{tr("Assistant")}</p>
           </div>
 
           <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
@@ -165,7 +166,7 @@ export default function AIAssistant() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
-              placeholder="Ask me to do something…"
+              placeholder={tr("Ask me to do something…")}
               disabled={loading}
               className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs focus:border-blue-500 outline-none disabled:opacity-50"
             />

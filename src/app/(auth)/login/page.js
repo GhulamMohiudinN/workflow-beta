@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../../i18n/tr";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -49,7 +50,7 @@ export default function LoginPage() {
 
           {/* Mobile logo */}
           <div className="lg:hidden flex justify-center mb-8">
-            <img src="/logo.png" alt="Iris Monde Workspace" className="h-16 w-16 rounded-[7px] object-contain shadow-md" />
+            <img src="/logo.png" alt={tr("Iris Monde Workspace")} className="h-16 w-16 rounded-[7px] object-contain shadow-md" />
           </div>
 
           {/* Back */}
@@ -63,10 +64,10 @@ export default function LoginPage() {
           {/* Heading */}
           <div className="text-center lg:text-left mb-8">
             <div className="flex items-center justify-center lg:justify-start gap-2 mb-2">
-              <img src="/logo.png" alt="Iris Monde" className="h-9 w-9 rounded-[7px] object-contain" />
+              <img src="/logo.png" alt={tr("Iris Monde")} className="h-9 w-9 rounded-[7px] object-contain" />
               <div>
-                <h2 className="text-2xl font-black text-[var(--color-text)] leading-tight">Iris Monde</h2>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)] leading-tight">Workspace</p>
+                <h2 className="text-2xl font-black text-[var(--color-text)] leading-tight">{tr("Iris Monde")}</h2>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)] leading-tight">{tr("Workspace")}</p>
               </div>
             </div>
             <p className="text-sm text-[var(--color-muted)] font-medium">{t("auth.tagline")}</p>

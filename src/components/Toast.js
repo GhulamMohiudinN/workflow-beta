@@ -14,6 +14,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { FiCheckCircle, FiXCircle, FiX } from "react-icons/fi";
+import { tr } from "../i18n/tr";
 
 let toasts = [];
 let listeners = [];
@@ -78,7 +79,7 @@ function ToastItem({ item }) {
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss notification"
+        aria-label={tr("Dismiss notification")}
         className="-mr-1 -mt-1 shrink-0 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
       >
         <FiX className="h-3.5 w-3.5" />

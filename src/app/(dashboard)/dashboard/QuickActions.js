@@ -1,3 +1,4 @@
+import { tr } from "../../../i18n/tr";
 import Link from "next/link";
 import {
   FiChevronRight,
@@ -11,26 +12,26 @@ export const QuickActions = () => {
   const actions = [
     {
       href: "/processes",
-      title: "Start Process",
-      subtitle: "Deploy workflow template",
+      title: tr("Start Process"),
+      subtitle: tr("Deploy workflow template"),
       icon: FiPlayCircle,
     },
     {
       href: "/users/add",
-      title: "Invite Members",
-      subtitle: "Add people to team",
+      title: tr("Invite Members"),
+      subtitle: tr("Add people to team"),
       icon: FiUserPlus,
     },
     {
       href: "/company",
-      title: "Configure Settings",
-      subtitle: "Global workspace controls",
+      title: tr("Configure Settings"),
+      subtitle: tr("Global workspace controls"),
       icon: FiSettings,
     },
   ];
 
   return (
-    <SectionCard title="Quick Actions">
+    <SectionCard title={tr("Quick Actions")}>
       <div className="space-y-3">
         {actions.map((action) => {
           const Icon = action.icon;

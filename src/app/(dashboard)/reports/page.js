@@ -1,4 +1,5 @@
 "use client";
+import { tr, dateLocale } from "../../../i18n/tr";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -22,7 +23,7 @@ const pct     = (n, d) => (!d ? 0 : Math.round((n / d) * 100));
 
 function formatDate(iso) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return new Date(iso).toLocaleDateString(dateLocale("en-US"), { month: "short", day: "numeric", year: "numeric" });
 }
 
 function calcCompletion(steps = []) {
@@ -187,9 +188,9 @@ export default function ReportsPage() {
   const [workspace, setWorkspace] = useState(null);
 
   const TIME_RANGES = [
-    { value: "7d",  label: "7 Days"  },
-    { value: "30d", label: "30 Days" },
-    { value: "90d", label: "90 Days" },
+    { value: "7d",  label: tr("7 Days")  },
+    { value: "30d", label: tr("30 Days") },
+    { value: "90d", label: tr("90 Days") },
   ];
 
   const loadData = useCallback(async () => {
@@ -276,7 +277,7 @@ export default function ReportsPage() {
       if (logRes.status  === "fulfilled" && logRes.value?.success)   setLogs(logRes.value.logs          || []);
     } catch (err) {
       console.error("[Reports] loadData error:", err);
-      setError("Failed to load report data. Please try again.");
+      setError(tr("Failed to load report data. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -361,16 +362,16 @@ export default function ReportsPage() {
 
   // ── Donut data ────────────────────────────────────────────────────────────
   const processDonut = [
-    { label: "Active",    value: metrics.active,    color: "#2563eb" },
-    { label: "Completed", value: metrics.completed, color: "#22c55e" },
-    { label: "Draft",     value: metrics.draft,     color: "#f59e0b" },
-    { label: "Archived",  value: metrics.archived,  color: "#94a3b8" },
+    { label: tr("Active"),    value: metrics.active,    color: "#2563eb" },
+    { label: tr("Completed"), value: metrics.completed, color: "#22c55e" },
+    { label: tr("Draft"),     value: metrics.draft,     color: "#f59e0b" },
+    { label: tr("Archived"),  value: metrics.archived,  color: "#94a3b8" },
   ].filter((s) => s.value > 0);
 
   const userDonut = [
-    { label: "Admin",  value: metrics.admins,  color: "#2563eb" },
-    { label: "Editor", value: metrics.editors, color: "#0d9488" },
-    { label: "Viewer", value: metrics.viewers, color: "#8b5cf6" },
+    { label: tr("Admin"),  value: metrics.admins,  color: "#2563eb" },
+    { label: tr("Editor"), value: metrics.editors, color: "#0d9488" },
+    { label: tr("Viewer"), value: metrics.viewers, color: "#8b5cf6" },
   ].filter((s) => s.value > 0);
 
   // ── Top processes by completion ───────────────────────────────────────────
@@ -388,14 +389,14 @@ export default function ReportsPage() {
   ];
 
   const STATUS_META = {
-    active:     { label: "Active",     variant: "primary", bar: "bg-[var(--color-primary)]" },
-    "in-progress": { label: "In Progress", variant: "primary", bar: "bg-[var(--color-primary)]" },
-    inprogress: { label: "In Progress", variant: "primary", bar: "bg-[var(--color-primary)]" },
-    completed:  { label: "Completed",  variant: "success", bar: "bg-[var(--color-success)]" },
-    done:       { label: "Done",       variant: "success", bar: "bg-[var(--color-success)]" },
-    draft:      { label: "Draft",      variant: "warning", bar: "bg-[var(--color-warning)]" },
-    archived:   { label: "Archived",   variant: "outline", bar: "bg-slate-400" },
-    pending:    { label: "Pending",    variant: "warning", bar: "bg-[var(--color-warning)]" },
+    active:     { label: tr("Active"),     variant: "primary", bar: "bg-[var(--color-primary)]" },
+    "in-progress": { label: tr("In Progress"), variant: "primary", bar: "bg-[var(--color-primary)]" },
+    inprogress: { label: tr("In Progress"), variant: "primary", bar: "bg-[var(--color-primary)]" },
+    completed:  { label: tr("Completed"),  variant: "success", bar: "bg-[var(--color-success)]" },
+    done:       { label: tr("Done"),       variant: "success", bar: "bg-[var(--color-success)]" },
+    draft:      { label: tr("Draft"),      variant: "warning", bar: "bg-[var(--color-warning)]" },
+    archived:   { label: tr("Archived"),   variant: "outline", bar: "bg-slate-400" },
+    pending:    { label: tr("Pending"),    variant: "warning", bar: "bg-[var(--color-warning)]" },
   };
 
   // ── Loading ────────────────────────────────────────────────────────────────
@@ -427,9 +428,9 @@ export default function ReportsPage() {
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-red-50 text-red-600">
               <FiAlertCircle size={24} />
             </div>
-            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">Failed to Load Reports</h2>
+            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">{tr("Failed to Load Reports")}</h2>
             <p className="text-sm text-[var(--color-muted)] mb-6">{error}</p>
-            <Button onClick={loadData} icon={FiRefreshCw}>Try Again</Button>
+            <Button onClick={loadData} icon={FiRefreshCw}>{tr("Try Again")}</Button>
           </CardContent>
         </Card>
       </div>
@@ -443,11 +444,11 @@ export default function ReportsPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-[var(--color-text)]">Workspace Reports</h1>
+          <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Workspace Reports")}</h1>
           <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">
             {workspace?.companyName
-              ? `Analytics for ${workspace.companyName} · ${days}-day window`
-              : `Analytics and insights · ${days}-day window`}
+              ? tr("Analytics for {0} · {1}-day window", [workspace.companyName, days])
+              : tr("Analytics and insights · {0}-day window", [days])}
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
@@ -467,16 +468,16 @@ export default function ReportsPage() {
               </button>
             ))}
           </div>
-          <Button variant="outline" icon={FiRefreshCw} onClick={loadData}>Refresh</Button>
+          <Button variant="outline" icon={FiRefreshCw} onClick={loadData}>{tr("Refresh")}</Button>
         </div>
       </div>
 
       {/* KPI Cards — all values from real API data */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <KpiCard
-          title="Total Processes"
+          title={tr("Total Processes")}
           value={metrics.total || processes.length}
-          detail="vs prev period"
+          detail={tr("vs prev period")}
           trend={metrics.procTrend}
           icon={FiLayers}
           toneClass="bg-blue-50 text-blue-600"
@@ -484,7 +485,7 @@ export default function ReportsPage() {
           sparkColor="#2563eb"
         />
         <KpiCard
-          title="Active Now"
+          title={tr("Active Now")}
           value={metrics.active}
           detail="running"
           trend={metrics.activeTrend}
@@ -494,7 +495,7 @@ export default function ReportsPage() {
           sparkColor="#6366f1"
         />
         <KpiCard
-          title="Avg Completion"
+          title={tr("Avg Completion")}
           value={`${metrics.avgCompletion}%`}
           detail="efficiency"
           trend={metrics.avgCompletion >= 60 ? 5 : metrics.avgCompletion >= 30 ? 0 : -5}
@@ -504,9 +505,9 @@ export default function ReportsPage() {
           sparkColor="#22c55e"
         />
         <KpiCard
-          title="Team Members"
+          title={tr("Team Members")}
           value={metrics.totalMembers}
-          detail="in workspace"
+          detail={tr("in workspace")}
           trend={metrics.memberTrend}
           icon={FiUsers}
           toneClass="bg-teal-50 text-teal-600"
@@ -518,17 +519,17 @@ export default function ReportsPage() {
       {/* Row 2: Process Breakdown + User Roles */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <SectionHeader icon={FiPieChart} title="Process Status Distribution"
-            subtitle={`${processes.length} total processes`} />
+          <SectionHeader icon={FiPieChart} title={tr("Process Status Distribution")}
+            subtitle={tr("{0} total processes", [processes.length])} />
           <CardContent>
             <div className="flex items-start gap-6">
               <DonutChart segments={processDonut} size={90} />
               <div className="flex-1 space-y-3 min-w-0">
                 {[
-                  { label: "Active",    value: metrics.active,    bar: "bg-[var(--color-primary)]" },
-                  { label: "Completed", value: metrics.completed, bar: "bg-[var(--color-success)]" },
-                  { label: "Draft",     value: metrics.draft,     bar: "bg-[var(--color-warning)]" },
-                  { label: "Archived",  value: metrics.archived,  bar: "bg-slate-400"              },
+                  { label: tr("Active"),    value: metrics.active,    bar: "bg-[var(--color-primary)]" },
+                  { label: tr("Completed"), value: metrics.completed, bar: "bg-[var(--color-success)]" },
+                  { label: tr("Draft"),     value: metrics.draft,     bar: "bg-[var(--color-warning)]" },
+                  { label: tr("Archived"),  value: metrics.archived,  bar: "bg-slate-400"              },
                 ].map(({ label, value, bar }) => (
                   <ProgressBar key={label} label={label} count={value}
                     value={pct(value, processes.length || 1)} color={bar} />
@@ -539,22 +540,22 @@ export default function ReportsPage() {
         </Card>
 
         <Card>
-          <SectionHeader icon={FiUsers} title="Team Composition"
-            subtitle={`${users.length} total members`} />
+          <SectionHeader icon={FiUsers} title={tr("Team Composition")}
+            subtitle={tr("{0} total members", [users.length])} />
           <CardContent>
             <div className="flex items-start gap-6">
               <DonutChart segments={userDonut} size={90} />
               <div className="flex-1 space-y-3 min-w-0">
                 {[
-                  { label: "Admins",  value: metrics.admins,  bar: "bg-[var(--color-primary)]"   },
-                  { label: "Editors", value: metrics.editors, bar: "bg-[var(--color-secondary)]"  },
-                  { label: "Viewers", value: metrics.viewers, bar: "bg-violet-500"                },
+                  { label: tr("Admins"),  value: metrics.admins,  bar: "bg-[var(--color-primary)]"   },
+                  { label: tr("Editors"), value: metrics.editors, bar: "bg-[var(--color-secondary)]"  },
+                  { label: tr("Viewers"), value: metrics.viewers, bar: "bg-violet-500"                },
                 ].map(({ label, value, bar }) => (
                   <ProgressBar key={label} label={label} count={value}
                     value={pct(value, users.length || 1)} color={bar} />
                 ))}
                 <div className="pt-2 mt-2 border-t border-[var(--color-border)] flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[var(--color-muted)]">Templates Library</span>
+                  <span className="text-xs font-semibold text-[var(--color-muted)]">{tr("Templates Library")}</span>
                   <span className="text-sm font-black text-[var(--color-text)]">{metrics.totalTemplates}</span>
                 </div>
               </div>
@@ -566,13 +567,13 @@ export default function ReportsPage() {
       {/* Row 3: Step Funnel + Category Breakdown */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
-          <SectionHeader icon={FiCheckCircle} title="Step Funnel"
-            subtitle="All steps across processes" />
+          <SectionHeader icon={FiCheckCircle} title={tr("Step Funnel")}
+            subtitle={tr("All steps across processes")} />
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="text-center">
                 <p className="text-3xl font-black text-[var(--color-text)]">{metrics.allSteps}</p>
-                <p className="text-xs font-semibold text-[var(--color-muted)] mt-0.5">Total Steps</p>
+                <p className="text-xs font-semibold text-[var(--color-muted)] mt-0.5">{tr("Total Steps")}</p>
               </div>
               <div className="flex-1 mx-4">
                 <svg viewBox="0 0 60 16" className="w-full h-4">
@@ -582,15 +583,15 @@ export default function ReportsPage() {
               </div>
               <div className="text-center">
                 <p className="text-3xl font-black text-[var(--color-success)]">{metrics.completedSteps}</p>
-                <p className="text-xs font-semibold text-[var(--color-muted)] mt-0.5">Completed</p>
+                <p className="text-xs font-semibold text-[var(--color-muted)] mt-0.5">{tr("Completed")}</p>
               </div>
             </div>
             <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-              <ProgressBar label="Completed"
+              <ProgressBar label={tr("Completed")}
                 count={metrics.completedSteps}
                 value={pct(metrics.completedSteps, metrics.allSteps || 1)}
                 color="bg-[var(--color-success)]" />
-              <ProgressBar label="Pending"
+              <ProgressBar label={tr("Pending")}
                 count={metrics.allSteps - metrics.completedSteps}
                 value={pct(metrics.allSteps - metrics.completedSteps, metrics.allSteps || 1)}
                 color="bg-[var(--color-warning)]" />
@@ -598,20 +599,19 @@ export default function ReportsPage() {
             <div className="rounded-lg bg-blue-50 border border-blue-100 p-3 flex items-center gap-2">
               <FiActivity size={13} className="text-[var(--color-primary)] shrink-0" />
               <p className="text-xs font-semibold text-[var(--color-primary)]">
-                {pct(metrics.completedSteps, metrics.allSteps || 1)}% overall step completion rate
-              </p>
+                {pct(metrics.completedSteps, metrics.allSteps || 1)}{tr("% overall step completion rate")}</p>
             </div>
           </CardContent>
         </Card>
 
         <Card className="lg:col-span-2">
-          <SectionHeader icon={FiBarChart2} title="Top Process Categories"
-            subtitle="Most used workflow categories" />
+          <SectionHeader icon={FiBarChart2} title={tr("Top Process Categories")}
+            subtitle={tr("Most used workflow categories")} />
           <CardContent className="space-y-3">
             {metrics.topCategories.length === 0 ? (
               <div className="flex flex-col items-center py-8 text-center text-[var(--color-faint)]">
                 <FiBarChart2 size={28} className="mb-2 opacity-40" />
-                <p className="text-sm font-semibold">No category data yet</p>
+                <p className="text-sm font-semibold">{tr("No category data yet")}</p>
               </div>
             ) : metrics.topCategories.map(([cat, count], idx) => (
               <div key={cat} className="flex items-center gap-3">
@@ -636,11 +636,11 @@ export default function ReportsPage() {
 
       {/* Row 4: Top Processes Table */}
       <Card>
-        <SectionHeader icon={FiTrendingUp} title="Top Processes by Completion"
-          subtitle="Highest progress workflows"
+        <SectionHeader icon={FiTrendingUp} title={tr("Top Processes by Completion")}
+          subtitle={tr("Highest progress workflows")}
           action={
             <Link href="/processes">
-              <Button variant="outline" size="sm" icon={FiArrowUpRight}>View All</Button>
+              <Button variant="outline" size="sm" icon={FiArrowUpRight}>{tr("View All")}</Button>
             </Link>
           }
         />
@@ -649,7 +649,7 @@ export default function ReportsPage() {
             <thead className="bg-[var(--color-surface-hover)]">
               <tr>
                 {["Process", "Category", "Status", "Steps", "Completion", "Last Updated"].map((h) => (
-                  <th key={h} className="px-5 py-3 text-left text-[10px] font-black uppercase text-[var(--color-muted)]">{h}</th>
+                  <th key={h} className="px-5 py-3 text-left text-[10px] font-black uppercase text-[var(--color-muted)]">{tr(h)}</th>
                 ))}
               </tr>
             </thead>
@@ -659,7 +659,7 @@ export default function ReportsPage() {
                   <td colSpan={6} className="px-5 py-12 text-center">
                     <div className="flex flex-col items-center gap-2 text-[var(--color-faint)]">
                       <FiLayers size={24} className="opacity-40" />
-                      <p className="text-sm font-semibold">No processes found</p>
+                      <p className="text-sm font-semibold">{tr("No processes found")}</p>
                     </div>
                   </td>
                 </tr>
@@ -715,11 +715,11 @@ export default function ReportsPage() {
 
       {/* Row 5: Recent Activity (real data from activity log API) */}
       <Card>
-        <SectionHeader icon={FiList} title="Recent Activity"
-          subtitle={`Last ${filteredLogs.length} events in ${days}-day window`}
+        <SectionHeader icon={FiList} title={tr("Recent Activity")}
+          subtitle={tr("Last {0} events in {1}-day window", [filteredLogs.length, days])}
           action={
             <Link href="/activity-logs">
-              <Button variant="outline" size="sm" icon={FiArrowUpRight}>Full Logs</Button>
+              <Button variant="outline" size="sm" icon={FiArrowUpRight}>{tr("Full Logs")}</Button>
             </Link>
           }
         />
@@ -727,7 +727,7 @@ export default function ReportsPage() {
           {filteredLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center text-[var(--color-faint)]">
               <FiActivity size={24} className="mb-2 opacity-40" />
-              <p className="text-sm font-semibold">No activity in this period</p>
+              <p className="text-sm font-semibold">{tr("No activity in this period")}</p>
             </div>
           ) : (
             <div className="space-y-0 divide-y divide-[var(--color-border)]">
@@ -739,7 +739,7 @@ export default function ReportsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-[var(--color-text)] truncate">{log.message || log.action}</p>
                     <p className="text-[11px] text-[var(--color-muted)] font-medium mt-0.5">
-                      {log.userName || "System"} · {formatDate(log.createdAt)}
+                      {log.userName || tr("System")} · {formatDate(log.createdAt)}
                     </p>
                   </div>
                   <Badge variant="outline" size="sm" className="shrink-0 capitalize text-[10px]">
@@ -755,10 +755,10 @@ export default function ReportsPage() {
       {/* Row 6: Summary Tiles */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
-          { icon: FiDatabase,    toneClass: "bg-indigo-50 text-indigo-600",   label: "Templates",   value: metrics.totalTemplates,   link: "/templates",     linkLabel: "View library"   },
-          { icon: FiCheckCircle, toneClass: "bg-emerald-50 text-emerald-600", label: "Completed",   value: metrics.completed,        link: "/processes",     linkLabel: "View processes" },
-          { icon: FiClock,       toneClass: "bg-amber-50 text-amber-600",     label: "Draft",       value: metrics.draft,            link: "/processes",     linkLabel: "Review drafts"  },
-          { icon: FiActivity,    toneClass: "bg-blue-50 text-blue-600",       label: "Steps Done",  value: metrics.completedSteps,   link: "/activity-logs", linkLabel: "View logs"      },
+          { icon: FiDatabase,    toneClass: "bg-indigo-50 text-indigo-600",   label: tr("Templates"),   value: metrics.totalTemplates,   link: "/templates",     linkLabel: tr("View library")   },
+          { icon: FiCheckCircle, toneClass: "bg-emerald-50 text-emerald-600", label: tr("Completed"),   value: metrics.completed,        link: "/processes",     linkLabel: tr("View processes") },
+          { icon: FiClock,       toneClass: "bg-amber-50 text-amber-600",     label: tr("Draft"),       value: metrics.draft,            link: "/processes",     linkLabel: tr("Review drafts")  },
+          { icon: FiActivity,    toneClass: "bg-blue-50 text-blue-600",       label: tr("Steps Done"),  value: metrics.completedSteps,   link: "/activity-logs", linkLabel: tr("View logs")      },
         ].map(({ icon: Icon, toneClass, label, value, link, linkLabel }) => (
           <Card key={label}>
             <CardContent className="flex flex-col gap-3">
@@ -786,25 +786,23 @@ export default function ReportsPage() {
                 <FiZap size={18} className="text-white" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-white">Workspace Health Score</h3>
+                <h3 className="text-sm font-black text-white">{tr("Workspace Health Score")}</h3>
                 <p className="text-xs text-blue-100 font-medium mt-0.5">
                   {metrics.avgCompletion >= 70
-                    ? "Your workspace is performing well. Keep the momentum going!"
+                    ? tr("Your workspace is performing well. Keep the momentum going!")
                     : metrics.avgCompletion >= 40
-                    ? "Good progress. Focus on completing active processes to improve scores."
-                    : "Opportunity to improve. Review stalled processes and reassign tasks."}
+                    ? tr("Good progress. Focus on completing active processes to improve scores.")
+                    : tr("Opportunity to improve. Review stalled processes and reassign tasks.")}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-4 shrink-0">
               <div className="text-center">
                 <p className="text-3xl font-black text-white">{metrics.avgCompletion}%</p>
-                <p className="text-[10px] font-bold text-blue-100 uppercase tracking-wide">Avg Completion</p>
+                <p className="text-[10px] font-bold text-blue-100 uppercase tracking-wide">{tr("Avg Completion")}</p>
               </div>
               <Link href="/processes">
-                <Button variant="outline" className="border-white/40 text-white hover:bg-white/10 hover:text-white">
-                  Optimise Workflows
-                </Button>
+                <Button variant="outline" className="border-white/40 text-white hover:bg-white/10 hover:text-white">{tr("Optimise Workflows")}</Button>
               </Link>
             </div>
           </div>

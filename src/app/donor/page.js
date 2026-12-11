@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../i18n/tr";
 /**
  * The donor / investor area: verification, profile, and the funding requests
  * the Iris Monde admin has approved for this donor. Replies go to the admin,
@@ -119,7 +120,7 @@ export default function DonorArea() {
       <header className="border-b border-[var(--color-border)] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="Iris Monde" className="h-9 w-9 rounded-[7px] object-contain" />
+            <img src="/logo.png" alt={tr("Iris Monde")} className="h-9 w-9 rounded-[7px] object-contain" />
             <div>
               <p className="text-base font-black leading-tight text-slate-900">{profile.organisationName}</p>
               <p className="text-xs text-slate-500">{t("budget.donor.area", { ref: profile.ref })}</p>

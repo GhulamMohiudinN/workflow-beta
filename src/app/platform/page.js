@@ -1,5 +1,7 @@
 "use client";
 
+import { tr, dateLocale } from "../../i18n/tr";
+import { LanguageSwitch } from "../../i18n";
 /**
  * Platform operator console.
  *
@@ -20,7 +22,7 @@ const fmtDate = (value) => {
   const d = new Date(value);
   return Number.isNaN(d.getTime())
     ? "—"
-    : d.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+    : d.toLocaleDateString(dateLocale(), { day: "2-digit", month: "short", year: "numeric" });
 };
 
 const EMPTY_FORM = {
@@ -36,7 +38,7 @@ const EMPTY_FORM = {
  *  invitation means nobody can get into that company yet. */
 function InvitationBadge({ administrator }) {
   if (!administrator) {
-    return <span className="text-xs text-[var(--color-muted)]">No administrator</span>;
+    return <span className="text-xs text-[var(--color-muted)]">{tr("No administrator")}</span>;
   }
 
   const accepted = administrator.invitationStatus === "accepted";
@@ -49,7 +51,7 @@ function InvitationBadge({ administrator }) {
       }`}
     >
       {accepted ? <FiCheck size={12} /> : <FiClock size={12} />}
-      {accepted ? "Active" : "Invitation pending"}
+      {accepted ? tr("Active") : tr("Invitation pending")}
     </span>
   );
 }
@@ -68,21 +70,21 @@ function ChangePasswordForm({ onClose }) {
     event.preventDefault();
     const { currentPassword, newPassword, confirmPassword } = values;
     if (newPassword !== confirmPassword) {
-      toast.error("New passwords do not match");
+      toast.error(tr("New passwords do not match"));
       return;
     }
     if (newPassword.length < 8 || !/\d/.test(newPassword) || !/[a-zA-Z]/.test(newPassword)) {
-      toast.error("Password must be at least 8 characters and include a letter and a number");
+      toast.error(tr("Password must be at least 8 characters and include a letter and a number"));
       return;
     }
     setSaving(true);
     try {
       await authAPI.changePassword(currentPassword, newPassword);
-      toast.success("Password updated. Use the new one next time you sign in.");
+      toast.success(tr("Password updated. Use the new one next time you sign in."));
       setValues(EMPTY_PASSWORDS);
       onClose();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Could not change the password.");
+      toast.error(err.response?.data?.message || tr("Could not change the password."));
     } finally {
       setSaving(false);
     }
@@ -92,10 +94,8 @@ function ChangePasswordForm({ onClose }) {
     <form onSubmit={submit} className="mb-6 rounded-xl border border-[var(--color-border)] bg-white p-5">
       <div className="mb-4 flex items-start justify-between">
         <div>
-          <h2 className="text-sm font-black text-[var(--color-text)]">Change your password</h2>
-          <p className="mt-1 text-xs text-[var(--color-muted)]">
-            At least 8 characters, with a letter and a number.
-          </p>
+          <h2 className="text-sm font-black text-[var(--color-text)]">{tr("Change your password")}</h2>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">{tr("At least 8 characters, with a letter and a number.")}</p>
         </div>
         <button
           type="button"
@@ -108,9 +108,9 @@ function ChangePasswordForm({ onClose }) {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { key: "currentPassword", label: "Current password", autoComplete: "current-password" },
-          { key: "newPassword", label: "New password", autoComplete: "new-password" },
-          { key: "confirmPassword", label: "Confirm new password", autoComplete: "new-password" },
+          { key: "currentPassword", label: tr("Current password"), autoComplete: "current-password" },
+          { key: "newPassword", label: tr("New password"), autoComplete: "new-password" },
+          { key: "confirmPassword", label: tr("Confirm new password"), autoComplete: "new-password" },
         ].map((field) => (
           <label key={field.key} className="block">
             <span className="mb-1.5 block text-xs font-bold text-[var(--color-text)]">{field.label}</span>
@@ -132,7 +132,7 @@ function ChangePasswordForm({ onClose }) {
           disabled={saving}
           className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
         >
-          {saving ? "Saving…" : "Update password"}
+          {saving ? tr("Saving…") : tr("Update password")}
         </button>
       </div>
     </form>
@@ -161,7 +161,7 @@ export default function PlatformConsole() {
       if (err.response?.status === 403) {
         setDenied(true);
       } else {
-        toast.error(err.response?.data?.message || "Could not load companies.");
+        toast.error(err.response?.data?.message || tr("Could not load companies."));
       }
     } finally {
       setLoading(false);
@@ -180,17 +180,17 @@ export default function PlatformConsole() {
       // The company is created even when the invitation could not be sent, so
       // this must not read as a clean success — the operator needs to resend.
       if (result.invitationSent === false) {
-        toast.error(result.message || "Company created, but the invitation could not be sent.", {
+        toast.error(result.message || tr("Company created, but the invitation could not be sent."), {
           duration: 8000,
         });
       } else {
-        toast.success(result.message || "Company created.");
+        toast.success(result.message || tr("Company created."));
       }
       setForm(EMPTY_FORM);
       setFormOpen(false);
       await load();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Could not create the company.");
+      toast.error(err.response?.data?.message || tr("Could not create the company."));
     } finally {
       setSubmitting(false);
     }
@@ -200,10 +200,10 @@ export default function PlatformConsole() {
     setResendingId(company.id);
     try {
       const result = await platformAPI.resendInvitation(company.id);
-      toast.success(result.message || "Invitation sent.");
+      toast.success(result.message || tr("Invitation sent."));
       await load();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Could not send the invitation.");
+      toast.error(err.response?.data?.message || tr("Could not send the invitation."));
     } finally {
       setResendingId(null);
     }
@@ -223,17 +223,12 @@ export default function PlatformConsole() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)] px-4">
         <div className="max-w-md text-center">
-          <h1 className="text-xl font-black text-[var(--color-text)]">Not available to this account</h1>
-          <p className="mt-2 text-sm text-[var(--color-muted)]">
-            This console is for platform operators. Your account administers a workspace, which you
-            can reach from the dashboard.
-          </p>
+          <h1 className="text-xl font-black text-[var(--color-text)]">{tr("Not available to this account")}</h1>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">{tr("This console is for platform operators. Your account administers a workspace, which you can reach from the dashboard.")}</p>
           <button
             onClick={() => router.push("/dashboard")}
             className="mt-5 rounded-lg bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white"
-          >
-            Go to dashboard
-          </button>
+          >{tr("Go to dashboard")}</button>
         </div>
       </div>
     );
@@ -246,12 +241,10 @@ export default function PlatformConsole() {
           <div className="flex items-center gap-3">
             <img src="/logo.png" alt="" className="h-9 w-9 shrink-0 rounded-[7px] object-contain" />
             <div>
-              <h1 className="text-base font-black leading-tight text-[var(--color-text)]">
-                Client companies
-              </h1>
+              <h1 className="text-base font-black leading-tight text-[var(--color-text)]">{tr("Client companies")}</h1>
               <p className="text-xs text-[var(--color-muted)]">
-                {companies.length} {companies.length === 1 ? "company" : "companies"}
-                {pendingCount > 0 && ` · ${pendingCount} awaiting first sign-in`}
+                {companies.length} {companies.length === 1 ? tr("company") : tr("companies")}
+                {pendingCount > 0 && tr(" · {0} awaiting first sign-in", [pendingCount])}
               </p>
             </div>
           </div>
@@ -260,36 +253,35 @@ export default function PlatformConsole() {
             <button
               onClick={load}
               disabled={loading}
-              title="Refresh"
+              title={tr("Refresh")}
               className="rounded-lg border border-[var(--color-border)] p-2.5 text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)] disabled:opacity-50"
             >
               <FiRefreshCw size={15} className={loading ? "animate-spin" : ""} />
             </button>
+            <LanguageSwitch />
             <button
               onClick={() => router.push("/platform/budget")}
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-bg-soft)]"
             >
               <FiPieChart size={15} />
-              <span className="hidden sm:inline">Budget management</span>
+              <span className="hidden sm:inline">{tr("Budget management")}</span>
             </button>
             <button
               onClick={() => setFormOpen((open) => !open)}
               className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90"
             >
-              <FiPlus size={15} />
-              New company
-            </button>
+              <FiPlus size={15} />{tr("New company")}</button>
             <button
               onClick={() => setPasswordOpen((open) => !open)}
-              title="Change password"
+              title={tr("Change password")}
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] p-2.5 text-sm font-bold text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)] sm:px-3"
             >
               <FiKey size={15} />
-              <span className="hidden sm:inline">Change password</span>
+              <span className="hidden sm:inline">{tr("Change password")}</span>
             </button>
             <button
               onClick={signOut}
-              title="Sign out"
+              title={tr("Sign out")}
               className="rounded-lg border border-[var(--color-border)] p-2.5 text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)]"
             >
               <FiLogOut size={15} />
@@ -308,11 +300,8 @@ export default function PlatformConsole() {
           >
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <h2 className="text-sm font-black text-[var(--color-text)]">Create a client company</h2>
-                <p className="mt-1 text-xs text-[var(--color-muted)]">
-                  The administrator receives an invitation and sets their own password. Nobody can
-                  sign in to the company until they do.
-                </p>
+                <h2 className="text-sm font-black text-[var(--color-text)]">{tr("Create a client company")}</h2>
+                <p className="mt-1 text-xs text-[var(--color-muted)]">{tr("The administrator receives an invitation and sets their own password. Nobody can sign in to the company until they do.")}</p>
               </div>
               <button
                 type="button"
@@ -325,12 +314,12 @@ export default function PlatformConsole() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               {[
-                { key: "companyName", label: "Company name", required: true, placeholder: "Acme Pty Ltd" },
-                { key: "adminEmail", label: "Administrator email", required: true, type: "email", placeholder: "jane@acme.com" },
-                { key: "adminName", label: "Administrator name", required: true, placeholder: "Jane Smith" },
-                { key: "industry", label: "Industry", placeholder: "Financial Services" },
-                { key: "headquarters", label: "Headquarters", placeholder: "Melbourne, Australia" },
-                { key: "currency", label: "Currency", placeholder: "AUD" },
+                { key: "companyName", label: tr("Company name"), required: true, placeholder: tr("Acme Pty Ltd") },
+                { key: "adminEmail", label: tr("Administrator email"), required: true, type: "email", placeholder: "jane@acme.com" },
+                { key: "adminName", label: tr("Administrator name"), required: true, placeholder: tr("Jane Smith") },
+                { key: "industry", label: tr("Industry"), placeholder: tr("Financial Services") },
+                { key: "headquarters", label: tr("Headquarters"), placeholder: tr("Melbourne, Australia") },
+                { key: "currency", label: tr("Currency"), placeholder: "AUD" },
               ].map((field) => (
                 <label key={field.key} className="block">
                   <span className="mb-1.5 block text-xs font-bold text-[var(--color-text)]">
@@ -355,12 +344,10 @@ export default function PlatformConsole() {
                 disabled={submitting}
                 className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
               >
-                {submitting ? "Creating…" : "Create and send invitation"}
+                {submitting ? tr("Creating…") : tr("Create and send invitation")}
               </button>
               <span className="text-xs text-[var(--color-muted)]">
-                <FiMail className="mr-1 inline" size={12} />
-                The invitation is valid for 7 days.
-              </span>
+                <FiMail className="mr-1 inline" size={12} />{tr("The invitation is valid for 7 days.")}</span>
             </div>
           </form>
         )}
@@ -375,7 +362,7 @@ export default function PlatformConsole() {
                       key={h || "actions"}
                       className="whitespace-nowrap px-4 py-3 text-xs font-black uppercase tracking-wide text-[var(--color-muted)]"
                     >
-                      {h}
+                      {tr(h)}
                     </th>
                   ))}
                 </tr>
@@ -383,17 +370,13 @@ export default function PlatformConsole() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-sm text-[var(--color-muted)]">
-                      Loading…
-                    </td>
+                    <td colSpan={6} className="px-4 py-12 text-center text-sm text-[var(--color-muted)]">{tr("Loading…")}</td>
                   </tr>
                 ) : companies.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-12 text-center">
-                      <p className="text-sm font-semibold text-[var(--color-text)]">No companies yet</p>
-                      <p className="mt-1 text-xs text-[var(--color-muted)]">
-                        Create one to invite its first administrator.
-                      </p>
+                      <p className="text-sm font-semibold text-[var(--color-text)]">{tr("No companies yet")}</p>
+                      <p className="mt-1 text-xs text-[var(--color-muted)]">{tr("Create one to invite its first administrator.")}</p>
                     </td>
                   </tr>
                 ) : (
@@ -433,11 +416,11 @@ export default function PlatformConsole() {
                             <button
                               onClick={() => resend(company)}
                               disabled={resendingId === company.id}
-                              title="Send a fresh invitation"
+                              title={tr("Send a fresh invitation")}
                               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-bold text-[var(--color-text)] hover:bg-[var(--color-bg-soft)] disabled:opacity-50"
                             >
                               <FiSend size={12} />
-                              {resendingId === company.id ? "Sending…" : "Resend"}
+                              {resendingId === company.id ? tr("Sending…") : tr("Resend")}
                             </button>
                           )}
                       </td>

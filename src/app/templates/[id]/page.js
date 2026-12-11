@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, dateLocale } from "../../../i18n/tr";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -39,7 +40,7 @@ export default function TemplateDetailPage() {
           setError(result.error);
         }
       } catch (err) {
-        setError(err.message || "Failed to load template details");
+        setError(err.message || tr("Failed to load template details"));
       } finally {
         setIsLoading(false);
       }
@@ -51,7 +52,7 @@ export default function TemplateDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-700 mb-4"></div>
-        <p className="text-gray-600 font-medium">Loading Template details...</p>
+        <p className="text-gray-600 font-medium">{tr("Loading Template details...")}</p>
       </div>
     );
   }
@@ -61,11 +62,10 @@ export default function TemplateDetailPage() {
       <div className="p-8">
         <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center max-w-lg mx-auto">
           <FiAlertCircle className="h-10 w-10 text-red-500 mx-auto mb-3" />
-          <h2 className="text-xl font-bold text-red-900 mb-2">Error Loading Template</h2>
-          <p className="text-red-700 mb-6">{error || "Template not found"}</p>
+          <h2 className="text-xl font-bold text-red-900 mb-2">{tr("Error Loading Template")}</h2>
+          <p className="text-red-700 mb-6">{error || tr("Template not found")}</p>
           <Link href="/templates" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white text-gray-700 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors font-medium">
-            <FiArrowLeft /> Back to Templates
-          </Link>
+            <FiArrowLeft />{" "}{tr("Back to Templates")}</Link>
         </div>
       </div>
     );
@@ -82,25 +82,19 @@ export default function TemplateDetailPage() {
           href="/templates"
           className="flex items-center text-sm font-medium text-gray-500 hover:text-cyan-700 transition-colors"
         >
-          <FiArrowLeft className="mr-2 h-4 w-4" />
-          Back to Templates
-        </Link>
+          <FiArrowLeft className="mr-2 h-4 w-4" />{tr("Back to Templates")}</Link>
         
         <div className="flex gap-2">
           <Link
             href={`/templates/${template._id || template.id}/edit`}
             className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-blue-600 transition-colors font-medium shadow-sm"
           >
-            <FiEdit2 className="h-4 w-4" />
-            Edit Template
-          </Link>
+            <FiEdit2 className="h-4 w-4" />{tr("Edit Template")}</Link>
           <Link
             href={`/processes/new?templateId=${template._id || template.id}`}
             className="flex items-center gap-2 px-5 py-2 bg-cyan-700 text-white rounded-lg hover:bg-cyan-800 transition-all font-bold shadow-md shadow-cyan-700/20"
           >
-            <FiCopy className="h-5 w-5" />
-            Use Template
-          </Link>
+            <FiCopy className="h-5 w-5" />{tr("Use Template")}</Link>
         </div>
       </div>
 
@@ -111,19 +105,19 @@ export default function TemplateDetailPage() {
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-3">
                 <span className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded-md bg-cyan-50 text-cyan-700">
-                  {template.category || "Uncategorized"}
+                  {template.category || tr("Uncategorized")}
                 </span>
                 <span className={`px-2.5 py-1 text-xs font-medium rounded-full ${
                   template.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
                 }`}>
-                  {template.status?.toUpperCase() || "DRAFT"}
+                  {template.status?.toUpperCase() || tr("DRAFT")}
                 </span>
               </div>
               
               <h1 className="text-3xl font-extrabold text-gray-900 mb-3">{template.name}</h1>
               
               <p className="text-gray-600 text-lg max-w-3xl leading-relaxed">
-                {template.description || "No description provided for this template framework."}
+                {template.description || tr("No description provided for this template framework.")}
               </p>
             </div>
           </div>
@@ -136,8 +130,7 @@ export default function TemplateDetailPage() {
           <div className="bg-white/90 rounded-xl border border-cyan-100 shadow-sm p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <FiLayers className="text-cyan-700" /> Predefined Flow ({template.steps?.length || 0} Steps)
-              </h2>
+                <FiLayers className="text-cyan-700" />{" "}{tr("Predefined Flow (")}{template.steps?.length || 0}{" "}{tr("Steps)")}</h2>
             </div>
 
             <div className="space-y-4">
@@ -163,7 +156,7 @@ export default function TemplateDetailPage() {
                     <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-gray-500">
                       <div className="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-gray-200 shadow-sm">
                         <FiClock className="text-cyan-700" /> 
-                        <span>Est: <span className="text-gray-800">{step.timeEstimate || "1d"}</span></span>
+                        <span>{tr("Est:")}{" "}<span className="text-gray-800">{step.timeEstimate || "1d"}</span></span>
                       </div>
                       
                       {step.coordinates && (
@@ -187,7 +180,7 @@ export default function TemplateDetailPage() {
               {(!template.steps || template.steps.length === 0) && (
                 <div className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
                   <FiLayers className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-gray-500 font-medium">No steps configured yet</p>
+                  <p className="text-gray-500 font-medium">{tr("No steps configured yet")}</p>
                 </div>
               )}
             </div>
@@ -199,25 +192,25 @@ export default function TemplateDetailPage() {
           <div className="bg-white/90 rounded-xl border border-cyan-100 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
               <FiSettings className="text-cyan-700" />
-              <h2 className="font-bold text-gray-900">Default Configuration</h2>
+              <h2 className="font-bold text-gray-900">{tr("Default Configuration")}</h2>
             </div>
             
             <div className="p-6 space-y-6 text-sm">
               <div>
-                <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500 mb-3">Notifications</h3>
+                <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500 mb-3">{tr("Notifications")}</h3>
                 <div className="space-y-2">
-                  <SettingRow label="Email Alerts" active={template.settings?.notifications?.email} />
-                  <SettingRow label="Slack/Teams" active={template.settings?.notifications?.slack} />
-                  <SettingRow label="In-App Updates" active={template.settings?.notifications?.inApp} />
+                  <SettingRow label={tr("Email Alerts")} active={template.settings?.notifications?.email} />
+                  <SettingRow label={tr("Slack/Teams")} active={template.settings?.notifications?.slack} />
+                  <SettingRow label={tr("In-App Updates")} active={template.settings?.notifications?.inApp} />
                 </div>
               </div>
               
               <div className="pt-4 border-t border-gray-100">
-                <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500 mb-3">Automation</h3>
+                <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500 mb-3">{tr("Automation")}</h3>
                 <div className="space-y-2">
-                  <SettingRow label="Auto-Assign Tasks" active={template.settings?.automation?.autoAssignTasks} />
-                  <SettingRow label="Due Date Reminders" active={template.settings?.automation?.dueDateReminders} />
-                  <SettingRow label="Escalate Overdue" active={template.settings?.automation?.escalateOverdueTasks} />
+                  <SettingRow label={tr("Auto-Assign Tasks")} active={template.settings?.automation?.autoAssignTasks} />
+                  <SettingRow label={tr("Due Date Reminders")} active={template.settings?.automation?.dueDateReminders} />
+                  <SettingRow label={tr("Escalate Overdue")} active={template.settings?.automation?.escalateOverdueTasks} />
                 </div>
               </div>
             </div>
@@ -225,15 +218,15 @@ export default function TemplateDetailPage() {
           
           <div className="bg-white/90 rounded-xl border border-cyan-100 shadow-sm p-6 text-sm text-gray-500">
             <p className="flex justify-between py-2 border-b border-gray-50">
-              <span>Created:</span>
-              <span className="font-medium text-gray-900">{new Date(template.createdAt).toLocaleDateString() || "Unknown"}</span>
+              <span>{tr("Created:")}</span>
+              <span className="font-medium text-gray-900">{new Date(template.createdAt).toLocaleDateString(dateLocale()) || tr("Unknown")}</span>
             </p>
             <p className="flex justify-between py-2 border-b border-gray-50">
-              <span>Last Modified:</span>
-              <span className="font-medium text-gray-900">{new Date(template.updatedAt).toLocaleDateString() || "Unknown"}</span>
+              <span>{tr("Last Modified:")}</span>
+              <span className="font-medium text-gray-900">{new Date(template.updatedAt).toLocaleDateString(dateLocale()) || tr("Unknown")}</span>
             </p>
             <p className="flex justify-between py-2">
-              <span>Template ID:</span>
+              <span>{tr("Template ID:")}</span>
               <span className="font-mono text-xs mt-0.5">{template._id || template.id}</span>
             </p>
           </div>
@@ -250,12 +243,10 @@ function SettingRow({ label, active }) {
       <span className="text-gray-700">{label}</span>
       {active ? (
            <div className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-xs font-bold">
-           <FiCheckCircle /> ON
-         </div>
+           <FiCheckCircle />{" "}{tr("ON")}</div>
       ) : (
          <div className="flex items-center gap-1 text-gray-400 bg-gray-100 px-2 py-0.5 rounded text-xs font-bold">
-           <FiX /> OFF
-         </div>
+           <FiX />{" "}{tr("OFF")}</div>
       )}
     </div>
   );

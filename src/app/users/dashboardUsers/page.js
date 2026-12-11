@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../i18n/tr";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -16,13 +17,13 @@ function formatTimeAgo(iso) {
   if (!iso) return "—";
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
-  if (m < 1) return "Just now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return tr("Just now");
+  if (m < 60) return tr("{0}m ago", [m]);
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
+  if (h < 24) return tr("{0}h ago", [h]);
   const d = Math.floor(h / 24);
-  if (d === 1) return "Yesterday";
-  return `${d} days ago`;
+  if (d === 1) return tr("Yesterday");
+  return tr("{0} days ago", [d]);
 }
 
 function calcProgress(steps = []) {
@@ -95,10 +96,10 @@ export default function UserDashboard() {
       if (result.success) {
         setProcesses(Array.isArray(result.data) ? result.data : []);
       } else {
-        setError(result.error || "Failed to load your processes.");
+        setError(result.error || tr("Failed to load your processes."));
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(tr("Something went wrong. Please try again."));
     } finally {
       setIsLoading(false);
     }
@@ -145,9 +146,9 @@ export default function UserDashboard() {
         <Card className="max-w-md w-full">
           <CardContent className="py-10 flex flex-col items-center">
             <FiAlertCircle className="h-12 w-12 text-[var(--color-danger)] mb-4" />
-            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">Could not load dashboard</h2>
+            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">{tr("Could not load dashboard")}</h2>
             <p className="text-sm text-[var(--color-muted)] mb-6">{error}</p>
-            <Button onClick={loadData} icon={FiRefreshCw}>Try Again</Button>
+            <Button onClick={loadData} icon={FiRefreshCw}>{tr("Try Again")}</Button>
           </CardContent>
         </Card>
       </div>
@@ -158,32 +159,27 @@ export default function UserDashboard() {
     <div className="space-y-6">
       {/* Welcome */}
       <div>
-        <h1 className="text-2xl font-black text-[var(--color-text)]">
-          Welcome back, {user?.name?.split(" ")[0] || "there"} 👋
+        <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Welcome back,")}{" "}{user?.name?.split(" ")[0] || tr("there")} 👋
         </h1>
-        <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">
-          Here&apos;s an overview of your assigned workflows.
-        </p>
+        <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">{tr("Here's an overview of your assigned workflows.")}</p>
       </div>
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Assigned Processes" value={totalAssigned}  icon={FiLayers}      toneClass="bg-blue-50 text-blue-600" />
-        <StatCard label="Completed Steps"    value={completedSteps} icon={FiCheckCircle} toneClass="bg-emerald-50 text-emerald-600" />
-        <StatCard label="Pending Steps"      value={pendingSteps}   icon={FiClock}       toneClass="bg-amber-50 text-amber-600" />
+        <StatCard label={tr("Assigned Processes")} value={totalAssigned}  icon={FiLayers}      toneClass="bg-blue-50 text-blue-600" />
+        <StatCard label={tr("Completed Steps")}    value={completedSteps} icon={FiCheckCircle} toneClass="bg-emerald-50 text-emerald-600" />
+        <StatCard label={tr("Pending Steps")}      value={pendingSteps}   icon={FiClock}       toneClass="bg-amber-50 text-amber-600" />
       </div>
 
       {/* Recent Processes */}
       <Card>
         <CardHeader className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-black text-[var(--color-text)]">My Recent Processes</h2>
-            <p className="text-xs font-medium text-[var(--color-muted)] mt-0.5">Workflows you&apos;re assigned to</p>
+            <h2 className="text-sm font-black text-[var(--color-text)]">{tr("My Recent Processes")}</h2>
+            <p className="text-xs font-medium text-[var(--color-muted)] mt-0.5">{tr("Workflows you're assigned to")}</p>
           </div>
           {processes.length > 4 && (
-            <Link href="/users/processesUsers" className="text-xs font-bold text-[var(--color-primary)] hover:underline">
-              View all
-            </Link>
+            <Link href="/users/processesUsers" className="text-xs font-bold text-[var(--color-primary)] hover:underline">{tr("View all")}</Link>
           )}
         </CardHeader>
 
@@ -192,8 +188,8 @@ export default function UserDashboard() {
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50 text-[var(--color-primary)]">
               <FiLayers size={22} />
             </div>
-            <h3 className="text-sm font-black text-[var(--color-text)] mb-1">No processes assigned yet</h3>
-            <p className="text-xs text-[var(--color-muted)]">Contact your workspace admin to get started.</p>
+            <h3 className="text-sm font-black text-[var(--color-text)] mb-1">{tr("No processes assigned yet")}</h3>
+            <p className="text-xs text-[var(--color-muted)]">{tr("Contact your workspace admin to get started.")}</p>
           </CardContent>
         ) : (
           <>
@@ -211,14 +207,12 @@ export default function UserDashboard() {
                             {process.status || "active"}
                           </span>
                         </div>
-                        <p className="text-xs text-[var(--color-muted)]">
-                          Updated: {formatTimeAgo(process.updatedAt)}
-                        </p>
+                        <p className="text-xs text-[var(--color-muted)]">{tr("Updated: {0}", [formatTimeAgo(process.updatedAt)])}</p>
                       </div>
                       <div className="flex items-center gap-4 flex-shrink-0">
                         <div className="w-28">
                           <div className="flex justify-between text-[10px] mb-1">
-                            <span className="text-[var(--color-muted)] font-semibold">Progress</span>
+                            <span className="text-[var(--color-muted)] font-semibold">{tr("Progress")}</span>
                             <span className="font-black text-[var(--color-text)]">{progress}%</span>
                           </div>
                           <div className="h-1.5 bg-[var(--color-bg-soft)] rounded-full overflow-hidden">
@@ -231,8 +225,7 @@ export default function UserDashboard() {
                         <Link
                           href={`/users/processesUsers/${pid}`}
                           className="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-primary)] hover:underline"
-                        >
-                          View <FiArrowRight className="h-3.5 w-3.5" />
+                        >{tr("View")}{" "}<FiArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     </div>
@@ -244,8 +237,7 @@ export default function UserDashboard() {
               <Link
                 href="/users/processesUsers"
                 className="text-xs font-bold text-[var(--color-primary)] flex items-center gap-1 hover:underline"
-              >
-                View all processes <FiArrowRight className="h-3.5 w-3.5" />
+              >{tr("View all processes")}{" "}<FiArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </>
@@ -260,11 +252,8 @@ export default function UserDashboard() {
               <FiZap size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-black text-[var(--color-text)]">Need Help?</h3>
-              <p className="text-xs text-[var(--color-muted)] mt-1">
-                Click on any process to view its details and complete your assigned tasks.
-                If you need assistance, contact your workspace admin.
-              </p>
+              <h3 className="text-sm font-black text-[var(--color-text)]">{tr("Need Help?")}</h3>
+              <p className="text-xs text-[var(--color-muted)] mt-1">{tr("Click on any process to view its details and complete your assigned tasks. If you need assistance, contact your workspace admin.")}</p>
             </div>
           </div>
         </CardContent>

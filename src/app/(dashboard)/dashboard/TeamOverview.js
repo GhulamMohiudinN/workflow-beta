@@ -1,3 +1,4 @@
+import { tr } from "../../../i18n/tr";
 import Link from "next/link";
 import { FiMessageSquare } from "react-icons/fi";
 import { Badge } from "../../../components/Badge";
@@ -8,10 +9,10 @@ import { SectionCard } from "./SectionCard";
 // inventing an online figure.
 export const TeamOverview = ({ members = [], totalMembers = 0 }) => (
   <SectionCard
-    title="Team Overview"
+    title={tr("Team Overview")}
     action={
       <Badge variant="primary" size="sm">
-        {totalMembers} {totalMembers === 1 ? "member" : "members"}
+        {totalMembers} {totalMembers === 1 ? tr("member") : tr("members")}
       </Badge>
     }
   >
@@ -28,10 +29,10 @@ export const TeamOverview = ({ members = [], totalMembers = 0 }) => (
               </div>
               <div className="min-w-0">
                 <p className="truncate text-xs font-black text-[var(--color-text)]">
-                  {member.name || member.email || "Team member"}
+                  {member.name || member.email || tr("Team member")}
                 </p>
                 <p className="truncate text-[10px] font-semibold text-[var(--color-muted)]">
-                  {member.role || "Member"}
+                  {member.role || tr("Member")}
                 </p>
               </div>
             </div>
@@ -41,14 +42,10 @@ export const TeamOverview = ({ members = [], totalMembers = 0 }) => (
         <Link
           href="/users"
           className="block pt-2 text-center text-xs font-bold text-[var(--color-primary)]"
-        >
-          View All Members
-        </Link>
+        >{tr("View All Members")}</Link>
       </div>
     ) : (
-      <div className="py-4 text-center text-xs font-semibold text-[var(--color-muted)]">
-        No other members yet
-      </div>
+      <div className="py-4 text-center text-xs font-semibold text-[var(--color-muted)]">{tr("No other members yet")}</div>
     )}
   </SectionCard>
 );

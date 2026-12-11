@@ -16,6 +16,7 @@ import { notificationAPI } from "../app/api/notificationAPI";
 import { getSocket } from "../app/utils/socket";
 import { notificationLinkFor } from "../app/utils/permissions";
 import { useT } from "../i18n";
+import { trServer } from "../i18n/tr";
 
 const POLL_MS = 30 * 1000;
 
@@ -135,8 +136,8 @@ export default function NotificationBell() {
                 >
                   <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? "bg-transparent" : "bg-[var(--color-primary)]"}`} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-[var(--color-text)]">{n.title}</span>
-                    {n.message && <span className="mt-0.5 block truncate text-xs text-[var(--color-muted)]">{n.message}</span>}
+                    <span className="block text-sm font-semibold text-[var(--color-text)]">{trServer(n.title)}</span>
+                    {n.message && <span className="mt-0.5 block truncate text-xs text-[var(--color-muted)]">{trServer(n.message)}</span>}
                     <span className="mt-1 block text-[11px] text-[var(--color-faint)]">{timeAgo(n.createdAt, t, locale)}</span>
                   </span>
                 </button>

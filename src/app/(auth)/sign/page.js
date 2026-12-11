@@ -31,9 +31,8 @@ function SignerDocument({ token, document: doc, onOpened }) {
       <div className="flex shrink-0 gap-1.5">
         <button type="button" onClick={() => open("view")}
           className="flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs font-bold text-white hover:bg-[var(--color-primary-hover)]">
-          <FiEye size={13} /> Read
-        </button>
-        <button type="button" onClick={() => open("download")} title="Download a copy"
+          <FiEye size={13} />{" "}{tr("Read")}</button>
+        <button type="button" onClick={() => open("download")} title={tr("Download a copy")}
           className="flex items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-bold text-[var(--color-text)] hover:bg-[var(--color-bg-soft)]">
           <FiDownload size={13} />
         </button>
@@ -42,6 +41,7 @@ function SignerDocument({ token, document: doc, onOpened }) {
   );
 }
 import SignaturePad from "../../../components/SignaturePad";
+import { tr, dateLocale } from "../../../i18n/tr";
 
 /** The signed paperwork, with the signature on it, for the signer to keep. */
 function SignedCopyButton({ token }) {
@@ -55,7 +55,7 @@ function SignedCopyButton({ token }) {
   return (
     <button type="button" onClick={download} disabled={busy}
       className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60">
-      <FiDownload size={14} /> {busy ? "Preparing…" : "Download signed copy"}
+      <FiDownload size={14} /> {busy ? tr("Preparing…") : tr("Download signed copy")}
     </button>
   );
 }
@@ -74,19 +74,19 @@ function SignContent() {
   const [openedDocument, setOpenedDocument] = useState(false);
 
   useEffect(() => {
-    if (!token) { setError("No signing link token found."); setLoading(false); return; }
+    if (!token) { setError(tr("No signing link token found.")); setLoading(false); return; }
     (async () => {
       const res = await contractAPI.getPublic(token);
       if (res.success) setContract(res.contract);
-      else setError(res.error || "This link is invalid or has expired.");
+      else setError(res.error || tr("This link is invalid or has expired."));
       setLoading(false);
     })();
   }, [token]);
 
   const handleSubmit = async () => {
-    if (!signerName.trim()) return toast.error("Enter your full name");
-    if (!agreed) return toast.error("Please confirm you agree to the terms above");
-    if (!padRef.current || padRef.current.isEmpty()) return toast.error("Please draw your signature");
+    if (!signerName.trim()) return toast.error(tr("Enter your full name"));
+    if (!agreed) return toast.error(tr("Please confirm you agree to the terms above"));
+    if (!padRef.current || padRef.current.isEmpty()) return toast.error(tr("Please draw your signature"));
 
     setSubmitting(true);
     const res = await contractAPI.sign(token, {
@@ -97,9 +97,9 @@ function SignContent() {
 
     if (res.success) {
       setDone(true);
-      toast.success("Signed successfully!");
+      toast.success(tr("Signed successfully!"));
     } else {
-      toast.error(res.error || "Failed to submit signature");
+      toast.error(res.error || tr("Failed to submit signature"));
     }
   };
 
@@ -116,7 +116,7 @@ function SignContent() {
       <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4">
         <div className="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-card)]">
           <FiAlertCircle className="mx-auto mb-4 h-11 w-11 text-red-500" />
-          <h2 className="text-lg font-black text-[var(--color-text)]">Can&apos;t open this contract</h2>
+          <h2 className="text-lg font-black text-[var(--color-text)]">{tr("Can't open this contract")}</h2>
           <p className="mt-2 text-sm font-medium text-[var(--color-muted)]">{error}</p>
         </div>
       </div>
@@ -130,15 +130,15 @@ function SignContent() {
         <div className="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-card)]">
           <FiCheckCircle className="mx-auto mb-4 h-11 w-11 text-[var(--color-success)]" />
           <h2 className="text-lg font-black text-[var(--color-text)]">
-            {done ? "Signed successfully" : "Already signed"}
+            {done ? tr("Signed successfully") : tr("Already signed")}
           </h2>
           <p className="mt-2 text-sm font-medium text-[var(--color-muted)]">
             {done
-              ? `Thanks, ${signerName.trim()}. A confirmation has been sent to ${contract.ownerName || "the sender"}.`
-              : `This document was signed by ${contract.signerName} on ${new Date(contract.signedAt).toLocaleDateString()}.`}
+              ? tr("Thanks, {0}. A confirmation has been sent to {1}.", [signerName.trim(), contract.ownerName || tr("the sender")])
+              : tr("This document was signed by {0} on {1}.", [contract.signerName, new Date(contract.signedAt).toLocaleDateString(dateLocale())])}
           </p>
           <div className="mt-5 text-left">
-            <p className="mb-2 text-xs font-semibold text-[var(--color-muted)]">Keep a copy of what was signed:</p>
+            <p className="mb-2 text-xs font-semibold text-[var(--color-muted)]">{tr("Keep a copy of what was signed:")}</p>
             <SignedCopyButton token={token} />
           </div>
         </div>
@@ -151,10 +151,10 @@ function SignContent() {
       <Toaster />
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex items-center gap-3">
-          <img src="/logo.png" alt="Iris Monde" className="h-9 w-9 rounded-[7px] object-contain" />
+          <img src="/logo.png" alt={tr("Iris Monde")} className="h-9 w-9 rounded-[7px] object-contain" />
           <div>
-            <p className="text-sm font-black text-[var(--color-text)]">Iris Monde</p>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)]">Document Signing</p>
+            <p className="text-sm font-black text-[var(--color-text)]">{tr("Iris Monde")}</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)]">{tr("Document Signing")}</p>
           </div>
         </div>
 
@@ -166,18 +166,14 @@ function SignContent() {
               </div>
               <div>
                 <h1 className="text-lg font-black text-[var(--color-text)]">{contract.title}</h1>
-                <p className="text-xs font-medium text-[var(--color-muted)]">
-                  Sent by {contract.ownerName || "Iris Monde"} · For {contract.recipientName}
-                </p>
+                <p className="text-xs font-medium text-[var(--color-muted)]">{tr("Sent by")}{" "}{contract.ownerName || tr("Iris Monde")}{" "}{tr("· For {0}", [contract.recipientName])}</p>
               </div>
             </div>
           </div>
 
           {contract.document && (
             <div className="border-b border-[var(--color-border)] p-6">
-              <p className="mb-2 text-xs font-semibold text-[var(--color-muted)]">
-                Please read the attached document before signing.
-              </p>
+              <p className="mb-2 text-xs font-semibold text-[var(--color-muted)]">{tr("Please read the attached document before signing.")}</p>
               <SignerDocument token={token} document={contract.document} onOpened={() => setOpenedDocument(true)} />
             </div>
           )}
@@ -190,30 +186,26 @@ function SignContent() {
 
           <div className="space-y-5 border-t border-[var(--color-border)] p-6">
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Your Full Name</label>
+              <label className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">{tr("Your Full Name")}</label>
               <input
                 value={signerName}
                 onChange={(e) => setSignerName(e.target.value)}
-                placeholder="Type your full legal name"
+                placeholder={tr("Type your full legal name")}
                 className="w-full rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Signature</label>
+              <label className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">{tr("Signature")}</label>
               <SignaturePad ref={padRef} />
             </div>
 
             <label className="flex items-start gap-2.5 text-xs font-medium text-[var(--color-muted)]">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-primary)]" />
-              I have read this document and agree to be bound by its terms.
-            </label>
+                className="mt-0.5 h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-primary)]" />{tr("I have read this document and agree to be bound by its terms.")}</label>
 
             {contract.document && !openedDocument && (
-              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
-                You haven&apos;t opened the attached document yet. Please read it before signing.
-              </p>
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">{tr("You haven't opened the attached document yet. Please read it before signing.")}</p>
             )}
 
             <button
@@ -222,12 +214,11 @@ function SignContent() {
               disabled={submitting}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] py-3 text-sm font-black text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? (<><div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white" />Submitting...</>) : "Sign Document"}
+              {submitting ? (<><div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white" />{tr("Submitting...")}</>) : tr("Sign Document")}
             </button>
 
             <p className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-[var(--color-faint)]">
-              <FiShield size={12} /> This link is unique to you and cannot be reused after signing.
-            </p>
+              <FiShield size={12} />{" "}{tr("This link is unique to you and cannot be reused after signing.")}</p>
           </div>
         </div>
       </div>

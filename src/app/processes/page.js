@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../i18n/tr";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -29,16 +30,16 @@ import { Button } from "../../components/Button";
 import { Card, CardContent } from "../../components/Card";
 
 const STATUS_OPTIONS = [
-  { value: "all", label: "All Status" },
-  { value: "active", label: "Active" },
-  { value: "draft", label: "Draft" },
-  { value: "completed", label: "Completed" },
-  { value: "archived", label: "Archived" },
+  { value: "all", get label() { return tr("All Status"); } },
+  { value: "active", get label() { return tr("Active"); } },
+  { value: "draft", get label() { return tr("Draft"); } },
+  { value: "completed", get label() { return tr("Completed"); } },
+  { value: "archived", get label() { return tr("Archived"); } },
 ];
 
 const statusMeta = {
   active: {
-    label: "On Schedule",
+    get label() { return tr("On Schedule"); },
     variant: "success",
     icon: FiCheckCircle,
     bar: "bg-emerald-500",
@@ -46,7 +47,7 @@ const statusMeta = {
     pill: "bg-emerald-100 text-emerald-700",
   },
   inprogress: {
-    label: "In Progress",
+    get label() { return tr("In Progress"); },
     variant: "primary",
     icon: FiRefreshCw,
     bar: "bg-cyan-600",
@@ -54,7 +55,7 @@ const statusMeta = {
     pill: "bg-cyan-100 text-cyan-700",
   },
   completed: {
-    label: "Completed",
+    get label() { return tr("Completed"); },
     variant: "success",
     icon: FiCheckCircle,
     bar: "bg-teal-600",
@@ -62,7 +63,7 @@ const statusMeta = {
     pill: "bg-teal-100 text-teal-700",
   },
   draft: {
-    label: "Review Required",
+    get label() { return tr("Review Required"); },
     variant: "warning",
     icon: FiAlertCircle,
     bar: "bg-amber-500",
@@ -70,7 +71,7 @@ const statusMeta = {
     pill: "bg-amber-100 text-amber-700",
   },
   archived: {
-    label: "High Priority",
+    get label() { return tr("High Priority"); },
     variant: "primary",
     icon: FiLayers,
     bar: "bg-slate-500",
@@ -178,7 +179,7 @@ export default function ProcessesPage() {
         }
 
         if (!result.success) {
-          setError(result.error || "Failed to load processes");
+          setError(result.error || tr("Failed to load processes"));
           setProcesses([]);
           return;
         }
@@ -217,7 +218,7 @@ export default function ProcessesPage() {
         );
       } catch (err) {
         console.error("Process load error", err);
-        setError("An unexpected error occurred. Please refresh the page.");
+        setError(tr("An unexpected error occurred. Please refresh the page."));
         setProcesses([]);
       } finally {
         setIsLoading(false);
@@ -252,14 +253,14 @@ export default function ProcessesPage() {
 
     return [
       {
-        title: "Total Processes",
+        title: tr("Total Processes"),
         value: analytics?.total ?? processes.length,
         detail: "+12%",
         icon: FiLayers,
         tone: "cyan",
       },
       {
-        title: "Active",
+        title: tr("Active"),
         value:
           analytics?.active ??
           processes.filter((process) =>
@@ -270,16 +271,16 @@ export default function ProcessesPage() {
         tone: "emerald",
       },
       {
-        title: "Completed",
+        title: tr("Completed"),
         value:
           analytics?.completed ??
           processes.filter((process) => process.status === "completed").length,
-        detail: "This Year",
+        detail: tr("This Year"),
         icon: FiCheckCircle,
         tone: "teal",
       },
       {
-        title: "Avg Efficiency",
+        title: tr("Avg Efficiency"),
         value: `${analytics?.avgCompletion ?? localAverage}%`,
         detail: "+4%",
         icon: FiBarChart2,
@@ -301,7 +302,7 @@ export default function ProcessesPage() {
       );
       setDeleteConfirm(null);
     } else {
-      setError(result.error || "Failed to delete process");
+      setError(result.error || tr("Failed to delete process"));
     }
 
     setIsDeleting(false);
@@ -317,19 +318,17 @@ export default function ProcessesPage() {
 
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-[var(--color-text)]">
-            Operational Processes
-          </h1>
+          <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Operational Processes")}</h1>
           <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">
             {canEdit
-              ? "Manage and monitor high-fidelity enterprise workflows."
-              : "Monitor the workflows assigned to you."}
+              ? tr("Manage and monitor high-fidelity enterprise workflows.")
+              : tr("Monitor the workflows assigned to you.")}
           </p>
         </div>
 
         {canEdit && (
           <Link href="/processes/new">
-            <Button icon={FiPlus}>Create New Process</Button>
+            <Button icon={FiPlus}>{tr("Create New Process")}</Button>
           </Link>
         )}
       </div>
@@ -351,7 +350,7 @@ export default function ProcessesPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search processes..."
+              placeholder={tr("Search processes...")}
               className="app-focus h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] pl-10 pr-4 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)]"
             />
           </div>
@@ -375,13 +374,13 @@ export default function ProcessesPage() {
             <div className="flex h-10 items-center rounded-lg border border-[var(--color-border)] bg-white p-1">
               <IconToggle
                 active={viewMode === "grid"}
-                label="Grid view"
+                label={tr("Grid view")}
                 icon={FiGrid}
                 onClick={() => setViewMode("grid")}
               />
               <IconToggle
                 active={viewMode === "list"}
-                label="List view"
+                label={tr("List view")}
                 icon={FiList}
                 onClick={() => setViewMode("list")}
               />
@@ -511,17 +510,14 @@ function ProcessCard({ process, canEdit, canDelete, onDelete, isDeleting }) {
           <div className="min-w-0 flex-1">
             <div className="mb-1.5 flex items-end justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[9px] font-bold text-[var(--color-muted)]">
-                  Next Step:{" "}
+                <p className="text-[9px] font-bold text-[var(--color-muted)]">{tr("Next Step:")}{" "}
                   <span className="font-semibold text-slate-500">
                     {process.nextStep}
                   </span>
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[9px] font-bold text-[var(--color-text)]">
-                  Stage
-                </p>
+                <p className="text-[9px] font-bold text-[var(--color-text)]">{tr("Stage")}</p>
                 <p className="text-[9px] font-black text-[var(--color-text)]">
                   {stageLabel}
                 </p>
@@ -564,7 +560,7 @@ function ProcessTable({ processes, canEdit, canDelete, onDelete, isDeleting }) {
                     key={heading}
                     className="px-5 py-3 text-left text-[10px] font-black uppercase text-[var(--color-muted)]"
                   >
-                    {heading}
+                    {tr(heading)}
                   </th>
                 ),
               )}
@@ -644,17 +640,17 @@ function ProcessTable({ processes, canEdit, canDelete, onDelete, isDeleting }) {
 
 function ActionCluster({ targetId, canEdit, canDelete, onDelete, isDeleting }) {
   if (!targetId) {
-    return <span className="text-xs font-semibold text-red-500">ID missing</span>;
+    return <span className="text-xs font-semibold text-red-500">{tr("ID missing")}</span>;
   }
 
   return (
     <div className="flex items-center gap-1">
-      <IconLink href={`/processes/${targetId}`} label="View process" icon={FiEye} />
+      <IconLink href={`/processes/${targetId}`} label={tr("View process")} icon={FiEye} />
       {canEdit && (
         <>
           <IconLink
             href={`/processes/${targetId}/edit`}
-            label="Edit process"
+            label={tr("Edit process")}
             icon={FiEdit2}
           />
           {canDelete && (
@@ -663,8 +659,8 @@ function ActionCluster({ targetId, canEdit, canDelete, onDelete, isDeleting }) {
               onClick={onDelete}
               disabled={isDeleting}
               className="app-focus flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-muted)] hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-              aria-label="Delete process"
-              title="Delete process"
+              aria-label={tr("Delete process")}
+              title={tr("Delete process")}
             >
               <FiTrash2 size={15} />
             </button>
@@ -747,9 +743,7 @@ function AssigneeStack({ assignees = [], max = 3 }) {
   if (!assignees.length) {
     return (
       <span className="flex items-center gap-2 text-xs font-semibold text-[var(--color-muted)]">
-        <FiUsers size={14} />
-        Unassigned
-      </span>
+        <FiUsers size={14} />{tr("Unassigned")}</span>
     );
   }
 
@@ -762,8 +756,8 @@ function AssigneeStack({ assignees = [], max = 3 }) {
         {visible.map((assignee, index) => {
           const name =
             typeof assignee === "string"
-              ? "User"
-              : assignee.name || assignee.email || "User";
+              ? tr("User")
+              : assignee.name || assignee.email || tr("User");
 
           return (
             <Avatar
@@ -789,14 +783,14 @@ function ErrorAlert({ message, onDismiss }) {
     <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4">
       <FiAlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
       <div className="flex-1">
-        <h3 className="text-sm font-black text-red-900">Error Loading Processes</h3>
+        <h3 className="text-sm font-black text-red-900">{tr("Error Loading Processes")}</h3>
         <p className="mt-1 text-sm font-medium text-red-700">{message}</p>
       </div>
       <button
         type="button"
         onClick={onDismiss}
         className="app-focus rounded-md px-2 text-lg leading-none text-red-500 hover:bg-red-100"
-        aria-label="Dismiss error"
+        aria-label={tr("Dismiss error")}
       >
         x
       </button>
@@ -811,19 +805,17 @@ function EmptyState({ canEdit, search }) {
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
           <FiLayers size={24} />
         </div>
-        <h3 className="text-lg font-black text-[var(--color-text)]">
-          No processes found
-        </h3>
+        <h3 className="text-lg font-black text-[var(--color-text)]">{tr("No processes found")}</h3>
         <p className="mt-2 max-w-md text-sm font-medium text-[var(--color-muted)]">
           {search
-            ? "Try another search term or clear the current filters."
+            ? tr("Try another search term or clear the current filters.")
             : canEdit
-              ? "Create your first operational workflow to start tracking progress."
-              : "No assigned processes are currently available."}
+              ? tr("Create your first operational workflow to start tracking progress.")
+              : tr("No assigned processes are currently available.")}
         </p>
         {canEdit && (
           <Link href="/processes/new" className="mt-5">
-            <Button icon={FiPlus}>Create New Process</Button>
+            <Button icon={FiPlus}>{tr("Create New Process")}</Button>
           </Link>
         )}
       </CardContent>
@@ -845,7 +837,7 @@ function DeleteProcessModal({ process, loading, onClose, onConfirm }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        aria-label="Close delete dialog"
+        aria-label={tr("Close delete dialog")}
         className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm"
         onClick={onClose}
       />
@@ -854,32 +846,23 @@ function DeleteProcessModal({ process, loading, onClose, onConfirm }) {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-red-50 text-red-600">
             <FiAlertCircle size={26} />
           </div>
-          <h2 className="text-xl font-black text-[var(--color-text)]">
-            Delete Process?
-          </h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-[var(--color-muted)]">
-            Are you sure you want to delete{" "}
-            <span className="font-bold text-[var(--color-text)]">{process.name}</span>?
-            This action cannot be undone.
-          </p>
+          <h2 className="text-xl font-black text-[var(--color-text)]">{tr("Delete Process?")}</h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-[var(--color-muted)]">{tr("Are you sure you want to delete")}{" "}
+            <span className="font-bold text-[var(--color-text)]">{process.name}</span>{tr("? This action cannot be undone.")}</p>
           <div className="mt-6 flex gap-3">
             <Button
               variant="outline"
               fullWidth
               onClick={onClose}
               disabled={loading}
-            >
-              Cancel
-            </Button>
+            >{tr("Cancel")}</Button>
             <Button
               variant="danger"
               fullWidth
               onClick={onConfirm}
               loading={loading}
               icon={FiTrash2}
-            >
-              Delete
-            </Button>
+            >{tr("Delete")}</Button>
           </div>
         </CardContent>
       </Card>
@@ -891,26 +874,24 @@ function ProcessLoadingState() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center">
       <div className="mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]" />
-      <p className="text-sm font-semibold text-[var(--color-muted)]">
-        Loading operational processes...
-      </p>
+      <p className="text-sm font-semibold text-[var(--color-muted)]">{tr("Loading operational processes...")}</p>
     </div>
   );
 }
 
 function formatDate(dateString) {
-  if (!dateString) return "Never";
+  if (!dateString) return tr("Never");
 
   const date = new Date(dateString);
   const now = new Date();
   const diffTime = Math.abs(now - date);
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays} days ago`;
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-  return `${Math.floor(diffDays / 30)} months ago`;
+  if (diffDays === 0) return tr("Today");
+  if (diffDays === 1) return tr("Yesterday");
+  if (diffDays < 7) return tr("{0} days ago", [diffDays]);
+  if (diffDays < 30) return tr("{0} weeks ago", [Math.floor(diffDays / 7)]);
+  return tr("{0} months ago", [Math.floor(diffDays / 30)]);
 }
 
 function calculateCompletion(process) {

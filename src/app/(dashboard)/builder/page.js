@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../i18n/tr";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   ReactFlow,
@@ -35,9 +36,9 @@ import { toast } from "../../../components/Toast";
 
 // ─── Node type constants ─────────────────────────────────────────────────────
 const NODE_TYPES_CONFIG = {
-  trigger: { label: "TRIGGER", color: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
-  action:  { label: "ACTION",  color: "#0891b2", bg: "#ecfeff", border: "#a5f3fc" },
-  function:{ label: "FUNCTION",color: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe" },
+  trigger: { get label() { return tr("TRIGGER"); }, color: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
+  action:  { get label() { return tr("ACTION"); },  color: "#0891b2", bg: "#ecfeff", border: "#a5f3fc" },
+  function:{ get label() { return tr("FUNCTION"); },color: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe" },
 };
 
 // ─── Shared invisible handle style ───────────────────────────────────────────
@@ -69,7 +70,7 @@ function EvidencePreview({ description }) {
   return (
     <div className="mt-2">
       <p className="text-[11px] text-slate-600 leading-snug">
-        <span className="font-semibold text-slate-500">Evidence:</span>{" "}
+        <span className="font-semibold text-slate-500">{tr("Evidence:")}</span>{" "}
         {isExpanded ? text : preview}
       </p>
       {isTruncated && (
@@ -81,7 +82,7 @@ function EvidencePreview({ description }) {
           }}
           className="mt-1 text-[10px] font-semibold text-blue-600 hover:text-blue-700"
         >
-          {isExpanded ? "Read less" : "Read more"}
+          {isExpanded ? tr("Read less") : tr("Read more")}
         </button>
       )}
     </div>
@@ -109,7 +110,7 @@ function TriggerNode({ data, selected }) {
         </span>
         <FiZap size={13} style={{ color: cfg.color }} />
       </div>
-      <p className="font-bold text-slate-800 text-sm leading-snug mb-1 truncate">{data.title || "Untitled"}</p>
+      <p className="font-bold text-slate-800 text-sm leading-snug mb-1 truncate">{data.title || tr("Untitled")}</p>
       <EvidencePreview description={data.description} />
       {data.estimateTime && (
         <div className="flex items-center gap-1 mt-2 pt-2 border-t border-slate-100">
@@ -143,7 +144,7 @@ function ActionNode({ data, selected }) {
         </span>
         <FiZap size={13} style={{ color: cfg.color }} />
       </div>
-      <p className="font-bold text-slate-800 text-sm leading-snug mb-1 truncate">{data.title || "Untitled"}</p>
+      <p className="font-bold text-slate-800 text-sm leading-snug mb-1 truncate">{data.title || tr("Untitled")}</p>
       <EvidencePreview description={data.description} />
       {data.estimateTime && (
         <div className="flex items-center gap-1 mt-2 pt-2 border-t border-slate-100">
@@ -177,7 +178,7 @@ function FunctionNode({ data, selected }) {
         </span>
         <FiCode size={13} style={{ color: cfg.color }} />
       </div>
-      <p className="font-bold text-slate-800 text-sm leading-snug mb-1 truncate">{data.title || "Untitled"}</p>
+      <p className="font-bold text-slate-800 text-sm leading-snug mb-1 truncate">{data.title || tr("Untitled")}</p>
       <EvidencePreview description={data.description} />
       {data.estimateTime && (
         <div className="flex items-center gap-1 mt-2 pt-2 border-t border-slate-100">
@@ -285,7 +286,7 @@ function NodeSettingsPanel({ step, workspaceUsers, onUpdate, onClose, totalSteps
     <div className="absolute inset-y-0 right-0 w-[360px] bg-white border-l border-slate-200 shadow-[-10px_0_30px_rgba(0,0,0,0.04)] z-[100] flex flex-col">
       {/* Header */}
       <div className="p-5 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
-        <h2 className="text-base font-bold text-slate-800">Node Settings</h2>
+        <h2 className="text-base font-bold text-slate-800">{tr("Node Settings")}</h2>
         <button
           onClick={onClose}
           className="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 flex items-center justify-center transition-all border border-slate-100 text-slate-400 hover:text-slate-600"
@@ -298,23 +299,21 @@ function NodeSettingsPanel({ step, workspaceUsers, onUpdate, onClose, totalSteps
       <div className="flex-1 overflow-y-auto p-5 space-y-5">
         {/* Node Title */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Node Title</label>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{tr("Node Title")}</label>
           <input
             type="text"
             value={step.title || ""}
             onChange={(e) => onUpdate(step.id, { title: e.target.value })}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-500 outline-none transition-all font-semibold"
-            placeholder="Node title..."
+            placeholder={tr("Node title...")}
           />
         </div>
 
         {/* Sequence No */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sequence No</label>
-            <span className="text-[10px] font-bold text-slate-400">
-              of {totalSteps}
-            </span>
+            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr("Sequence No")}</label>
+            <span className="text-[10px] font-bold text-slate-400">{tr("of {0}", [totalSteps])}</span>
           </div>
           <div className="relative">
             <input
@@ -330,21 +329,17 @@ function NodeSettingsPanel({ step, workspaceUsers, onUpdate, onClose, totalSteps
             />
             {/* Visual hint: will rearrange if duplicate */}
             {parseInt(seqDraft, 10) !== step.sequenceNo && !isNaN(parseInt(seqDraft, 10)) && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-200">
-                will reorder
-              </span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-200">{tr("will reorder")}</span>
             )}
           </div>
-          <p className="text-[10px] text-slate-400">
-            Duplicate numbers automatically push others down.
-          </p>
+          <p className="text-[10px] text-slate-400">{tr("Duplicate numbers automatically push others down.")}</p>
         </div>
 
         {/* Node Type */}
 
         {/* Logic Assignee */}
         <div className="space-y-1.5 relative">
-          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Logic Assignee</label>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{tr("Logic Assignee")}</label>
           <button
             onClick={() => setIsAssigneeOpen((o) => !o)}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-700 outline-none flex items-center justify-between hover:border-slate-300 transition-all font-semibold"
@@ -361,7 +356,7 @@ function NodeSettingsPanel({ step, workspaceUsers, onUpdate, onClose, totalSteps
                 onClick={() => { onUpdate(step.id, { assignee: "Unassigned" }); setIsAssigneeOpen(false); }}
                 className="px-3 py-2 text-xs text-blue-600 font-bold hover:bg-slate-50 rounded-lg cursor-pointer border-b border-slate-100 mb-1"
               >
-                Unassigned
+                {tr("Unassigned")}
               </div>
               {workspaceUsers.map((user) => (
                 <div
@@ -379,7 +374,7 @@ function NodeSettingsPanel({ step, workspaceUsers, onUpdate, onClose, totalSteps
 
         {/* Estimate Time */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Estimate Time</label>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{tr("Estimate Time")}</label>
           <div className="relative">
             <FiClock size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -387,20 +382,20 @@ function NodeSettingsPanel({ step, workspaceUsers, onUpdate, onClose, totalSteps
               value={step.estimateTime || ""}
               onChange={(e) => onUpdate(step.id, { estimateTime: e.target.value })}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-500 outline-none transition-all font-semibold"
-              placeholder="e.g. 1 day"
+              placeholder={tr("e.g. 1 day")}
             />
           </div>
         </div>
 
         {/* Evidence / Description */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Evidence</label>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{tr("Evidence")}</label>
           <textarea
             rows={3}
             value={step.description || ""}
             onChange={(e) => onUpdate(step.id, { description: e.target.value })}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium resize-none leading-relaxed"
-            placeholder="Provide evidence or notes for this node..."
+            placeholder={tr("Provide evidence or notes for this node...")}
           />
         </div>
       </div>
@@ -410,9 +405,7 @@ function NodeSettingsPanel({ step, workspaceUsers, onUpdate, onClose, totalSteps
         <button
           onClick={() => onClose(true)}
           className="w-full py-2.5 bg-white hover:bg-slate-50 text-blue-600 border border-blue-200 hover:border-blue-300 rounded-lg font-bold text-sm tracking-wide transition-all"
-        >
-          Save Node Config
-        </button>
+        >{tr("Save Node Config")}</button>
       </div>
     </div>
   );
@@ -428,9 +421,9 @@ function HorizontalControls() {
       <div className="flex items-center gap-4 bg-white border border-slate-200 rounded-full px-5 py-2 shadow-md">
         <button
           onClick={() => zoomOut({ duration: 200 })}
-          title="Zoom Out"
+          title={tr("Zoom Out")}
           className="text-slate-500 hover:text-blue-600 transition-colors text-base leading-none font-semibold w-5 h-5 flex items-center justify-center"
-          aria-label="Zoom out"
+          aria-label={tr("Zoom out")}
         >
           −
         </button>
@@ -439,9 +432,9 @@ function HorizontalControls() {
         </span>
         <button
           onClick={() => zoomIn({ duration: 200 })}
-          title="Zoom In"
+          title={tr("Zoom In")}
           className="text-slate-500 hover:text-blue-600 transition-colors text-base leading-none font-semibold w-5 h-5 flex items-center justify-center"
-          aria-label="Zoom in"
+          aria-label={tr("Zoom in")}
         >
           +
         </button>
@@ -449,14 +442,12 @@ function HorizontalControls() {
         <button
           onClick={() => fitView({ padding: 0.2, duration: 400 })}
           className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors whitespace-nowrap"
-          aria-label="Reset view"
+          aria-label={tr("Reset view")}
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="1 4 1 10 7 10" /><polyline points="23 20 23 14 17 14" />
             <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15" />
-          </svg>
-          Reset View
-        </button>
+          </svg>{tr("Reset View")}</button>
       </div>
     </Panel>
   );
@@ -645,7 +636,7 @@ function ProcessBuilderInner() {
         setEdges(ne);
         setTimeout(() => fitViewRef.current({ padding: 0.2, duration: 400 }), 100);
       } else {
-        toast.error("Failed to load process");
+        toast.error(tr("Failed to load process"));
       }
       setIsLoading(false);
     };
@@ -725,13 +716,13 @@ function ProcessBuilderInner() {
           setNodes(nn);
           setEdges(ne);
         }
-        if (showToast) toast.success("Process saved successfully!");
+        if (showToast) toast.success(tr("Process saved successfully!"));
       } else {
-        toast.error(result.error || "Save failed");
+        toast.error(result.error || tr("Save failed"));
       }
     } catch (err) {
       console.error("[Builder] saveSequence error:", err);
-      toast.error("Sync error");
+      toast.error(tr("Sync error"));
     } finally {
       setIsSaving(false);
     }
@@ -747,8 +738,8 @@ function ProcessBuilderInner() {
       {/* Top bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 py-4 bg-white border-b border-slate-200 z-20 flex-shrink-0">
         <div>
-          <h1 className="text-xl font-black text-slate-900">Process Builder</h1>
-          <p className="mt-0.5 text-xs font-medium text-slate-500">Design and synchronize operational process sequences visually.</p>
+          <h1 className="text-xl font-black text-slate-900">{tr("Process Builder")}</h1>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">{tr("Design and synchronize operational process sequences visually.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* Process selector */}
@@ -759,7 +750,7 @@ function ProcessBuilderInner() {
             >
               <span className="flex items-center gap-2 truncate">
                 <FiLayers className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                <span className="truncate max-w-[140px]">{selectedProcess?.name || "Select Process"}</span>
+                <span className="truncate max-w-[140px]">{selectedProcess?.name || tr("Select Process")}</span>
               </span>
               <FiChevronDown className={`ml-2 text-slate-400 shrink-0 transition-transform duration-200 ${isMatrixOpen ? "rotate-180" : ""}`} />
             </button>
@@ -775,7 +766,7 @@ function ProcessBuilderInner() {
                       {p.name}
                     </div>
                   )) : (
-                    <div className="px-4 py-6 text-xs text-slate-400 font-medium text-center italic">No processes found</div>
+                    <div className="px-4 py-6 text-xs text-slate-400 font-medium text-center italic">{tr("No processes found")}</div>
                   )}
                 </div>
               </div>
@@ -787,18 +778,14 @@ function ProcessBuilderInner() {
             onClick={() => addStep("action")}
             className="flex items-center gap-1.5 px-3 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold text-xs shadow-sm"
           >
-            <FiPlus className="w-3.5 h-3.5 text-blue-600" />
-            Add Step
-          </button>
+            <FiPlus className="w-3.5 h-3.5 text-blue-600" />{tr("Add Step")}</button>
           {/* Save */}
           <button
             onClick={() => saveSequence(true)}
             disabled={!selectedProcessId || isSaving}
             className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all font-bold text-xs shadow-md shadow-blue-600/20 disabled:opacity-50"
           >
-            {isSaving ? <FiActivity className="animate-spin w-3.5 h-3.5" /> : <FiSave className="w-3.5 h-3.5" />}
-            Sync Architecture
-          </button>
+            {isSaving ? <FiActivity className="animate-spin w-3.5 h-3.5" /> : <FiSave className="w-3.5 h-3.5" />}{tr("Sync Architecture")}</button>
         </div>
       </div>
 
@@ -808,7 +795,7 @@ function ProcessBuilderInner() {
           <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-50">
             <div className="flex flex-col items-center gap-3">
               <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-100 border-t-blue-600" />
-              <p className="text-sm font-semibold text-slate-500">Loading process...</p>
+              <p className="text-sm font-semibold text-slate-500">{tr("Loading process...")}</p>
             </div>
           </div>
         )}
@@ -850,9 +837,7 @@ function ProcessBuilderInner() {
           {selectedProcessId && (
             <Panel position="top-left">
               <button className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg font-bold text-xs uppercase tracking-wider shadow-lg shadow-blue-600/20">
-                <FiLayers className="w-3.5 h-3.5" />
-                Process Map
-              </button>
+                <FiLayers className="w-3.5 h-3.5" />{tr("Process Map")}</button>
             </Panel>
           )}
 
@@ -863,7 +848,7 @@ function ProcessBuilderInner() {
                 <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100 border border-slate-200">
                   <FiLayers className="w-7 h-7 text-slate-400" />
                 </div>
-                <p className="text-sm font-semibold text-slate-500">Select a process from the header to begin</p>
+                <p className="text-sm font-semibold text-slate-500">{tr("Select a process from the header to begin")}</p>
               </div>
             </Panel>
           )}

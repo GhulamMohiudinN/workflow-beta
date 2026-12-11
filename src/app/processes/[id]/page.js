@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../i18n/tr";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -115,7 +116,7 @@ function SortableItem({
               {...attributes}
               {...listeners}
               className="p-1 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing"
-              title="Drag to reorder"
+              title={tr("Drag to reorder")}
             >
               <div className="flex flex-col space-y-0.5">
                 <RxDragHandleDots1 className="h-6 w-6 text-gray-400 hover:text-cyan-600" />
@@ -127,11 +128,11 @@ function SortableItem({
         <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-gray-100">
           <div className="flex items-center gap-1.5 text-sm text-gray-600">
             <FiUser className="h-4 w-4" />
-            <span>{activity.assignee}</span>
+            <span>{tr(activity.assignee)}</span>
           </div>
           <div className="flex items-center gap-1.5 text-sm text-gray-600">
             <FiClock className="h-4 w-4" />
-            <span>{activity.timeEstimate}</span>
+            <span>{tr(activity.timeEstimate)}</span>
           </div>
           {showTimeframe && (
             <div className="flex items-center gap-1.5 text-sm text-gray-600">
@@ -214,17 +215,17 @@ export default function ProcessDetailPage() {
   };
 
   const formatDate = useCallback((dateString) => {
-    if (!dateString) return "Never";
+    if (!dateString) return tr("Never");
     const date = new Date(dateString);
     const now = new Date();
     const diffTime = Math.abs(now - date);
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 0) return "Today";
-    if (diffDays === 1) return "Yesterday";
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-    return `${Math.floor(diffDays / 30)} months ago`;
+    if (diffDays === 0) return tr("Today");
+    if (diffDays === 1) return tr("Yesterday");
+    if (diffDays < 7) return tr("{0} days ago", [diffDays]);
+    if (diffDays < 30) return tr("{0} weeks ago", [Math.floor(diffDays / 7)]);
+    return tr("{0} months ago", [Math.floor(diffDays / 30)]);
   }, []);
 
   const getCategoryColor = useCallback((category) => {
@@ -364,7 +365,7 @@ export default function ProcessDetailPage() {
         setError(null);
 
         if (!id) {
-          setError("Process ID not found");
+          setError(tr("Process ID not found"));
           return;
         }
 
@@ -384,12 +385,12 @@ export default function ProcessDetailPage() {
           );
           setProcess(transformedData);
         } else {
-          setError(processResult.error || "Failed to load process details");
+          setError(processResult.error || tr("Failed to load process details"));
           setProcess(null);
         }
       } catch (err) {
         console.error("Error fetching process:", err);
-        setError("An unexpected error occurred. Please try again.");
+        setError(tr("An unexpected error occurred. Please try again."));
         setProcess(null);
       } finally {
         setIsLoading(false);
@@ -431,13 +432,13 @@ export default function ProcessDetailPage() {
   const getStatusText = (status) => {
     switch (status) {
       case "completed":
-        return "Completed";
+        return tr("Completed");
       case "in-progress":
-        return "In Progress";
+        return tr("In Progress");
       case "pending":
-        return "Pending";
+        return tr("Pending");
       default:
-        return status;
+        return tr(status);
     }
   };
 
@@ -446,7 +447,7 @@ export default function ProcessDetailPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading process details...</p>
+          <p className="text-gray-600">{tr("Loading process details...")}</p>
         </div>
       </div>
     );
@@ -459,19 +460,17 @@ export default function ProcessDetailPage() {
           <FiAlertCircle className="h-12 w-12 text-red-500" />
         </div>
         <h3 className="text-lg font-medium text-gray-900 mb-2">
-          {error || "Process not found"}
+          {error || tr("Process not found")}
         </h3>
         <p className="text-sm text-gray-600 mb-6">
           {error
-            ? "Unable to load the process details. Please try again."
-            : "The process you're looking for doesn't exist."}
+            ? tr("Unable to load the process details. Please try again.")
+            : tr("The process you're looking for doesn't exist.")}
         </p>
         <Link
           href="/processes"
           className="text-cyan-700 hover:underline font-medium"
-        >
-          Back to Processes
-        </Link>
+        >{tr("Back to Processes")}</Link>
       </div>
     );
   }
@@ -510,12 +509,12 @@ export default function ProcessDetailPage() {
                           : "bg-amber-100 text-amber-800"
                     }`}
                   >
-                    {process.status}
+                    {tr(process.status)}
                   </span>
                   {process.category && (
                     <span className="px-3 py-1 bg-teal-100 text-teal-700 text-sm rounded-full font-medium flex items-center gap-1">
                       <FiTag className="h-3.5 w-3.5" />
-                      {process.category}
+                      {tr(process.category)}
                     </span>
                   )}
                 </div>
@@ -531,9 +530,7 @@ export default function ProcessDetailPage() {
             href={`/processes/${process.id}/edit`}
             className="px-5 py-2.5 bg-cyan-700 text-white rounded-lg hover:bg-cyan-800 transition-all flex items-center gap-2 shadow-md shadow-cyan-700/20 hover:shadow-lg"
           >
-            <FiEdit2 className="h-4 w-4" />
-            Edit Process
-          </Link>
+            <FiEdit2 className="h-4 w-4" />{tr("Edit Process")}</Link>
         </div>
       </div>
 
@@ -543,32 +540,32 @@ export default function ProcessDetailPage() {
         <div className="bg-white/90 rounded-xl border border-cyan-100 p-4 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <FiUsers className="h-5 w-5 text-cyan-700" />
-            <span className="text-xs text-gray-400">Assigned</span>
+            <span className="text-xs text-gray-400">{tr("Assigned")}</span>
           </div>
           {process.assignees?.length ? (
             <>
-              <p className="text-xl  font-bold">{process.category} Team</p>
-              <p className="text-xs text-gray-500 mt-1">Team members</p>
+              <p className="text-xl  font-bold">{tr("{0} Team", [process.category])}</p>
+              <p className="text-xs text-gray-500 mt-1">{tr("Team members")}</p>
             </>
           ) : (
             <>
-              <p className="text-lg font-bold text-gray-400 mt-1">Unassigned</p>
-              <p className="text-xs text-gray-400 mt-1">No members yet</p>
+              <p className="text-lg font-bold text-gray-400 mt-1">{tr("Unassigned")}</p>
+              <p className="text-xs text-gray-400 mt-1">{tr("No members yet")}</p>
             </>
           )}
         </div>
         <div className="bg-white/90 rounded-xl border border-cyan-100 p-4 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <FiLayers className="h-5 w-5 text-teal-700" />
-            <span className="text-xs text-gray-400">Steps</span>
+            <span className="text-xs text-gray-400">{tr("Steps")}</span>
           </div>
           <p className="text-2xl font-bold text-gray-900">{process.steps}</p>
-          <p className="text-xs text-gray-500 mt-1">Total Activities</p>
+          <p className="text-xs text-gray-500 mt-1">{tr("Total Activities")}</p>
         </div>
         <div className="bg-white/90 rounded-xl border border-cyan-100 p-4 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <FiClock className="h-5 w-5 text-emerald-700" />
-            <span className="text-xs text-gray-400">Progress</span>
+            <span className="text-xs text-gray-400">{tr("Progress")}</span>
           </div>
           <p className="text-2xl font-bold text-gray-900">
             {process.completion}%
@@ -583,12 +580,12 @@ export default function ProcessDetailPage() {
         <div className="bg-white/90 rounded-xl border border-cyan-100 p-4 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <FiCalendar className="h-5 w-5 text-slate-600" />
-            <span className="text-xs text-gray-400">Updated</span>
+            <span className="text-xs text-gray-400">{tr("Updated")}</span>
           </div>
           <p className="text-lg font-bold text-gray-900">
             {process.lastUpdated}
           </p>
-          <p className="text-xs text-gray-500 mt-1">Last modified</p>
+          <p className="text-xs text-gray-500 mt-1">{tr("Last modified")}</p>
         </div>
       </div>
 
@@ -600,15 +597,11 @@ export default function ProcessDetailPage() {
               <button
                 onClick={() => setViewMode("timeline")}
                 className={`px-3 py-1.5 rounded-md text-sm transition-all ${viewMode === "timeline" ? "bg-cyan-700 text-white shadow-sm" : "text-gray-600 hover:bg-gray-200"}`}
-              >
-                Timeline
-              </button>
+              >{tr("Timeline")}</button>
               <button
                 onClick={() => setViewMode("list")}
                 className={`px-3 py-1.5 rounded-md text-sm transition-all ${viewMode === "list" ? "bg-cyan-700 text-white shadow-sm" : "text-gray-600 hover:bg-gray-200"}`}
-              >
-                List View
-              </button>
+              >{tr("List View")}</button>
             </div>
             <div className="h-6 w-px bg-gray-300"></div>
             <div className="flex items-center gap-2">
@@ -616,16 +609,12 @@ export default function ProcessDetailPage() {
                 onClick={() => setShowTimeframe(!showTimeframe)}
                 className={`px-3 py-1.5 rounded-lg text-sm flex items-center gap-1.5 transition-all ${showTimeframe ? "bg-cyan-100 text-cyan-700" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
-                <FiDollarSign className="h-4 w-4" />
-                Show Costs
-              </button>
+                <FiDollarSign className="h-4 w-4" />{tr("Show Costs")}</button>
               <button
                 onClick={() => setShowTags(!showTags)}
                 className={`px-3 py-1.5 rounded-lg text-sm flex items-center gap-1.5 transition-all ${showTags ? "bg-cyan-100 text-cyan-700" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
-                <FiTag className="h-4 w-4" />
-                Show Tags
-              </button>
+                <FiTag className="h-4 w-4" />{tr("Show Tags")}</button>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -633,7 +622,7 @@ export default function ProcessDetailPage() {
               <button
                 onClick={zoomOut}
                 className="p-1.5 hover:bg-white rounded-md transition-colors"
-                title="Zoom Out"
+                title={tr("Zoom Out")}
               >
                 <FiMinus className="h-4 w-4" />
               </button>
@@ -646,7 +635,7 @@ export default function ProcessDetailPage() {
               <button
                 onClick={zoomIn}
                 className="p-1.5 hover:bg-white rounded-md transition-colors"
-                title="Zoom In"
+                title={tr("Zoom In")}
               >
                 <FiPlus className="h-4 w-4" />
               </button>
@@ -654,13 +643,13 @@ export default function ProcessDetailPage() {
             <div className="h-6 w-px bg-gray-300"></div>
             <button
               className="p-2 text-gray-400 hover:text-cyan-700 transition-colors"
-              title="Download Map"
+              title={tr("Download Map")}
             >
               <FiDownload className="h-5 w-5" />
             </button>
             <button
               className="p-2 text-gray-400 hover:text-cyan-700 transition-colors"
-              title="Copy Process"
+              title={tr("Copy Process")}
             >
               <FiCopy className="h-5 w-5" />
             </button>
@@ -674,12 +663,8 @@ export default function ProcessDetailPage() {
         <div className="lg:col-span-2">
           <div className="bg-white/90 rounded-xl border border-cyan-100 shadow-sm overflow-hidden">
             <div className="border-b border-slate-200 px-6 py-4 bg-gradient-to-r from-slate-50 to-white">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Process Activities
-              </h2>
-              <p className="text-sm text-gray-500 mt-0.5">
-                Click any activity to view detailed information
-              </p>
+              <h2 className="text-lg font-semibold text-gray-900">{tr("Process Activities")}</h2>
+              <p className="text-sm text-gray-500 mt-0.5">{tr("Click any activity to view detailed information")}</p>
             </div>
             <div
               className="p-6 transition-all duration-300"
@@ -746,11 +731,11 @@ export default function ProcessDetailPage() {
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <div className="flex items-center gap-1">
                           <FiUser className="h-3 w-3" />
-                          <span>{activity.assignee}</span>
+                          <span>{tr(activity.assignee)}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           <FiClock className="h-3 w-3" />
-                          <span>{activity.timeEstimate}</span>
+                          <span>{tr(activity.timeEstimate)}</span>
                         </div>
                       </div>
                       <div className="mt-2 pt-2 border-t border-gray-100">
@@ -777,9 +762,7 @@ export default function ProcessDetailPage() {
               className="w-full px-5 py-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
             >
               <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <FiInfo className="h-5 w-5 text-cyan-700" />
-                Summary
-              </h3>
+                <FiInfo className="h-5 w-5 text-cyan-700" />{tr("Summary")}</h3>
               {expandedSections.summary ? <FiChevronUp /> : <FiChevronDown />}
             </button>
             {expandedSections.summary && (
@@ -787,9 +770,7 @@ export default function ProcessDetailPage() {
                 {/* Process Expert & Owner — avatar + name */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1.5">
-                      Process Expert
-                    </p>
+                    <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1.5">{tr("Process Expert")}</p>
                     <div className="flex items-center gap-2">
                       {process.processExpert &&
                       process.processExpert !== "System" ? (
@@ -800,14 +781,12 @@ export default function ProcessDetailPage() {
                         </div>
                       )}
                       <p className="font-semibold text-gray-900 text-sm truncate">
-                        {process.processExpert}
+                        {tr(process.processExpert)}
                       </p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1.5">
-                      Process Owner
-                    </p>
+                    <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1.5">{tr("Process Owner")}</p>
                     <div className="flex items-center gap-2">
                       {process.processOwner !== "Unassigned" ? (
                         <MiniAvatar name={process.processOwner} />
@@ -823,47 +802,39 @@ export default function ProcessDetailPage() {
                             : "text-gray-900"
                         }`}
                       >
-                        {process.processOwner}
+                        {tr(process.processOwner)}
                       </p>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1">
-                    Objective
-                  </p>
+                  <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1">{tr("Objective")}</p>
                   <p className="text-sm text-gray-700 leading-relaxed">
                     {process.objective}
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1">
-                    Next Review Date
-                  </p>
+                  <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1">{tr("Next Review Date")}</p>
                   <p className="text-sm font-medium text-gray-900">
                     {process.nextReviewDate}
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1">
-                    Background
-                  </p>
+                  <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1">{tr("Background")}</p>
                   <p className="text-sm text-gray-600 leading-relaxed">
                     {process.background}
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1">
-                    Keywords
-                  </p>
+                  <p className="text-gray-400 text-[10px] uppercase tracking-wide font-semibold mb-1">{tr("Keywords")}</p>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {process.searchKeywords.split(", ").map((kw) => (
                       <span
-                        key={kw}
+                        key={tr(kw)}
                         className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full"
                       >
-                        {kw}
+                        {tr(kw)}
                       </span>
                     ))}
                   </div>
@@ -878,7 +849,7 @@ export default function ProcessDetailPage() {
               onClick={() => toggleSection("changeLog")}
               className="w-full px-5 py-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
             >
-              <h3 className="font-semibold text-gray-900">Change Log</h3>
+              <h3 className="font-semibold text-gray-900">{tr("Change Log")}</h3>
               {expandedSections.changeLog ? <FiChevronUp /> : <FiChevronDown />}
             </button>
             {expandedSections.changeLog && (
@@ -886,7 +857,7 @@ export default function ProcessDetailPage() {
                 {process.changeLog.map((log, idx) => (
                   <div key={idx} className="border-l-2 border-cyan-600 pl-3">
                     <p className="text-sm font-medium text-gray-900">
-                      {log.status}
+                      {tr(log.status)}
                     </p>
                     <p className="text-xs text-gray-500">
                       {log.user} • {log.date}
@@ -907,9 +878,7 @@ export default function ProcessDetailPage() {
               className="w-full px-5 py-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
             >
               <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <FiFileText className="h-5 w-5 text-cyan-700" />
-                Documents ({process.documents.length})
-              </h3>
+                <FiFileText className="h-5 w-5 text-cyan-700" />{tr("Documents ({0})", [process.documents.length])}</h3>
               {expandedSections.documents ? <FiChevronUp /> : <FiChevronDown />}
             </button>
             {expandedSections.documents && (
@@ -928,9 +897,7 @@ export default function ProcessDetailPage() {
                       </p>
                     </div>
                     <button className="text-cyan-700 hover:text-cyan-800 text-sm flex items-center gap-1">
-                      <FiEye className="h-4 w-4" />
-                      View
-                    </button>
+                      <FiEye className="h-4 w-4" />{tr("View")}</button>
                   </div>
                 ))}
               </div>
@@ -1055,18 +1022,14 @@ export default function ProcessDetailPage() {
             </div>
             <div className="p-6 space-y-5">
               <div>
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  Description
-                </label>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tr("Description")}</label>
                 <p className="text-gray-800 mt-1">
                   {selectedActivity.description}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                    Assigned To
-                  </label>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tr("Assigned To")}</label>
                   <div className="flex items-center gap-2 mt-1">
                     <div className="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center">
                       <span className="text-xs font-semibold text-cyan-700">
@@ -1075,47 +1038,39 @@ export default function ProcessDetailPage() {
                       </span>
                     </div>
                     <p className="font-medium text-gray-900">
-                      {selectedActivity.assignee}
+                      {tr(selectedActivity.assignee)}
                     </p>
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                    Time Estimate
-                  </label>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tr("Time Estimate")}</label>
                   <div className="flex items-center gap-2 mt-1">
                     <FiClock className="h-4 w-4 text-gray-400" />
                     <p className="font-medium text-gray-900">
-                      {selectedActivity.timeEstimate}
+                      {tr(selectedActivity.timeEstimate)}
                     </p>
                   </div>
                 </div>
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  Due Date
-                </label>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tr("Due Date")}</label>
                 <div className="flex items-center gap-2 mt-1">
                   <FiCalendar className="h-4 w-4 text-gray-400" />
                   <p className="text-gray-800">
-                    {selectedActivity.dueDate || "Not set"}
+                    {selectedActivity.dueDate || tr("Not set")}
                   </p>
                 </div>
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  Notes
-                </label>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tr("Notes")}</label>
                 <p className="text-gray-700 bg-gray-50 p-3 rounded-lg mt-1">
-                  {selectedActivity.notes || "No additional notes"}
+                  {selectedActivity.notes || tr("No additional notes")}
                 </p>
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  FAQ / Help
-                </label>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tr("FAQ / Help")}</label>
                 <p className="text-gray-700 bg-cyan-50 p-3 rounded-lg mt-1">
-                  {selectedActivity.faq || "No FAQs available"}
+                  {selectedActivity.faq || tr("No FAQs available")}
                 </p>
               </div>
             </div>

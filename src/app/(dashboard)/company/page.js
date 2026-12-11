@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../../i18n/tr";
 export const dynamic = "force-dynamic";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { toast } from "../../../components/Toast";
@@ -149,7 +150,7 @@ function TimezoneField({ label, value, isEditing, onChange, placeholder = "Searc
         <div className="absolute z-50 left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto rounded-lg border border-[var(--color-border)] bg-white shadow-lg">
           <ul className="py-1">
             {filtered.length === 0 ? (
-              <li className="px-4 py-3 text-sm text-[var(--color-faint)]">No timezones match &quot;{query}&quot;</li>
+              <li className="px-4 py-3 text-sm text-[var(--color-faint)]">{tr("No timezones match \"{0}\"", [query])}</li>
             ) : (
               filtered.map((tz) => (
                 <li
@@ -187,7 +188,7 @@ function FormField({ label, value, isEditing, onChange, type = "text", placehold
       <div>
         <label className="block text-xs font-black text-[var(--color-text)] mb-1.5">{label}</label>
         <select value={value} onChange={(e) => onChange(e.target.value)} className={selectCls}>
-          <option value="">Select {label.toLowerCase()}</option>
+          <option value="">{tr("Select {0}", [label.toLowerCase()])}</option>
           {options.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
         </select>
       </div>
@@ -341,7 +342,7 @@ export default function CompanyPage() {
   }, []);
 
   const handleSave = async () => {
-    if (!company.name || !company.email) { toast.error("Company name and email are required"); return; }
+    if (!company.name || !company.email) { toast.error(tr("Company name and email are required")); return; }
     setIsSaving(true);
     try {
       const payload = {
@@ -354,21 +355,21 @@ export default function CompanyPage() {
         primaryWorkflowTypes: company.primaryWorkflowTypes, notificationPreferences: company.notificationPreferences,
       };
       const data = await authAPI.updateWorkspace(payload);
-      toast.success("Workspace updated successfully!");
+      toast.success(tr("Workspace updated successfully!"));
       if (data.workspace) localStorage.setItem("workspace", JSON.stringify(data.workspace));
       setIsEditing(false);
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Failed to update workspace. Please try again.");
+      toast.error(error?.response?.data?.message || tr("Failed to update workspace. Please try again."));
     } finally { setIsSaving(false); }
   };
 
   // ── Build stats from live data (show skeleton "—" while loading) ─────────
   const fmt = (v) => (v === null ? "—" : String(v));
   const stats = [
-    { label: "Total Members",    value: fmt(statsData.totalMembers),    icon: FiUsers,      toneClass: "bg-blue-50 text-blue-600"    },
-    { label: "Active Processes", value: fmt(statsData.activeProcesses), icon: FiTrendingUp, toneClass: "bg-emerald-50 text-emerald-600" },
-    { label: "Storage Used",     value: "—",                            icon: FiDatabase,   toneClass: "bg-indigo-50 text-indigo-600"  },
-    { label: "Days Active",      value: fmt(statsData.daysActive),      icon: FiCalendar,   toneClass: "bg-teal-50 text-teal-600"    },
+    { label: tr("Total Members"),    value: fmt(statsData.totalMembers),    icon: FiUsers,      toneClass: "bg-blue-50 text-blue-600"    },
+    { label: tr("Active Processes"), value: fmt(statsData.activeProcesses), icon: FiTrendingUp, toneClass: "bg-emerald-50 text-emerald-600" },
+    { label: tr("Storage Used"),     value: "—",                            icon: FiDatabase,   toneClass: "bg-indigo-50 text-indigo-600"  },
+    { label: tr("Days Active"),      value: fmt(statsData.daysActive),      icon: FiCalendar,   toneClass: "bg-teal-50 text-teal-600"    },
   ];
 
   return (
@@ -377,19 +378,19 @@ export default function CompanyPage() {
       {/* ── Page Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-[var(--color-text)]">Company Profile</h1>
+          <h1 className="text-2xl font-black text-[var(--color-text)]">{tr("Company Profile")}</h1>
           <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">
-            {isEditing ? "Edit your company information" : "View and manage your Iris Monde Workspace settings"}
+            {isEditing ? tr("Edit your company information") : tr("View and manage your Iris Monde Workspace settings")}
           </p>
         </div>
         <div className="flex gap-3">
           {isEditing ? (
             <>
-              <Button variant="outline" icon={FiX} onClick={() => setIsEditing(false)} disabled={isSaving}>Cancel</Button>
-              <Button icon={FiSave} onClick={handleSave} loading={isSaving} disabled={isSaving}>Save Changes</Button>
+              <Button variant="outline" icon={FiX} onClick={() => setIsEditing(false)} disabled={isSaving}>{tr("Cancel")}</Button>
+              <Button icon={FiSave} onClick={handleSave} loading={isSaving} disabled={isSaving}>{tr("Save Changes")}</Button>
             </>
           ) : (
-            <Button icon={FiEdit2} onClick={() => setIsEditing(true)}>Edit Information</Button>
+            <Button icon={FiEdit2} onClick={() => setIsEditing(true)}>{tr("Edit Information")}</Button>
           )}
         </div>
       </div>
@@ -415,10 +416,10 @@ export default function CompanyPage() {
       <div className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-white shadow-[var(--shadow-card)]">
         {/* Tab bar */}
         <div className="border-b border-[var(--color-border)] px-5 flex flex-wrap gap-0 overflow-x-auto bg-[var(--color-surface-hover)]">
-          <TabButton active={activeTab === TABS.BASIC}          label="Basic Information" onClick={() => setActiveTab(TABS.BASIC)} />
-          <TabButton active={activeTab === TABS.DETAILS}        label="Company Details"   onClick={() => setActiveTab(TABS.DETAILS)} />
-          <TabButton active={activeTab === TABS.WORKFLOWS}      label="Workflows"         onClick={() => setActiveTab(TABS.WORKFLOWS)} />
-          <TabButton active={activeTab === TABS.NOTIFICATIONS}  label="Notifications"     onClick={() => setActiveTab(TABS.NOTIFICATIONS)} />
+          <TabButton active={activeTab === TABS.BASIC}          label={tr("Basic Information")} onClick={() => setActiveTab(TABS.BASIC)} />
+          <TabButton active={activeTab === TABS.DETAILS}        label={tr("Company Details")}   onClick={() => setActiveTab(TABS.DETAILS)} />
+          <TabButton active={activeTab === TABS.WORKFLOWS}      label={tr("Workflows")}         onClick={() => setActiveTab(TABS.WORKFLOWS)} />
+          <TabButton active={activeTab === TABS.NOTIFICATIONS}  label={tr("Notifications")}     onClick={() => setActiveTab(TABS.NOTIFICATIONS)} />
         </div>
 
         {/* Tab content */}
@@ -428,21 +429,21 @@ export default function CompanyPage() {
           {activeTab === TABS.BASIC && (
             <div className="space-y-8">
               <div>
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">Company Basics</h3>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">{tr("Company Basics")}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormField label="Company Name"  value={company.name}        isEditing={isEditing} onChange={(v) => handleInputChange("name", v)}        placeholder="Enter company name" />
-                  <FormField label="Company Email" value={company.email}       isEditing={isEditing} onChange={(v) => handleInputChange("email", v)}       type="email" placeholder="contact@company.com" />
-                  <FormField label="Industry"      value={company.industry}    isEditing={isEditing} onChange={(v) => handleInputChange("industry", v)}    type="select" options={INDUSTRIES} />
-                  <FormField label="Founded Year"  value={company.foundedYear} isEditing={isEditing} onChange={(v) => handleInputChange("foundedYear", v)} type="number" placeholder="2020" />
+                  <FormField label={tr("Company Name")}  value={company.name}        isEditing={isEditing} onChange={(v) => handleInputChange("name", v)}        placeholder={tr("Enter company name")} />
+                  <FormField label={tr("Company Email")} value={company.email}       isEditing={isEditing} onChange={(v) => handleInputChange("email", v)}       type="email" placeholder="contact@company.com" />
+                  <FormField label={tr("Industry")}      value={company.industry}    isEditing={isEditing} onChange={(v) => handleInputChange("industry", v)}    type="select" options={INDUSTRIES} />
+                  <FormField label={tr("Founded Year")}  value={company.foundedYear} isEditing={isEditing} onChange={(v) => handleInputChange("foundedYear", v)} type="number" placeholder="2020" />
                 </div>
               </div>
               <div className="border-t border-[var(--color-border)] pt-6">
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">Contact Information</h3>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">{tr("Contact Information")}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormField label="Website"      value={company.website}      isEditing={isEditing} onChange={(v) => handleInputChange("website", v)}      type="url" placeholder="https://company.com" />
-                  <FormField label="Phone Number" value={company.phoneNumber}  isEditing={isEditing} onChange={(v) => handleInputChange("phoneNumber", v)}  type="tel" placeholder="+1 (555) 123-4567" />
-                  <FormField label="Headquarters" value={company.headquarters} isEditing={isEditing} onChange={(v) => handleInputChange("headquarters", v)} placeholder="City, Country" />
-                  <FormField label="Company Type" value={company.companyType}  isEditing={isEditing} onChange={(v) => handleInputChange("companyType", v)}  type="select" options={COMPANY_TYPES} />
+                  <FormField label={tr("Website")}      value={company.website}      isEditing={isEditing} onChange={(v) => handleInputChange("website", v)}      type="url" placeholder="https://company.com" />
+                  <FormField label={tr("Phone Number")} value={company.phoneNumber}  isEditing={isEditing} onChange={(v) => handleInputChange("phoneNumber", v)}  type="tel" placeholder="+1 (555) 123-4567" />
+                  <FormField label={tr("Headquarters")} value={company.headquarters} isEditing={isEditing} onChange={(v) => handleInputChange("headquarters", v)} placeholder={tr("City, Country")} />
+                  <FormField label={tr("Company Type")} value={company.companyType}  isEditing={isEditing} onChange={(v) => handleInputChange("companyType", v)}  type="select" options={COMPANY_TYPES} />
                 </div>
               </div>
             </div>
@@ -452,26 +453,26 @@ export default function CompanyPage() {
           {activeTab === TABS.DETAILS && (
             <div className="space-y-8">
               <div>
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">Compliance & Legal</h3>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">{tr("Compliance & Legal")}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormField label="Registration Number" value={company.registrationNumber} isEditing={isEditing} onChange={(v) => handleInputChange("registrationNumber", v)} placeholder="e.g., REG-ACME-001" />
-                  <FormField label="Tax ID / VAT Number"  value={company.taxId}              isEditing={isEditing} onChange={(v) => handleInputChange("taxId", v)}              placeholder="e.g., TAX-ACME-2026" />
+                  <FormField label={tr("Registration Number")} value={company.registrationNumber} isEditing={isEditing} onChange={(v) => handleInputChange("registrationNumber", v)} placeholder={tr("e.g., REG-ACME-001")} />
+                  <FormField label={tr("Tax ID / VAT Number")}  value={company.taxId}              isEditing={isEditing} onChange={(v) => handleInputChange("taxId", v)}              placeholder={tr("e.g., TAX-ACME-2026")} />
                 </div>
               </div>
               <div className="border-t border-[var(--color-border)] pt-6">
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">Business Configuration</h3>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">{tr("Business Configuration")}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormField label="Employee Count"       value={company.employeeCount}      isEditing={isEditing} onChange={(v) => handleInputChange("employeeCount", v)}      type="select" options={EMPLOYEE_RANGES} />
-                  <FormField label="Primary Currency"     value={company.currency}           isEditing={isEditing} onChange={(v) => handleInputChange("currency", v)}           type="select" options={CURRENCIES} />
-                  <FormField label="Timezone"             value={company.timezone}           isEditing={isEditing} onChange={(v) => handleInputChange("timezone", v)}           type="timezone" placeholder="Search timezone..." />
-                  <FormField label="Automation Priority"  value={company.automationPriority} isEditing={isEditing} onChange={(v) => handleInputChange("automationPriority", v)} type="select" options={["low", "medium", "high"]} />
+                  <FormField label={tr("Employee Count")}       value={company.employeeCount}      isEditing={isEditing} onChange={(v) => handleInputChange("employeeCount", v)}      type="select" options={EMPLOYEE_RANGES} />
+                  <FormField label={tr("Primary Currency")}     value={company.currency}           isEditing={isEditing} onChange={(v) => handleInputChange("currency", v)}           type="select" options={CURRENCIES} />
+                  <FormField label={tr("Timezone")}             value={company.timezone}           isEditing={isEditing} onChange={(v) => handleInputChange("timezone", v)}           type="timezone" placeholder={tr("Search timezone...")} />
+                  <FormField label={tr("Automation Priority")}  value={company.automationPriority} isEditing={isEditing} onChange={(v) => handleInputChange("automationPriority", v)} type="select" options={["low", "medium", "high"]} />
                 </div>
               </div>
               <div className="border-t border-[var(--color-border)] pt-6">
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">Team Setup</h3>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">{tr("Team Setup")}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormField label="Initial Team Size"    value={company.initialTeamSize}    isEditing={isEditing} onChange={(v) => handleInputChange("initialTeamSize", v)}    type="select" options={INITIAL_TEAM_SIZES} />
-                  <FormField label="Expected Workflows"   value={company.expectedWorkflows}  isEditing={isEditing} onChange={(v) => handleInputChange("expectedWorkflows", v)}  type="select" options={EXPECTED_WORKFLOW_RANGES} />
+                  <FormField label={tr("Initial Team Size")}    value={company.initialTeamSize}    isEditing={isEditing} onChange={(v) => handleInputChange("initialTeamSize", v)}    type="select" options={INITIAL_TEAM_SIZES} />
+                  <FormField label={tr("Expected Workflows")}   value={company.expectedWorkflows}  isEditing={isEditing} onChange={(v) => handleInputChange("expectedWorkflows", v)}  type="select" options={EXPECTED_WORKFLOW_RANGES} />
                 </div>
               </div>
             </div>
@@ -481,8 +482,8 @@ export default function CompanyPage() {
           {activeTab === TABS.WORKFLOWS && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-1">Primary Workflow Types</h3>
-                <p className="text-xs font-medium text-[var(--color-muted)] mb-5">Select the types of workflows your organisation will manage.</p>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-1">{tr("Primary Workflow Types")}</h3>
+                <p className="text-xs font-medium text-[var(--color-muted)] mb-5">{tr("Select the types of workflows your organisation will manage.")}</p>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                   {workflowTypes.map((type) => {
                     const selected = company.primaryWorkflowTypes.includes(type);
@@ -504,11 +505,11 @@ export default function CompanyPage() {
                 </div>
               </div>
               <div className="border-t border-[var(--color-border)] pt-6">
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">Workflow Details</h3>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-5">{tr("Workflow Details")}</h3>
                 <FormField
-                  label="Expected Workflows Description" value={company.expectedWorkflows} isEditing={isEditing}
+                  label={tr("Expected Workflows Description")} value={company.expectedWorkflows} isEditing={isEditing}
                   onChange={(v) => handleInputChange("expectedWorkflows", v)} type="textarea"
-                  placeholder="Describe the workflows you plan to automate"
+                  placeholder={tr("Describe the workflows you plan to automate")}
                 />
               </div>
             </div>
@@ -518,8 +519,8 @@ export default function CompanyPage() {
           {activeTab === TABS.NOTIFICATIONS && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-sm font-black text-[var(--color-text)] mb-1">Notification Channels</h3>
-                <p className="text-xs font-medium text-[var(--color-muted)] mb-5">Choose how you would like to receive Iris Monde Workspace notifications.</p>
+                <h3 className="text-sm font-black text-[var(--color-text)] mb-1">{tr("Notification Channels")}</h3>
+                <p className="text-xs font-medium text-[var(--color-muted)] mb-5">{tr("Choose how you would like to receive Iris Monde Workspace notifications.")}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {Object.entries(company.notificationPreferences).map(([channel, enabled]) => (
                     <div key={channel} className={`border-2 rounded-lg p-4 transition-all ${enabled ? "border-[var(--color-primary)] bg-blue-50/40" : "border-[var(--color-border)] bg-white"}`}>
@@ -529,12 +530,12 @@ export default function CompanyPage() {
                             <FiToggleLeft className={`h-4 w-4 ${enabled ? "text-[var(--color-primary)]" : "text-[var(--color-faint)]"}`} />
                           </div>
                           <div>
-                            <p className="text-sm font-black text-[var(--color-text)] capitalize">{channel === "inApp" ? "In-App" : channel}</p>
+                            <p className="text-sm font-black text-[var(--color-text)] capitalize">{channel === "inApp" ? tr("In-App") : channel}</p>
                             <p className="text-xs text-[var(--color-muted)] font-medium">
-                              {channel === "email"  && "Email notifications"}
-                              {channel === "slack"  && "Slack notifications"}
-                              {channel === "teams"  && "Microsoft Teams"}
-                              {channel === "inApp"  && "In-app notifications"}
+                              {channel === "email"  && tr("Email notifications")}
+                              {channel === "slack"  && tr("Slack notifications")}
+                              {channel === "teams"  && tr("Microsoft Teams")}
+                              {channel === "inApp"  && tr("In-app notifications")}
                             </p>
                           </div>
                         </div>
@@ -552,9 +553,7 @@ export default function CompanyPage() {
 
               <div className="flex items-start gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-4">
                 <FiAlertCircle className="h-4 w-4 text-[var(--color-primary)] shrink-0 mt-0.5" />
-                <p className="text-xs font-medium text-[var(--color-muted)]">
-                  These notification preferences apply Iris Monde Workspace-wide. Individual settings can be configured in your user profile.
-                </p>
+                <p className="text-xs font-medium text-[var(--color-muted)]">{tr("These notification preferences apply Iris Monde Workspace-wide. Individual settings can be configured in your user profile.")}</p>
               </div>
             </div>
           )}
@@ -567,21 +566,19 @@ export default function CompanyPage() {
         <Card>
           <CardHeader>
             <h2 className="text-sm font-black text-[var(--color-text)] flex items-center gap-2">
-              <FiBriefcase size={15} className="text-[var(--color-primary)]" /> Subscription Status
-            </h2>
+              <FiBriefcase size={15} className="text-[var(--color-primary)]" />{" "}{tr("Subscription Status")}</h2>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex justify-between items-center p-3 bg-[var(--color-bg-soft)] rounded-lg">
-              <span className="text-sm font-semibold text-[var(--color-muted)]">Current Plan</span>
-              <span className="text-sm font-black text-[var(--color-text)]">Enterprise</span>
+              <span className="text-sm font-semibold text-[var(--color-muted)]">{tr("Current Plan")}</span>
+              <span className="text-sm font-black text-[var(--color-text)]">{tr("Enterprise")}</span>
             </div>
             <div className="flex justify-between items-center p-3 bg-[var(--color-bg-soft)] rounded-lg">
-              <span className="text-sm font-semibold text-[var(--color-muted)]">Status</span>
+              <span className="text-sm font-semibold text-[var(--color-muted)]">{tr("Status")}</span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-700">
-                <FiCheck size={11} /> Active
-              </span>
+                <FiCheck size={11} />{" "}{tr("Active")}</span>
             </div>
-            <Button fullWidth className="mt-2">Upgrade Plan</Button>
+            <Button fullWidth className="mt-2">{tr("Upgrade Plan")}</Button>
           </CardContent>
         </Card>
 
@@ -589,14 +586,13 @@ export default function CompanyPage() {
         <Card>
           <CardHeader>
             <h2 className="text-sm font-black text-[var(--color-text)] flex items-center gap-2">
-              <FiShield size={15} className="text-[var(--color-primary)]" /> Security Features
-            </h2>
+              <FiShield size={15} className="text-[var(--color-primary)]" />{" "}{tr("Security Features")}</h2>
           </CardHeader>
           <CardContent className="space-y-3">
             {[
-              { icon: FiShield,   color: "text-[var(--color-primary)]", title: "Enterprise Encryption",  desc: "All data encrypted at rest and in transit" },
-              { icon: FiDatabase, color: "text-indigo-600",              title: "Secure Backend",         desc: "MongoDB with enterprise-grade security" },
-              { icon: FiUsers,    color: "text-emerald-600",             title: "Role-Based Access",      desc: "Fine-grained permission controls" },
+              { icon: FiShield,   color: "text-[var(--color-primary)]", title: tr("Enterprise Encryption"),  desc: tr("All data encrypted at rest and in transit") },
+              { icon: FiDatabase, color: "text-indigo-600",              title: tr("Secure Backend"),         desc: tr("MongoDB with enterprise-grade security") },
+              { icon: FiUsers,    color: "text-emerald-600",             title: tr("Role-Based Access"),      desc: tr("Fine-grained permission controls") },
             ].map(({ icon: Icon, color, title, desc }) => (
               <div key={title} className="flex items-start gap-3 p-3 bg-[var(--color-bg-soft)] rounded-lg">
                 <Icon className={`h-4 w-4 ${color} shrink-0 mt-0.5`} />

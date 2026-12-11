@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../i18n/tr";
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -17,12 +18,12 @@ function formatTimeAgo(iso) {
   if (!iso) return "—";
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
-  if (m < 1) return "Just now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return tr("Just now");
+  if (m < 60) return tr("{0}m ago", [m]);
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
+  if (h < 24) return tr("{0}h ago", [h]);
   const d = Math.floor(h / 24);
-  return d === 1 ? "Yesterday" : `${d}d ago`;
+  return d === 1 ? tr("Yesterday") : tr("{0}d ago", [d]);
 }
 
 function calcProgress(steps = []) {
@@ -31,10 +32,10 @@ function calcProgress(steps = []) {
 }
 
 const statusMeta = {
-  active:    { label: "Active",    variant: "primary" },
-  completed: { label: "Completed", variant: "success" },
-  pending:   { label: "Pending",   variant: "warning" },
-  draft:     { label: "Draft",     variant: "outline" },
+  active:    { get label() { return tr("Active"); },    variant: "primary" },
+  completed: { get label() { return tr("Completed"); }, variant: "success" },
+  pending:   { get label() { return tr("Pending"); },   variant: "warning" },
+  draft:     { get label() { return tr("Draft"); },     variant: "outline" },
 };
 
 const ICON_TONES = [
@@ -117,10 +118,10 @@ export default function UserProcessesPage() {
       if (result.success) {
         setAllProcesses(Array.isArray(result.data) ? result.data : []);
       } else {
-        setError(result.error || "Failed to load processes.");
+        setError(result.error || tr("Failed to load processes."));
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(tr("Something went wrong. Please try again."));
     } finally {
       setIsLoading(false);
     }
@@ -157,9 +158,9 @@ export default function UserProcessesPage() {
         <Card className="max-w-md w-full">
           <CardContent className="py-10 flex flex-col items-center">
             <FiAlertCircle className="h-12 w-12 text-[var(--color-danger)] mb-4" />
-            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">Could not load processes</h2>
+            <h2 className="text-lg font-black text-[var(--color-text)] mb-2">{tr("Could not load processes")}</h2>
             <p className="text-sm text-[var(--color-muted)] mb-6">{error}</p>
-            <Button onClick={loadProcesses} icon={FiRefreshCw}>Try Again</Button>
+            <Button onClick={loadProcesses} icon={FiRefreshCw}>{tr("Try Again")}</Button>
           </CardContent>
         </Card>
       </div>
@@ -171,26 +172,22 @@ export default function UserProcessesPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-[var(--color-text)]">{showingAll ? "Processes" : "My Processes"}</h1>
-          <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">
-            Workflows you are assigned to
-          </p>
+          <h1 className="text-2xl font-black text-[var(--color-text)]">{showingAll ? tr("Processes") : tr("My Processes")}</h1>
+          <p className="mt-1 text-sm font-medium text-[var(--color-muted)]">{tr("Workflows you are assigned to")}</p>
         </div>
         <Button
           variant="outline" icon={FiRefreshCw}
           onClick={loadProcesses} disabled={isLoading}
           className={isLoading ? "animate-spin" : ""}
-        >
-          Refresh
-        </Button>
+        >{tr("Refresh")}</Button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard label={showingAll ? "Total Processes" : "Total Assigned"} value={allProcesses.length} icon={FiLayers}      toneClass="bg-blue-50 text-blue-600" />
-        <StatCard label="Completed"      value={completedCount}       icon={FiCheckCircle} toneClass="bg-emerald-50 text-emerald-600" />
-        <StatCard label="Total Steps"    value={totalSteps}           icon={FiBarChart2}   toneClass="bg-indigo-50 text-indigo-600" />
-        <StatCard label="Avg Progress"   value={`${avgProgress}%`}   icon={FiTrendingUp}  toneClass="bg-amber-50 text-amber-600" />
+        <StatCard label={showingAll ? tr("Total Processes") : tr("Total Assigned")} value={allProcesses.length} icon={FiLayers}      toneClass="bg-blue-50 text-blue-600" />
+        <StatCard label={tr("Completed")}      value={completedCount}       icon={FiCheckCircle} toneClass="bg-emerald-50 text-emerald-600" />
+        <StatCard label={tr("Total Steps")}    value={totalSteps}           icon={FiBarChart2}   toneClass="bg-indigo-50 text-indigo-600" />
+        <StatCard label={tr("Avg Progress")}   value={`${avgProgress}%`}   icon={FiTrendingUp}  toneClass="bg-amber-50 text-amber-600" />
       </div>
 
       {/* Search */}
@@ -200,7 +197,7 @@ export default function UserProcessesPage() {
             <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-faint)]" size={16} />
             <input
               type="text" value={search} onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search processes by name, description, or category..."
+              placeholder={tr("Search processes by name, description, or category...")}
               className="app-focus h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] pl-10 pr-9 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)]"
             />
             {search && (
@@ -219,9 +216,7 @@ export default function UserProcessesPage() {
       {userRole === "viewer" && (
         <div className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-4 py-3">
           <FiEye className="h-4 w-4 text-[var(--color-primary)] flex-shrink-0" />
-          <p className="text-sm font-semibold text-[var(--color-muted)]">
-            You have view access. To create or edit processes, contact your workspace admin.
-          </p>
+          <p className="text-sm font-semibold text-[var(--color-muted)]">{tr("You have view access. To create or edit processes, contact your workspace admin.")}</p>
         </div>
       )}
 
@@ -237,17 +232,15 @@ export default function UserProcessesPage() {
               <FiLayers size={24} />
             </div>
             <h3 className="text-lg font-black text-[var(--color-text)]">
-              {debouncedSearch ? "No results found" : "No processes assigned yet"}
+              {debouncedSearch ? tr("No results found") : tr("No processes assigned yet")}
             </h3>
             <p className="mt-2 max-w-md text-sm font-medium text-[var(--color-muted)]">
               {debouncedSearch
-                ? "Try adjusting your search query."
-                : "Contact your workspace admin to get processes assigned to you."}
+                ? tr("Try adjusting your search query.")
+                : tr("Contact your workspace admin to get processes assigned to you.")}
             </p>
             {debouncedSearch && (
-              <button onClick={() => setSearch("")} className="mt-4 text-xs font-bold text-[var(--color-primary)] hover:underline">
-                Clear search
-              </button>
+              <button onClick={() => setSearch("")} className="mt-4 text-xs font-bold text-[var(--color-primary)] hover:underline">{tr("Clear search")}</button>
             )}
           </CardContent>
         </Card>
@@ -275,18 +268,17 @@ export default function UserProcessesPage() {
                   <div className="min-h-[56px]">
                     <h3 className="line-clamp-1 text-sm font-black text-[var(--color-text)]">{process.name}</h3>
                     <p className="mt-1 line-clamp-2 text-xs font-medium text-[var(--color-muted)]">
-                      {process.description || "No description provided."}
+                      {process.description || tr("No description provided.")}
                     </p>
                   </div>
 
                   <div className="mt-4 space-y-1.5 text-xs text-[var(--color-muted)]">
                     <span className="flex items-center gap-1.5">
-                      <FiClock size={12} /> Updated: {formatTimeAgo(process.updatedAt)}
-                    </span>
+                      <FiClock size={12} />{" "}{tr("Updated: {0}", [formatTimeAgo(process.updatedAt)])}</span>
                     {assigneeNames && (
                       <span className="flex items-start gap-1.5">
                         <FiUsers size={12} className="mt-0.5 shrink-0" />
-                        <span className="line-clamp-1">Assigned: {assigneeNames}</span>
+                        <span className="line-clamp-1">{tr("Assigned: {0}", [assigneeNames])}</span>
                       </span>
                     )}
                   </div>
@@ -294,7 +286,7 @@ export default function UserProcessesPage() {
                   {/* Progress */}
                   <div className="mt-4">
                     <div className="flex justify-between text-[10px] mb-1">
-                      <span className="text-[var(--color-muted)] font-semibold">Progress</span>
+                      <span className="text-[var(--color-muted)] font-semibold">{tr("Progress")}</span>
                       <span className="font-black text-[var(--color-text)]">
                         {progress}% ({(process.steps || []).filter(s => s.status === "completed").length}/{(process.steps || []).length})
                       </span>
@@ -312,8 +304,7 @@ export default function UserProcessesPage() {
                       href={`/users/processesUsers/${pid}`}
                       className="app-focus inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-black text-[var(--color-primary)] hover:bg-blue-100 transition-colors"
                     >
-                      <FiEye size={13} /> View Details
-                    </Link>
+                      <FiEye size={13} />{" "}{tr("View Details")}</Link>
                   </div>
                 </CardContent>
               </Card>
