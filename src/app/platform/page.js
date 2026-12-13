@@ -12,7 +12,7 @@ import { LanguageSwitch } from "../../i18n";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FiPlus, FiRefreshCw, FiLogOut, FiMail, FiCheck, FiClock, FiX, FiSend, FiKey, FiPieChart } from "react-icons/fi";
+import { FiPlus, FiRefreshCw, FiLogOut, FiMail, FiCheck, FiClock, FiX, FiSend, FiKey, FiPieChart, FiEdit2, FiTrash2 } from "react-icons/fi";
 import { platformAPI } from "../api/platformAPI";
 import { authAPI } from "../api/auth";
 import { toast } from "../../components/Toast";
@@ -23,6 +23,14 @@ const fmtDate = (value) => {
   return Number.isNaN(d.getTime())
     ? "—"
     : d.toLocaleDateString(dateLocale(), { day: "2-digit", month: "short", year: "numeric" });
+};
+
+const fmtDateTime = (value) => {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleString(dateLocale(), { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 };
 
 const EMPTY_FORM = {
@@ -53,6 +61,190 @@ function InvitationBadge({ administrator }) {
       {accepted ? <FiCheck size={12} /> : <FiClock size={12} />}
       {accepted ? tr("Active") : tr("Invitation pending")}
     </span>
+  );
+}
+
+/** A centred dialog over the console. */
+function Dialog({ title, onClose, children }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onMouseDown={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <h2 className="text-base font-black text-[var(--color-text)]">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={tr("Close")}
+            className="rounded p-1 text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)]"
+          >
+            <FiX size={16} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Fixes a company after it was created. The usual reason is a mistyped
+ * administrator email: the invitation can never arrive, so the corrected
+ * address gets a fresh one. Once the administrator has joined, the email is
+ * the one they sign in with and is not changed from here.
+ */
+function EditCompanyDialog({ company, onClose, onSaved }) {
+  const accepted = company.administrator?.invitationStatus === "accepted";
+  const [values, setValues] = useState({
+    companyName: company.companyName || "",
+    adminName: company.administrator?.name || "",
+    adminEmail: company.administrator?.email || "",
+  });
+  const [saving, setSaving] = useState(false);
+  const emailChanged =
+    !accepted && values.adminEmail.trim().toLowerCase() !== (company.administrator?.email || "").toLowerCase();
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const payload = { companyName: values.companyName };
+    if (company.administrator) {
+      payload.adminName = values.adminName;
+      if (!accepted) payload.adminEmail = values.adminEmail;
+    }
+    setSaving(true);
+    try {
+      const result = await platformAPI.updateCompany(company.id, payload);
+      if (result.emailChanged && result.invitationSent === false) {
+        toast.error(result.message || tr("Saved, but the invitation could not be sent."), { duration: 8000 });
+      } else {
+        toast.success(result.message || tr("Company updated."));
+      }
+      onSaved();
+    } catch (err) {
+      toast.error(err.response?.data?.message || tr("Could not update the company."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const field = (key, label, type = "text", disabled = false) => (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-bold text-[var(--color-text)]">{label}</span>
+      <input
+        type={type}
+        required
+        disabled={disabled}
+        value={values[key]}
+        onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))}
+        className="w-full rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] disabled:bg-[var(--color-bg-soft)] disabled:text-[var(--color-muted)]"
+      />
+    </label>
+  );
+
+  return (
+    <Dialog title={tr("Edit company")} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        {field("companyName", tr("Company name"))}
+        {company.administrator && (
+          <>
+            {field("adminName", tr("Administrator name"))}
+            {field("adminEmail", tr("Administrator email"), "email", accepted)}
+            <p className="text-xs text-[var(--color-muted)]">
+              {accepted
+                ? tr("The administrator has joined and signs in with this email, so it cannot be changed here.")
+                : emailChanged
+                  ? tr("A new invitation will be sent to the new address. The old link will stop working.")
+                  : tr("If the invitation never arrived, check this address for typos.")}
+            </p>
+          </>
+        )}
+        <div className="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-bg-soft)]"
+          >
+            {tr("Cancel")}
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
+          >
+            {saving ? tr("Saving…") : emailChanged ? tr("Save and send invitation") : tr("Save")}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/** Deleting a company removes everyone and everything in it, so the name must be typed to confirm. */
+function DeleteCompanyDialog({ company, onClose, onDeleted }) {
+  const [typed, setTyped] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const matches = typed.trim().toLowerCase() === (company.companyName || "").trim().toLowerCase();
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!matches) return;
+    setDeleting(true);
+    try {
+      const result = await platformAPI.deleteCompany(company.id);
+      toast.success(result.message || tr("Company deleted."));
+      onDeleted();
+    } catch (err) {
+      toast.error(err.response?.data?.message || tr("Could not delete the company."));
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Dialog title={tr("Delete company")} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-sm text-[var(--color-text)]">
+          {tr("This permanently deletes {0} and everything in it: its users, processes, IRIS reports, contracts, invoices and uploaded files. This cannot be undone.", [company.companyName])}
+        </p>
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-bold text-[var(--color-text)]">
+            {tr("Type the company name to confirm")}
+          </span>
+          <input
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={company.companyName}
+            className="w-full rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-red-500"
+          />
+        </label>
+        <div className="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-bg-soft)]"
+          >
+            {tr("Cancel")}
+          </button>
+          <button
+            type="submit"
+            disabled={!matches || deleting}
+            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-40"
+          >
+            {deleting ? tr("Deleting…") : tr("Delete permanently")}
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
@@ -149,6 +341,8 @@ export default function PlatformConsole() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [resendingId, setResendingId] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -405,24 +599,48 @@ export default function PlatformConsole() {
                       </td>
                       <td className="px-4 py-3">
                         <InvitationBadge administrator={company.administrator} />
+                        {company.administrator?.invitationStatus !== "accepted" &&
+                          company.administrator?.invitationSentAt && (
+                            <div className="mt-1 text-[11px] text-[var(--color-muted)]">
+                              {tr("Sent {0}", [fmtDateTime(company.administrator.invitationSentAt)])}
+                            </div>
+                          )}
                       </td>
                       <td className="px-4 py-3 text-[var(--color-text)]">{company.userCount}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-[var(--color-muted)]">
                         {fmtDate(company.createdAt)}
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        {company.administrator &&
-                          company.administrator.invitationStatus !== "accepted" && (
-                            <button
-                              onClick={() => resend(company)}
-                              disabled={resendingId === company.id}
-                              title={tr("Send a fresh invitation")}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-bold text-[var(--color-text)] hover:bg-[var(--color-bg-soft)] disabled:opacity-50"
-                            >
-                              <FiSend size={12} />
-                              {resendingId === company.id ? tr("Sending…") : tr("Resend")}
-                            </button>
-                          )}
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {company.administrator &&
+                            company.administrator.invitationStatus !== "accepted" && (
+                              <button
+                                onClick={() => resend(company)}
+                                disabled={resendingId === company.id}
+                                title={tr("Send a fresh invitation")}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-bold text-[var(--color-text)] hover:bg-[var(--color-bg-soft)] disabled:opacity-50"
+                              >
+                                <FiSend size={12} />
+                                {resendingId === company.id ? tr("Sending…") : tr("Resend")}
+                              </button>
+                            )}
+                          <button
+                            onClick={() => setEditing(company)}
+                            title={tr("Edit company")}
+                            aria-label={tr("Edit company")}
+                            className="rounded-lg p-2 text-[var(--color-muted)] hover:bg-[var(--color-bg-soft)] hover:text-[var(--color-primary)]"
+                          >
+                            <FiEdit2 size={14} />
+                          </button>
+                          <button
+                            onClick={() => setDeleting(company)}
+                            title={tr("Delete company")}
+                            aria-label={tr("Delete company")}
+                            className="rounded-lg p-2 text-[var(--color-muted)] hover:bg-red-50 hover:text-red-600"
+                          >
+                            <FiTrash2 size={14} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -432,6 +650,27 @@ export default function PlatformConsole() {
           </div>
         </div>
       </main>
+
+      {editing && (
+        <EditCompanyDialog
+          company={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
+      {deleting && (
+        <DeleteCompanyDialog
+          company={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => {
+            setDeleting(null);
+            load();
+          }}
+        />
+      )}
     </div>
   );
 }

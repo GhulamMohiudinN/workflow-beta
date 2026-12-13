@@ -15,6 +15,19 @@ export const platformAPI = {
     return response.data;
   },
 
+  // Corrects the company name, or its administrator's name or email. A new
+  // email gets a fresh invitation — check `emailChanged` and `invitationSent`.
+  updateCompany: async (companyId, payload) => {
+    const response = await api.patch(`/platform/companies/${companyId}`, payload);
+    return response.data;
+  },
+
+  // Deletes the company and everything in it. Cannot be undone.
+  deleteCompany: async (companyId) => {
+    const response = await api.delete(`/platform/companies/${companyId}`);
+    return response.data;
+  },
+
   // Issues a fresh invitation. Covers both a send that failed and an
   // invitation that expired before it was used.
   resendInvitation: async (companyId) => {

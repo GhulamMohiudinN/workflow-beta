@@ -6,12 +6,13 @@ import {
   FiUsers, FiUserPlus, FiSearch, FiFilter, FiMail, FiEdit2, FiTrash2,
   FiCheckCircle, FiXCircle, FiShield, FiEye, FiX, FiAlertTriangle,
   FiChevronLeft, FiChevronRight, FiRefreshCw, FiUser, FiClock,
-  FiCalendar, FiSave, FiToggleLeft, FiStar,
+  FiCalendar, FiSave, FiToggleLeft, FiStar, FiSend,
 } from "react-icons/fi";
 import { userAPI } from "../../api/userAPI";
 import { Card, CardContent, CardHeader } from "../../../components/Card";
 import { Button } from "../../../components/Button";
 import { Badge } from "../../../components/Badge";
+import { toast } from "../../../components/Toast";
 
 // ─── Constants & Helpers ────────────────────────────────────────────────────
 
@@ -387,6 +388,7 @@ export default function UsersPage() {
   const [viewUser,   setViewUser]   = useState(null);
   const [editUser,   setEditUser]   = useState(null);
   const [deleteUser, setDeleteUser] = useState(null);
+  const [resendingId, setResendingId] = useState(null);
 
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const searchTimer = useRef(null);
@@ -439,6 +441,20 @@ export default function UsersPage() {
     setUsers((prev) => prev.map((u) => (u._id === updated._id || u.id === updated.id) ? updated : u));
     setEditUser(null);
     fetchUsers(pagination.page);
+  };
+
+  // A pending member whose email was lost or whose link expired.
+  const resendInvitation = async (u) => {
+    const id = u._id || u.id;
+    setResendingId(id);
+    try {
+      const result = await userAPI.resendInvitation(id);
+      toast.success(result?.message || tr("Invitation sent."));
+    } catch (err) {
+      toast.error(err?.response?.data?.message || tr("Could not send the invitation."));
+    } finally {
+      setResendingId(null);
+    }
   };
 
   const handleDeleted = (id) => {
@@ -577,11 +593,11 @@ export default function UsersPage() {
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <Badge variant={roleBadgeVariant(u.role)} size="sm" className="capitalize">{u.role || "—"}</Badge>
+                      <Badge variant={roleBadgeVariant(u.role)} size="sm" className="capitalize">{u.role ? tr(u.role) : "—"}</Badge>
                     </td>
                     <td className="px-5 py-4">
                       <Badge variant={statusBadgeVariant(u.invitationStatus || "active")} size="sm" className="capitalize">
-                        {u.invitationStatus || "active"}
+                        {tr(u.invitationStatus || "active")}
                       </Badge>
                     </td>
                     <td className="px-5 py-4 text-sm font-semibold text-[var(--color-muted)]">
@@ -607,6 +623,17 @@ export default function UsersPage() {
                             server refuses both actions on them anyway. */}
                         {u.userType === "member" && (
                           <>
+                            {u.invitationStatus === "pending" && (
+                              <button
+                                onClick={() => resendInvitation(u)}
+                                disabled={resendingId === (u._id || u.id)}
+                                className="app-focus flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-muted)] hover:bg-amber-50 hover:text-amber-600 transition-colors disabled:opacity-40"
+                                title={tr("Resend invitation")}
+                                aria-label={tr("Resend invitation")}
+                              >
+                                <FiSend size={15} />
+                              </button>
+                            )}
                             <button
                               onClick={() => setEditUser(u)}
                               className="app-focus flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] transition-colors"

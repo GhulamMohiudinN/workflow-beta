@@ -85,6 +85,15 @@ export const userAPI = {
     }
   },
 
+    /**
+   * POST /users/resend-invitation/:userId — a fresh invitation for a member
+   * who has not joined yet. The previous link stops working.
+   */
+  resendInvitation: async (userId) => {
+    const response = await api.post(`/users/resend-invitation/${userId}`);
+    return response.data;
+  },
+
   /**
    * DELETE /users/delete-user/:userId
    * Superadmin only.
