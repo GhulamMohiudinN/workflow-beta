@@ -20,6 +20,8 @@ export default function ResetPasswordClient() {
   // on the server. useSearchParams() is always synchronous on the client.
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  // A donor invited by the admin lands here to choose their first password.
+  const page = searchParams.get("invite") === "1" ? "auth.invitePage" : "auth.resetPage";
 
   const [loading,             setLoading]             = useState(false);
   const [error,               setError]               = useState(null);
@@ -48,8 +50,8 @@ export default function ResetPasswordClient() {
     setSuccess(null);
     try {
       await authAPI.resetPassword(token, data.password, data.confirmPassword);
-      setSuccess(t("auth.resetPage.success"));
-      toast.success(t("auth.resetPage.successToast"));
+      setSuccess(t(`${page}.success`));
+      toast.success(t(`${page}.successToast`));
       setTimeout(() => router.push("/login"), 1500);
     } catch (err) {
       const message =
@@ -81,9 +83,9 @@ export default function ResetPasswordClient() {
           </div>
 
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-black text-[var(--color-text)]">{t("auth.resetPage.title")}</h2>
+            <h2 className="text-2xl font-black text-[var(--color-text)]">{t(`${page}.title`)}</h2>
             <p className="mt-2 text-sm text-[var(--color-muted)] font-medium">
-              {t("auth.resetPage.intro")}
+              {t(`${page}.intro`)}
             </p>
           </div>
 
@@ -156,7 +158,7 @@ export default function ResetPasswordClient() {
                 disabled={loading}
                 className="w-full rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] py-3 text-sm font-black text-white transition-colors disabled:opacity-70 shadow-md"
               >
-                {loading ? t("auth.resetPage.resetting") : t("auth.resetPage.submit")}
+                {loading ? t("auth.resetPage.resetting") : t(`${page}.submit`)}
               </button>
 
               {error && (

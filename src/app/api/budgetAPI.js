@@ -53,6 +53,8 @@ export const budgetAPI = {
   adminDecideReply: (id, donorId, index, payload) =>
     unwrap(api.post(`/budget/admin/requests/${id}/replies/${donorId}/${index}`, payload)),
   adminDonors: () => unwrap(api.get("/budget/admin/donors")),
+  adminInviteDonor: (payload) => unwrap(api.post("/budget/admin/donors/invite", payload)),
+  adminResendDonorInvite: (id) => unwrap(api.post(`/budget/admin/donors/${id}/resend-invitation`)),
   adminDonorKyc: (id, payload) => unwrap(api.post(`/budget/admin/donors/${id}/kyc`, payload)),
   adminDonorSuspend: (id, suspended) => unwrap(api.post(`/budget/admin/donors/${id}/suspend`, { suspended })),
   adminCompanies: () => unwrap(api.get("/budget/admin/companies")),

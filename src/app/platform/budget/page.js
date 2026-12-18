@@ -7,12 +7,13 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FiArrowLeft, FiCheck, FiLogOut, FiRefreshCw, FiSettings, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiCheck, FiLogOut, FiRefreshCw, FiSend, FiSettings, FiUserPlus, FiX } from "react-icons/fi";
 import { toast } from "../../../components/Toast";
 import { budgetAPI } from "../../api/budgetAPI";
 import {
-  inputCls, useBudgetText, Tags, Pill, KycBadge, DocumentList,
+  inputCls, useBudgetText, Tags, Pill, KycBadge, DocumentList, Field,
 } from "../../../components/budget/shared";
+import DonorProfileForm, { EMPTY_PROFILE } from "../../donor/DonorProfileForm";
 import { LanguageSwitch } from "../../../i18n";
 
 const statusTone = (s) => (s === "approved" ? "green" : s === "rejected" ? "red" : "amber");
@@ -219,6 +220,60 @@ function RequestsTab({ onCountsChanged }) {
   );
 }
 
+/** The admin adds a donor directly; they get an email to set their password. */
+function InviteDonor({ onInvited }) {
+  const { t } = useBudgetText();
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [form, setForm] = useState(EMPTY_PROFILE);
+  const [busy, setBusy] = useState(false);
+
+  const close = () => { setOpen(false); setEmail(""); setForm(EMPTY_PROFILE); };
+  const send = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) return toast.error(t("budget.admin.invite.needEmail"));
+    setBusy(true);
+    const res = await budgetAPI.adminInviteDonor({ ...form, email: email.trim() });
+    setBusy(false);
+    if (!res.success) return toast.error(res.error || t("budget.admin.invite.failed"));
+    if (res.emailSent) toast.success(t("budget.admin.invite.sent", { email: res.email }));
+    else toast.error(t("budget.admin.invite.notSent", { name: res.organisationName }));
+    close();
+    onInvited();
+  };
+
+  if (!open) {
+    return (
+      <div className="flex justify-end">
+        <button type="button" onClick={() => setOpen(true)}
+          className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800">
+          <FiUserPlus size={14} /> {t("budget.admin.invite.open")}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={send} className="space-y-4 rounded-xl border border-blue-200 bg-blue-50/40 p-4">
+      <div>
+        <p className="text-sm font-black text-slate-900">{t("budget.admin.invite.title")}</p>
+        <p className="mt-1 text-xs text-slate-600">{t("budget.admin.invite.text")}</p>
+      </div>
+      <Field label={t("budget.admin.invite.email")}>
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@organisation.com" className={inputCls} autoFocus />
+      </Field>
+      <DonorProfileForm form={form} setForm={setForm} />
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={close} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
+          {t("budget.admin.invite.cancel")}
+        </button>
+        <button type="submit" disabled={busy} className="flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60">
+          <FiSend size={14} /> {busy ? t("budget.admin.invite.sending") : t("budget.admin.invite.send")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function DonorsTab({ onCountsChanged }) {
   const L = useBudgetText();
   const { t } = L;
@@ -245,15 +300,31 @@ function DonorsTab({ onCountsChanged }) {
     toast.success(decision === "approve" ? t("budget.admin.isVerified", { name: d.organisationName }) : t("budget.admin.sentBackDonor"));
     load(); onCountsChanged();
   };
+  const resend = async (d) => {
+    const res = await budgetAPI.adminResendDonorInvite(d._id);
+    if (!res.success) return toast.error(res.error || t("budget.admin.invite.failed"));
+    if (res.emailSent) toast.success(t("budget.admin.invite.resent"));
+    else toast.error(t("budget.admin.invite.notSent", { name: res.organisationName }));
+    load();
+  };
   const suspend = async (d) => {
     const res = await budgetAPI.adminDonorSuspend(d._id, !d.suspended);
     if (!res.success) return toast.error(res.error || t("common.couldNotSave"));
     load(); onCountsChanged();
   };
 
-  if (!donors.length) return <p className="rounded-xl border-2 border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">{t("budget.admin.noDonors")}</p>;
+  const invite = <InviteDonor onInvited={() => { load(); onCountsChanged(); }} />;
+  if (!donors.length) {
+    return (
+      <div className="space-y-3">
+        {invite}
+        <p className="rounded-xl border-2 border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">{t("budget.admin.noDonors")}</p>
+      </div>
+    );
+  }
   return (
     <div className="space-y-3">
+      {invite}
       {donors.map((d) => (
         <div key={d._id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -264,6 +335,7 @@ function DonorsTab({ onCountsChanged }) {
                 <KycBadge status={d.kyc.status} />
                 {d.suspended && <Pill tone="red">{t("budget.donor.suspended")}</Pill>}
                 {!d.emailVerified && <Pill tone="amber">{t("budget.admin.emailNotConfirmed")}</Pill>}
+                {!d.emailVerified && d.invitedAt && <Pill tone="blue">{t("budget.admin.invite.invitedOn", { date: L.fmtDate(d.invitedAt) })}</Pill>}
               </div>
               <p className="text-xs text-slate-500">
                 {[d.contactName, d.email, d.phone, d.website, d.country].filter(Boolean).join(" · ")}
@@ -273,6 +345,11 @@ function DonorsTab({ onCountsChanged }) {
               {d.about && <p className="text-xs text-slate-600">{d.about}</p>}
             </div>
             <div className="flex flex-wrap gap-1.5">
+              {!d.emailVerified && d.invitedBy && (
+                <button type="button" onClick={() => resend(d)} className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100">
+                  <FiSend size={11} /> {t("budget.admin.invite.resend")}
+                </button>
+              )}
               {d.kyc.status === "pending" && (
                 <>
                   <button type="button" onClick={() => decide(d, "approve")} className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-800">{t("budget.admin.approveKyc")}</button>
