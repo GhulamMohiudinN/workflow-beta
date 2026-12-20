@@ -8,6 +8,7 @@ import { businessReportAPI } from "../app/api/businessReportAPI";
 import { Card, CardContent, CardHeader } from "./Card";
 import { Button } from "./Button";
 import { toast } from "./Toast";
+import { workspaceRoleOf } from "../app/utils/permissions";
 
 const formatDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString(dateLocale("en-US"), { month: "short", day: "numeric", year: "numeric" }) : "—";
@@ -110,6 +111,8 @@ export default function BusinessReports({ days }) {
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
   const [updating, setUpdating] = useState("");
+  // Only workspace admins see money and invoices; team members get nothing here.
+  const [hidden, setHidden] = useState(false);
   const sectionRef = useRef(null);
 
   // Prints the reports alone, from a hidden frame holding a copy with the
@@ -142,8 +145,22 @@ export default function BusinessReports({ days }) {
   };
 
   const load = useCallback(async () => {
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem("user") || "null");
+    } catch {
+      // unreadable: let the server decide
+    }
+    if (user && workspaceRoleOf(user) !== "admin") {
+      setHidden(true);
+      return;
+    }
     setLoading(true);
     const res = await businessReportAPI.get(days);
+    if (res.status === 403) {
+      setHidden(true);
+      return;
+    }
     if (res.success) {
       setReport(res);
       setError("");
@@ -174,6 +191,8 @@ export default function BusinessReports({ days }) {
     toast.success(next === "paid" ? tr("Invoice {0} marked as paid", [row.invoiceNumber]) : tr("Invoice {0} marked as unpaid", [row.invoiceNumber]));
     load();
   };
+
+  if (hidden) return null;
 
   const c = report?.contracts;
   const inv = report?.invoices;
@@ -228,11 +247,11 @@ export default function BusinessReports({ days }) {
               head={[{ label: tr("Contract") }, { label: tr("Recipient") }, { label: tr("Status") }, { label: tr("Sent") }, { label: tr("Signed") }]}
               rows={c.rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-2 py-2 font-bold text-[var(--color-text)]">{r.title}</td>
+                  <td className="min-w-[9rem] px-2 py-2 font-bold text-[var(--color-text)]">{r.title}</td>
                   <td className="px-2 py-2 text-[var(--color-muted)]">{r.recipientName}<br /><span className="text-[10px]">{r.recipientEmail}</span></td>
-                  <td className="px-2 py-2"><StatusPill status={r.status} /></td>
-                  <td className="px-2 py-2 text-[var(--color-muted)]">{formatDate(r.sentAt)}</td>
-                  <td className="px-2 py-2 text-[var(--color-muted)]">{formatDate(r.signedAt)}</td>
+                  <td className="whitespace-nowrap px-2 py-2"><StatusPill status={r.status} /></td>
+                  <td className="whitespace-nowrap px-2 py-2 text-[var(--color-muted)]">{formatDate(r.sentAt)}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-[var(--color-muted)]">{formatDate(r.signedAt)}</td>
                 </tr>
               ))}
             />
@@ -263,9 +282,9 @@ export default function BusinessReports({ days }) {
                 <tr key={r.id}>
                   <td className="px-2 py-2 font-bold text-[var(--color-text)]">{r.invoiceNumber}</td>
                   <td className="px-2 py-2 text-[var(--color-muted)]">{r.clientName || "—"}<br /><span className="text-[10px]">{r.sentTo}</span></td>
-                  <td className="px-2 py-2 text-right font-bold text-[var(--color-text)]">{money(r.totalAmount, r.currency)}</td>
-                  <td className="px-2 py-2"><StatusPill status={r.status} />{r.paidAt && <span className="block text-[10px] text-[var(--color-muted)]">{formatDate(r.paidAt)}</span>}</td>
-                  <td className="px-2 py-2 text-[var(--color-muted)]">{formatDate(r.sentAt)}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-right font-bold text-[var(--color-text)]">{money(r.totalAmount, r.currency)}</td>
+                  <td className="whitespace-nowrap px-2 py-2"><StatusPill status={r.status} />{r.paidAt && <span className="block text-[10px] text-[var(--color-muted)]">{formatDate(r.paidAt)}</span>}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-[var(--color-muted)]">{formatDate(r.sentAt)}</td>
                   <td className="iris-no-print px-2 py-2 text-right">
                     <button
                       type="button"
@@ -304,14 +323,14 @@ export default function BusinessReports({ days }) {
               head={[{ label: tr("Request") }, { label: tr("Amount"), right: true }, { label: tr("Status") }, { label: tr("Donors contacted"), right: true }, { label: tr("Replies"), right: true }, { label: tr("Submitted") }]}
               rows={m.rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-2 py-2 font-bold text-[var(--color-text)]">{r.title}</td>
-                  <td className="px-2 py-2 text-right font-bold text-[var(--color-text)]">{r.amount ? money(r.amount, r.currency) : "—"}</td>
-                  <td className="px-2 py-2"><StatusPill status={r.status} /></td>
+                  <td className="min-w-[9rem] px-2 py-2 font-bold text-[var(--color-text)]">{r.title}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-right font-bold text-[var(--color-text)]">{r.amount ? money(r.amount, r.currency) : "—"}</td>
+                  <td className="whitespace-nowrap px-2 py-2"><StatusPill status={r.status} /></td>
                   <td className="px-2 py-2 text-right text-[var(--color-muted)]">{r.donorsContacted}</td>
                   <td className="px-2 py-2 text-right text-[var(--color-muted)]">
                     {tr("{0} interested · {1} more info · {2} declined", [r.interested, r.moreInfo, r.declined])}
                   </td>
-                  <td className="px-2 py-2 text-[var(--color-muted)]">{formatDate(r.submittedAt)}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-[var(--color-muted)]">{formatDate(r.submittedAt)}</td>
                 </tr>
               ))}
             />

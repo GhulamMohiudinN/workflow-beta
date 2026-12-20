@@ -1,7 +1,9 @@
 import api from "./axios";
+import { getLanguage } from "../../i18n";
 
 const fail = (error, fallback) => ({
   success: false,
+  status: error.response?.status,
   error: error.response?.data?.message || error.message || fallback,
 });
 
@@ -33,7 +35,8 @@ export const businessReportAPI = {
   downloadExcel: async (days, section = "all") => {
     try {
       const response = await api.get("/business-reports/export", {
-        params: { days, section },
+        // The file comes in the user's language, with dates on their own calendar.
+        params: { days, section, lang: getLanguage(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone },
         responseType: "blob",
       });
       const disposition = response.headers?.["content-disposition"] || "";
