@@ -1,7 +1,7 @@
 "use client";
 
 import { tr } from "../../../i18n/tr";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FiDownload, FiPlus, FiSend, FiX, FiSave } from "react-icons/fi";
 import { toast } from "../../../components/Toast";
 import { invoiceAPI } from "../../api/invoiceAPI";
@@ -20,7 +20,16 @@ const EMPTY_INVOICE = {
   notes: "",
 };
 
+/** INV-2026-21 → INV-2026-22 (keeps leading zeros: INV-009 → INV-010); "" if there is no number at the end. */
+const nextInvoiceNumber = (current) => {
+  const m = /^(.*?)(\d+)$/.exec(String(current || "").trim());
+  if (!m) return "";
+  const next = String(Number(m[2]) + 1).padStart(m[2].length, "0");
+  return m[1] + next;
+};
+
 export default function InvoicingPage() {
+  const topRef = useRef(null);
   const [invoice, setInvoice] = useState(EMPTY_INVOICE);
   const [recipientEmail, setRecipientEmail] = useState("");
   const [sending, setSending] = useState(false);
@@ -111,13 +120,29 @@ export default function InvoicingPage() {
       to: recipientEmail.trim(),
       invoice: { ...invoice, totalAmount },
     });
-    if (res.success) toast.success(tr("Invoice sent to {0}", [recipientEmail]));
-    else toast.error(res.error || tr("Failed to send invoice"));
     setSending(false);
+    if (!res.success) return toast.error(res.error || tr("Failed to send invoice"));
+
+    toast.success(tr("Invoice sent to {0}", [recipientEmail]));
+    // Ready for the next invoice: keep what is the same every time (supplier,
+    // bank, currency, payment terms) and clear what belongs to this one. The
+    // next number is suggested so invoices stay in sequence.
+    setInvoice((prev) => ({
+      ...prev,
+      invoiceNumber: nextInvoiceNumber(prev.invoiceNumber),
+      issueDate: "",
+      servicePeriod: "",
+      client: { name: "", representative: "", address: "" },
+      items: [{ description: "", period: "", amount: "" }],
+      notes: "",
+    }));
+    setRecipientEmail("");
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    topRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-16">
+    <div ref={topRef} className="mx-auto max-w-5xl scroll-mt-24 space-y-6 pb-16">
 
       <div>
         <h1 className="text-xl font-black text-slate-900">{tr("Invoicing")}</h1>
