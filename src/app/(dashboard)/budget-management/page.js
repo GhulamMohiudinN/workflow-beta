@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiCheck, FiChevronDown, FiChevronUp, FiInbox, FiPieChart, FiPlus, FiSearch, FiSend } from "react-icons/fi";
+import { FiCheck, FiChevronDown, FiChevronUp, FiDownload, FiInbox, FiPieChart, FiPlus, FiSearch, FiSend } from "react-icons/fi";
 import { toast } from "../../../components/Toast";
 import { budgetAPI } from "../../api/budgetAPI";
+import { businessReportAPI } from "../../api/businessReportAPI";
 import {
   inputCls, useBudgetText, Field, Tags, Pill, KycBadge, KycPanel, DocumentList, FilePicker,
 } from "../../../components/budget/shared";
@@ -232,6 +233,7 @@ export default function BudgetManagementPage() {
   const [kyc, setKyc] = useState(null);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
 
   const fetchAll = () => Promise.all([budgetAPI.companyVerification(), budgetAPI.companyRequests()]);
   const apply = ([k, r]) => {
@@ -268,7 +270,23 @@ export default function BudgetManagementPage() {
           <h1 className="text-xl font-black text-slate-900">{t("budget.title")}</h1>
           <p className="mt-1 text-sm text-slate-500">{t("budget.company.intro")}</p>
         </div>
-        {kyc && <KycBadge status={kyc.status} />}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={async () => {
+              setDownloading(true);
+              const res = await businessReportAPI.downloadExcel("all", "money");
+              setDownloading(false);
+              if (!res.success) toast.error(res.error);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <FiDownload size={13} />
+            {downloading ? t("budget.company.excelPreparing") : t("budget.company.excel")}
+          </button>
+          {kyc && <KycBadge status={kyc.status} />}
+        </div>
       </div>
 
       {!loading && !verified && (

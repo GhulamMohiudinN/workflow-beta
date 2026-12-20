@@ -241,6 +241,8 @@ const fr = {
       intro: "Trouvez des donateurs et investisseurs potentiels pour vos projets et envoyez-leur des demandes de financement. L'administrateur Iris Monde vérifie chaque demande et vous transmet les réponses.",
       stats: { waiting: "En attente d'examen", sent: "Envoyées aux donateurs", replies: "Réponses des donateurs" },
       tabs: { requests: "Mes demandes", new: "Nouvelle demande" },
+      excel: "Télécharger Excel",
+      excelPreparing: "Préparation…",
       empty: "Aucune demande de financement pour le moment.",
       startNew: "Créer une demande",
       loadKycFailed: "Impossible de charger votre vérification",
