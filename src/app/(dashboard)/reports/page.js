@@ -15,7 +15,6 @@ import { templateAPI } from "../../api/templateAPI";
 import { Card, CardContent, CardHeader } from "../../../components/Card";
 import { Button } from "../../../components/Button";
 import { Badge } from "../../../components/Badge";
-import BusinessReports from "../../../components/BusinessReports";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -716,9 +715,6 @@ export default function ReportsPage() {
           </table>
         </div>
       </Card>
-
-      {/* Contract, Invoice and Money management reports (client request) */}
-      <BusinessReports days={days} />
 
       {/* Row 5: Recent Activity (real data from activity log API) */}
       <Card>
