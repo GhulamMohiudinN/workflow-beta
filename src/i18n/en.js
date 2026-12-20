@@ -243,6 +243,8 @@ const en = {
       intro: "Find potential donors and investors for your projects and send them funding requests. The Iris Monde admin checks every request and passes on the replies.",
       stats: { waiting: "Waiting for review", sent: "Sent to donors", replies: "Donor replies" },
       tabs: { requests: "My requests", new: "New request" },
+      excel: "Download Excel",
+      excelPreparing: "Preparing…",
       empty: "No funding requests yet.",
       startNew: "Start a new request",
       loadKycFailed: "Could not load your verification",
