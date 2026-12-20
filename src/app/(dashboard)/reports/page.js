@@ -142,10 +142,14 @@ function KpiCard({ title, value, detail, icon: Icon, toneClass, trend, sparkValu
           <div className={`rounded-lg p-2.5 shrink-0 ${toneClass}`}><Icon size={18} /></div>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <span className={`inline-flex items-center gap-1 text-xs font-bold ${isUp ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"}`}>
-            {isUp ? <FiArrowUpRight size={13} /> : <FiArrowDownRight size={13} />}
-            {Math.abs(trend)}% {detail}
-          </span>
+          {typeof trend === "number" ? (
+            <span className={`inline-flex items-center gap-1 text-xs font-bold ${isUp ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"}`}>
+              {isUp ? <FiArrowUpRight size={13} /> : <FiArrowDownRight size={13} />}
+              {Math.abs(trend)}% {detail}
+            </span>
+          ) : (
+            <span className="text-xs font-bold text-[var(--color-muted)]">{detail}</span>
+          )}
           <div className="w-24 shrink-0">
             <Sparkline values={sparkValues} color={sparkColor} />
           </div>
@@ -487,7 +491,7 @@ export default function ReportsPage() {
         <KpiCard
           title={tr("Active Now")}
           value={metrics.active}
-          detail="running"
+          detail={tr("vs prev period")}
           trend={metrics.activeTrend}
           icon={FiZap}
           toneClass="bg-indigo-50 text-indigo-600"
@@ -497,8 +501,7 @@ export default function ReportsPage() {
         <KpiCard
           title={tr("Avg Completion")}
           value={`${metrics.avgCompletion}%`}
-          detail="efficiency"
-          trend={metrics.avgCompletion >= 60 ? 5 : metrics.avgCompletion >= 30 ? 0 : -5}
+          detail={tr("across all processes")}
           icon={FiTarget}
           toneClass="bg-emerald-50 text-emerald-600"
           sparkValues={metrics.completionSpark.length >= 2 ? metrics.completionSpark : [0, metrics.avgCompletion]}

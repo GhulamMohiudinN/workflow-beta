@@ -184,6 +184,12 @@ acceptInvitation: async (data) => {
       newPassword,
       confirmPassword: newPassword,
     });
+    // The server signs out every other session and hands this one new keys.
+    if (response.data?.token) {
+      localStorage.setItem("token", response.data.token);
+      localStorage.removeItem("accessToken");
+      if (response.data.refreshToken) localStorage.setItem("refreshToken", response.data.refreshToken);
+    }
     return response.data;
   },
 };

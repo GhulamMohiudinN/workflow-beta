@@ -578,7 +578,6 @@ export default function CompanyPage() {
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-700">
                 <FiCheck size={11} />{" "}{tr("Active")}</span>
             </div>
-            <Button fullWidth className="mt-2">{tr("Upgrade Plan")}</Button>
           </CardContent>
         </Card>
 

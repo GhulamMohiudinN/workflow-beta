@@ -540,19 +540,8 @@ export default function Home() {
             <div className="footer-col">
               <h4>{tr("Company")}</h4>
               <ul>
-                <li><a href="#">{tr("About")}</a></li>
-                <li><a href="#">{tr("Blog")}</a></li>
-                <li><a href="#">{tr("Careers")}</a></li>
-                <li><a href="#">{tr("Contact")}</a></li>
-              </ul>
-            </div>
-            <div className="footer-col">
-              <h4>{tr("Legal")}</h4>
-              <ul>
-                <li><a href="#">{tr("Privacy Policy")}</a></li>
-                <li><a href="#">{tr("Terms of Service")}</a></li>
-                <li><a href="#">{tr("Security")}</a></li>
-                <li><a href="#">{tr("Compliance")}</a></li>
+                <li><a href="https://reseauxaccess.com/about">{tr("About")}</a></li>
+                <li><a href="https://reseauxaccess.com/contact">{tr("Contact")}</a></li>
               </ul>
             </div>
           </div>

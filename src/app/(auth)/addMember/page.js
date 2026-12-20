@@ -122,9 +122,9 @@ function AddMemberContent() {
                 <input id="terms" type="checkbox" {...register("terms")}
                   className="h-4 w-4 mt-0.5 rounded border-[var(--color-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]" />
                 <label htmlFor="terms" className="text-xs text-[var(--color-muted)] font-medium">{tr("I agree to the")}{" "}
-                  <a href="#" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{tr("Terms of Service")}</a>
+                  <span className="font-black text-[var(--color-text)]">{tr("Terms of Service")}</span>
                   {" "}{tr("and")}{" "}
-                  <a href="#" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{tr("Privacy Policy")}</a>
+                  <span className="font-black text-[var(--color-text)]">{tr("Privacy Policy")}</span>
                 </label>
               </div>
 

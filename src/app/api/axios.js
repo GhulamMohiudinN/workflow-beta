@@ -15,7 +15,7 @@ const api = axios.create({
   timeout: 30000,
 });
 
-const PUBLIC_AUTH_PATHS = /^\/?(users\/(signin|signup|verify-email|resend-verification|forgot-password|reset-password|accept-invitation)|budget\/donor\/signup)(\/|\?|$)/;
+const PUBLIC_AUTH_PATHS = /^\/?(users\/(signin|signup|verify-email|resend-verification|forgot-password|reset-password|accept-invitation|refresh-token)|budget\/donor\/signup)(\/|\?|$)/;
 
 // Never write passwords or tokens to the console, where anyone at the
 // keyboard, or a screen share, can read them.
@@ -125,8 +125,9 @@ api.interceptors.response.use(
       const refreshToken = localStorage.getItem("refreshToken");
       if (refreshToken) {
         try {
-          const response = await api.post("/auth/refresh", { refreshToken });
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
+          const response = await api.post("/users/refresh-token", { refreshToken });
+          const { token: accessToken, refreshToken: newRefreshToken } = response.data;
+          if (!accessToken || !newRefreshToken) throw new Error("no session");
 
           localStorage.setItem("token", accessToken);
           localStorage.setItem("accessToken", accessToken);

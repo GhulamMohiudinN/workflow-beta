@@ -14,12 +14,6 @@ export const Footer = ({
           {t("footer.rights", { name: copyrightText, year })}
         </p>
         <div className="flex flex-wrap items-center gap-4">
-          <a href="#" className="hover:text-[var(--color-text)]">
-            {t("footer.privacy")}
-          </a>
-          <a href="#" className="hover:text-[var(--color-text)]">
-            {t("footer.terms")}
-          </a>
           <span className="inline-flex items-center gap-1.5 text-[var(--color-text)]">
             <span className="h-2 w-2 rounded-full bg-[var(--color-success)]" />
             {t("footer.status")}

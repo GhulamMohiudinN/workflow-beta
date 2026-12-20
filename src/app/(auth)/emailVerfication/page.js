@@ -133,7 +133,7 @@ function EmailVerificationContent() {
           <div className="mt-5 pt-5 border-t border-[var(--color-border)] text-center text-xs text-[var(--color-muted)] font-medium">
             <p className="mb-2">{tr("Still having trouble?")}</p>
             <div className="flex justify-center items-center gap-3">
-              <button onClick={() => router.push("/contact")} className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{tr("Contact Support")}</button>
+              <a href="mailto:info@reseauxaccess.com" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{tr("Contact Support")}</a>
               <span className="text-[var(--color-border-strong)]">·</span>
               <button onClick={() => router.push("/login")} className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{tr("Try Different Email")}</button>
             </div>

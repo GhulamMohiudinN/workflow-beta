@@ -14,6 +14,8 @@ const FR = {
   "Too many attempts. Please wait a few minutes and try again.": "Trop de tentatives. Patientez quelques minutes puis réessayez.",
   "Email already taken": "Cette adresse e-mail est déjà utilisée",
   "An account with this email already exists.": "Un compte existe déjà avec cet e-mail.",
+  "Your password was changed. Please sign in again.": "Votre mot de passe a été modifié. Veuillez vous reconnecter.",
+  "Token expired or invalid": "Votre session a expiré. Veuillez vous reconnecter.",
   "An account with this email already exists. Please sign in.": "Un compte existe déjà avec cet e-mail. Veuillez vous connecter.",
   "An account with this email already exists. Please sign in instead.": "Un compte existe déjà avec cet e-mail. Veuillez plutôt vous connecter.",
   "This email is already verified. Please sign in to finish setting up your workspace.": "Cet e-mail est déjà confirmé. Connectez-vous pour terminer la configuration de votre espace.",

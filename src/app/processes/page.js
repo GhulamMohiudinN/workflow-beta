@@ -255,7 +255,6 @@ export default function ProcessesPage() {
       {
         title: tr("Total Processes"),
         value: analytics?.total ?? processes.length,
-        detail: "+12%",
         icon: FiLayers,
         tone: "cyan",
       },
@@ -266,7 +265,6 @@ export default function ProcessesPage() {
           processes.filter((process) =>
             ["active", "inprogress"].includes(process.status?.toLowerCase()),
           ).length,
-        detail: "+8",
         icon: FiTrendingUp,
         tone: "emerald",
       },
@@ -275,14 +273,12 @@ export default function ProcessesPage() {
         value:
           analytics?.completed ??
           processes.filter((process) => process.status === "completed").length,
-        detail: tr("This Year"),
         icon: FiCheckCircle,
         tone: "teal",
       },
       {
         title: tr("Avg Efficiency"),
         value: `${analytics?.avgCompletion ?? localAverage}%`,
-        detail: "+4%",
         icon: FiBarChart2,
         tone: "amber",
       },
@@ -454,9 +450,11 @@ function MetricCard({ title, value, detail, icon: Icon, tone }) {
             <Icon size={17} />
           </div>
         </div>
-        <p className="mt-2 text-right text-[10px] font-bold text-[var(--color-muted)]">
-          {detail}
-        </p>
+        {detail && (
+          <p className="mt-2 text-right text-[10px] font-bold text-[var(--color-muted)]">
+            {detail}
+          </p>
+        )}
       </CardContent>
     </Card>
   );

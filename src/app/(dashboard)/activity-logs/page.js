@@ -201,6 +201,11 @@ export default function ActivityLogsPage() {
   const [pagination,  setPagination]  = useState({ page: 1, totalPages: 1, total: 0, limit: 20 });
   const [rawDebug,    setRawDebug]    = useState(null);   // raw API response for debugging
   const [showDebug,   setShowDebug]   = useState(false);  // toggle debug panel
+  const [debugAllowed, setDebugAllowed] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebugAllowed(new URLSearchParams(window.location.search).get("debug") === "1"), 0);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const fetchLogs = async (page = 1) => {
     try {
@@ -326,17 +331,19 @@ export default function ActivityLogsPage() {
             onClick={() => fetchLogs(pagination.page)}
             disabled={loading}
           >{tr("Refresh")}</Button>
-          {/* DB Debug toggle — shows raw API response to diagnose storage issues */}
-          <button
-            onClick={() => setShowDebug((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${
-              showDebug
-                ? "border-violet-300 bg-violet-50 text-violet-700"
-                : "border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-violet-300 hover:text-violet-700"
-            }`}
-            title={tr("Toggle raw API response panel")}
-          >
-            <FiShield size={13} />{tr("DB Debug")}</button>
+          {/* Raw API panel for developers only: open with ?debug=1 */}
+          {debugAllowed && (
+            <button
+              onClick={() => setShowDebug((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${
+                showDebug
+                  ? "border-violet-300 bg-violet-50 text-violet-700"
+                  : "border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-violet-300 hover:text-violet-700"
+              }`}
+              title={tr("Toggle raw API response panel")}
+            >
+              <FiShield size={13} />{tr("DB Debug")}</button>
+          )}
         </div>
       </div>
 
