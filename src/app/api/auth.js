@@ -1,10 +1,14 @@
-import api from "./axios";
+import api, { signOutLocally } from "./axios";
 
 export const authAPI = {
   // Login user
   login: async (credentials) => {
     const response = await api.post("/users/signin", credentials);
     const data = response.data;
+    // A new session replaces the previous one completely: leftovers from another
+    // account (its workspace, its old token) must never mix into this one.
+    signOutLocally();
+    localStorage.removeItem("userId");
     console.log("Full response data:", data);
     // Store user data in localStorage
     // If not provided in response, set defaults for demo
@@ -119,6 +123,10 @@ export const authAPI = {
   verifyEmail: async (token) => {
     const response = await api.post(`/users/verify-email/${token}`);
     const data = response.data;
+    if (data?.token) {
+      signOutLocally();
+      localStorage.removeItem("userId");
+    }
 
     if (data?.user) {
       localStorage.setItem("user", JSON.stringify(data.user));

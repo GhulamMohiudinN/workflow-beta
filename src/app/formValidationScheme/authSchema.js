@@ -19,13 +19,16 @@ export const forgotPasswordSchema = Yup.object().shape({
     .required("Email is required"),
 });
 
+// Passwords: at least 8 characters with a letter and a number, the same rule
+// the server applies. Symbols are allowed; they used to be refused here with a
+// message that only talked about letters and numbers, which nobody could fix.
 export const resetPasswordSchema = Yup.object().shape({
   password: Yup.string()
     .trim()
     .min(8, "Password must be at least 8 characters")
-    .max(20, "Password cannot exceed 20 characters")
+    .max(64, "Password cannot exceed 64 characters")
     .matches(
-      /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/,
+      /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/,
       "Password must contain at least 1 letter and 1 number",
     )
     .required("New Password is required"),
@@ -51,9 +54,9 @@ export const signupSchema = Yup.object().shape({
   password: Yup.string()
     .trim()
     .min(8, "Password must be at least 8 characters")
-    .max(20, "Password cannot exceed 20 characters")
+    .max(64, "Password cannot exceed 64 characters")
     .matches(
-      /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/,
+      /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/,
       "Password must contain at least 1 letter and 1 number",
     )
     .required("Password is required"),
@@ -121,9 +124,9 @@ export const addMemberSchema = Yup.object().shape({
   password: Yup.string()
     .trim()
     .min(8, "Password must be at least 8 characters")
-    .max(20, "Password cannot exceed 20 characters")
+    .max(64, "Password cannot exceed 64 characters")
     .matches(
-      /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/,
+      /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/,
       "Password must contain at least 1 letter and 1 number",
     )
     .required("Password is required"),

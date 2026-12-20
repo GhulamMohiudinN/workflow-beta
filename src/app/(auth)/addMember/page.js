@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { addMemberSchema } from "../../formValidationScheme/authSchema";
 import authAPI from "../../api/auth";
+import { signOutLocally } from "../../api/axios";
+import { homeRouteFor } from "../../utils/homeRoute";
 export const dynamic = "force-dynamic";
 import { FiEye, FiEyeOff, FiLock, FiShield, FiArrowLeft, FiUserPlus } from "react-icons/fi";
 import { toast } from "../../../components/Toast";
@@ -33,15 +35,19 @@ function AddMemberContent() {
     setLoading(true);
     try {
       const response = await authAPI.acceptInvitation({ token, password: formData.password, confirmPassword: formData.confirmPassword });
+      // Whoever last used this browser may still be signed in. Without this the
+      // new person landed in that old account, and only clearing the browser
+      // history got them out.
+      signOutLocally();
       toast.success(tr("Successfully joined the workspace!"));
-      if (response.token) {
-        localStorage.setItem("token", response.token);
-        localStorage.setItem("refreshToken", response.refreshToken);
-        localStorage.setItem("user", JSON.stringify(response.user));
-        localStorage.setItem("role", response.user?.userType || "admin");
+      try {
+        // Accepting does not sign anyone in, so sign in with the password just chosen.
+        const session = await authAPI.login({ email: response.user?.email, password: formData.password });
+        router.replace(homeRouteFor(session.user, session.workspace));
+      } catch {
+        toast.success(tr("Your account is ready. Please sign in with your new password."));
+        router.replace("/login");
       }
-      const acceptedRole = response.user?.userType || "admin";
-      router.push(acceptedRole === "member" ? "/users/dashboardUsers" : "/dashboard");
     } catch (error) {
       toast.error(error.response?.data?.message || tr("Failed to accept invitation. Please try again."));
     } finally {
@@ -94,7 +100,7 @@ function AddMemberContent() {
                     {showPassword ? <FiEyeOff className="h-4 w-4 text-[var(--color-faint)]" /> : <FiEye className="h-4 w-4 text-[var(--color-faint)]" />}
                   </button>
                 </div>
-                <p className="mt-1 text-xs text-[var(--color-faint)] font-medium">{tr("Must contain at least 1 letter and 1 number")}</p>
+                <p className="mt-1 text-xs text-[var(--color-faint)] font-medium">{tr("At least 8 characters, with at least 1 letter and 1 number. Symbols are allowed.")}</p>
                 {errors.password && <p className="text-red-500 text-xs mt-1 font-medium">{tr(errors.password.message)}</p>}
               </div>
 
@@ -121,6 +127,8 @@ function AddMemberContent() {
                   <a href="#" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{tr("Privacy Policy")}</a>
                 </label>
               </div>
+
+              {errors.terms && <p className="-mt-3 text-red-500 text-xs font-medium">{tr("Tick the box to accept the Terms of Service and Privacy Policy.")}</p>}
 
               {/* Security note */}
               <div className="flex items-center gap-2">

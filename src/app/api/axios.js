@@ -15,6 +15,8 @@ const api = axios.create({
   timeout: 30000,
 });
 
+const PUBLIC_AUTH_PATHS = /^\/?(users\/(signin|signup|verify-email|resend-verification|forgot-password|reset-password|accept-invitation)|budget\/donor\/signup)(\/|\?|$)/;
+
 // Never write passwords or tokens to the console, where anyone at the
 // keyboard, or a screen share, can read them.
 const SECRET_FIELDS = /pass(word)?|token|secret/i;
@@ -30,7 +32,9 @@ api.interceptors.request.use(
   (config) => {
     const token =
       localStorage.getItem("token") || localStorage.getItem("accessToken");
-    if (token) {
+    // Signing in, accepting an invitation or resetting a password never needs a
+    // session. Sending an old one there only lets a stale login interfere.
+    if (token && !PUBLIC_AUTH_PATHS.test(config.url || "")) {
       config.headers = {
         ...config.headers,
         Authorization: `Bearer ${token}`,
