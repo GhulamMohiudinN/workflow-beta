@@ -785,8 +785,8 @@ export default function ReportsPage() {
       </div>
 
       {/* Row 7: Workspace Health Banner */}
-      <Card className="bg-[var(--color-primary)] border-0">
-        <CardContent>
+      <div className="overflow-hidden rounded-lg bg-[var(--color-primary)] shadow-[var(--shadow-card)]">
+        <div className="px-5 py-4">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/20">
@@ -808,13 +808,16 @@ export default function ReportsPage() {
                 <p className="text-3xl font-black text-white">{metrics.avgCompletion}%</p>
                 <p className="text-[10px] font-bold text-blue-100 uppercase tracking-wide">{tr("Avg Completion")}</p>
               </div>
-              <Link href="/processes">
-                <Button variant="outline" className="border-white/40 text-white hover:bg-white/10 hover:text-white">{tr("Optimise Workflows")}</Button>
+              <Link
+                href="/processes"
+                className="app-focus inline-flex items-center justify-center rounded-lg border border-white/40 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+              >
+                {tr("Optimise Workflows")}
               </Link>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
     </div>
   );
