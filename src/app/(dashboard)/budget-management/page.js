@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import useAutoRefresh from "../../utils/useAutoRefresh";
 import { FiCheck, FiChevronDown, FiChevronUp, FiDownload, FiInbox, FiPieChart, FiPlus, FiSearch, FiSend } from "react-icons/fi";
 import { toast } from "../../../components/Toast";
 import { budgetAPI } from "../../api/budgetAPI";
@@ -248,6 +249,12 @@ export default function BudgetManagementPage() {
     fetchAll().then((res) => { if (!cancelled) apply(res); });
     return () => { cancelled = true; };
   }, []);
+
+  // Admin decisions and donor replies show up without a manual reload.
+  useAutoRefresh(() => fetchAll().then(([k, r]) => {
+    if (k.success) setKyc(k.kyc);
+    if (r.success) setRequests(r.requests || []);
+  }));
 
   const submitKyc = async (files) => {
     const res = await budgetAPI.companyKyc(files);

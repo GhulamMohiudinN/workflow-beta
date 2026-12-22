@@ -2,6 +2,7 @@
 
 import { tr, dateLocale } from "../../../i18n/tr";
 import { useEffect, useRef, useState } from "react";
+import useAutoRefresh from "../../utils/useAutoRefresh";
 import {
   FiFileText, FiSend, FiTrash2, FiChevronDown, FiChevronUp,
   FiDownload, FiClock, FiCheckCircle, FiPaperclip, FiEye, FiX,
@@ -120,6 +121,12 @@ export default function ContractsPage() {
   };
 
   useEffect(() => { load(); }, []);
+
+  // Signatures show up without a reload.
+  useAutoRefresh(async () => {
+    const res = await contractAPI.list();
+    if (res.success) setContracts(res.contracts || []);
+  });
 
   const handleSend = async () => {
     if (!form.title.trim()) return toast.error(tr("Contract title is required"));

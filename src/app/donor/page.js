@@ -6,6 +6,7 @@ import { tr } from "../../i18n/tr";
  * who passes them to the company.
  */
 import { useEffect, useState } from "react";
+import useAutoRefresh from "../utils/useAutoRefresh";
 import { useRouter } from "next/navigation";
 import { FiInbox, FiLogOut, FiSend, FiUser } from "react-icons/fi";
 import { toast } from "../../components/Toast";
@@ -88,6 +89,13 @@ export default function DonorArea() {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // New requests and the admin's decision on the profile arrive without a reload.
+  // The form is left alone so nothing being typed is lost.
+  useAutoRefresh(() => fetchAll().then(([me, reqs]) => {
+    if (me.success) setProfile(me.profile);
+    if (reqs.success) setRequests(reqs.requests || []);
+  }), { enabled: ready });
 
   const signOut = () => {
     localStorage.clear();

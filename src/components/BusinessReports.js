@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import useAutoRefresh from "../app/utils/useAutoRefresh";
 import Link from "next/link";
 import { FiDownload, FiFileText, FiPrinter, FiDollarSign, FiPieChart, FiCheck, FiRotateCcw } from "react-icons/fi";
 import { tr, dateLocale } from "../i18n/tr";
@@ -174,6 +175,12 @@ export default function BusinessReports({ days }) {
     const id = window.setTimeout(load, 0);
     return () => window.clearTimeout(id);
   }, [load]);
+
+  // Invoices marked paid, contracts signed and funding decisions show up without a reload.
+  useAutoRefresh(async () => {
+    const res = await businessReportAPI.get(days);
+    if (res.success) setReport(res);
+  }, { enabled: !hidden });
 
   const download = async () => {
     setDownloading(true);

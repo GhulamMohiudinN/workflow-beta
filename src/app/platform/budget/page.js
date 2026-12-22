@@ -6,6 +6,7 @@
  * and sets the rules that let routine cases go through automatically.
  */
 import { useCallback, useEffect, useState } from "react";
+import useAutoRefresh from "../../utils/useAutoRefresh";
 import { useRouter } from "next/navigation";
 import { FiArrowLeft, FiCheck, FiLogOut, FiRefreshCw, FiSend, FiSettings, FiUserPlus, FiX } from "react-icons/fi";
 import { toast } from "../../../components/Toast";
@@ -184,6 +185,11 @@ function RequestsTab({ onCountsChanged }) {
     });
     return () => { cancelled = true; };
   }, [status]);
+  // New requests and donor replies appear without a reload.
+  useAutoRefresh(async () => {
+    const res = await budgetAPI.adminRequests(status === "all" ? "" : status);
+    if (res.success) setRequests(res.requests || []);
+  });
 
   return (
     <div className="space-y-3">
@@ -287,6 +293,10 @@ function DonorsTab({ onCountsChanged }) {
     budgetAPI.adminDonors().then((res) => { if (!cancelled && res.success) setDonors(res.donors || []); });
     return () => { cancelled = true; };
   }, []);
+  useAutoRefresh(async () => {
+    const res = await budgetAPI.adminDonors();
+    if (res.success) setDonors(res.donors || []);
+  });
 
   const decide = async (d, decision) => {
     const payload = { decision };
@@ -383,6 +393,10 @@ function CompaniesTab({ onCountsChanged }) {
     budgetAPI.adminCompanies().then((res) => { if (!cancelled && res.success) setCompanies(res.companies || []); });
     return () => { cancelled = true; };
   }, []);
+  useAutoRefresh(async () => {
+    const res = await budgetAPI.adminCompanies();
+    if (res.success) setCompanies(res.companies || []);
+  });
 
   const decide = async (c, decision) => {
     const payload = { decision };
@@ -482,6 +496,11 @@ export default function BudgetAdminPage() {
     });
     return () => { cancelled = true; };
   }, [refreshKey]);
+  // Keeps the tab counters current.
+  useAutoRefresh(async () => {
+    const res = await budgetAPI.adminOverview();
+    if (res.success) setOverview(res);
+  }, { enabled: !denied });
 
   if (denied) {
     return (
