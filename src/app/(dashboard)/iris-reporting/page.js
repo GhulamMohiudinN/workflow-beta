@@ -5,13 +5,14 @@ import {
   FiAlertCircle, FiAlertTriangle, FiCheckCircle, FiChevronDown,
   FiChevronLeft, FiChevronRight, FiChevronUp, FiClock, FiDatabase, FiDownload, FiEdit2, FiEye,
   FiFileText, FiMail, FiMessageSquare, FiPlus, FiRefreshCw, FiSearch,
-  FiSend, FiShield, FiSliders, FiTrash2, FiUploadCloud, FiUser, FiX,
+  FiEyeOff, FiSend, FiShield, FiSliders, FiTrash2, FiUploadCloud, FiUser, FiX,
 } from "react-icons/fi";
 import { toast } from "../../../components/Toast";
 import { irisReportingAPI } from "../../api/irisReportingAPI";
 import { userAPI } from "../../api/userAPI";
 import { reportTemplateAPI } from "../../api/reportTemplateAPI";
 import { tr, dateLocale } from "../../../i18n/tr";
+import { HiddenList, JurisdictionBadge, LocationBar, LocationModal } from "./LocationControls";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const TABS = ["Dashboard", "Obligations", "Approvals", "Report Pack"];
@@ -588,7 +589,7 @@ async function accessEvidence(requirementId, file, mode) {
 // ─── Obligation Card ──────────────────────────────────────────────────────────
 function ObligationCard({
   item, onEdit, onDelete, onUpload, onDeleteFile,
-  uploading, onApproveStep, onAddComment, onDeleteComment,
+  uploading, onApproveStep, onAddComment, onDeleteComment, onSetApplicability,
 }) {
   const [expanded,      setExpanded]      = useState(false);
   const [activeSection, setActiveSection] = useState("evidence"); // evidence | comments | approval
@@ -640,6 +641,10 @@ function ObligationCard({
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
               <StatusBadge status={item.status} />
               <MatBadge value={item.materiality} />
+              {item.jurisdiction && <JurisdictionBadge code={item.jurisdiction} />}
+              {item.applicability === "include" && (
+                <span className="inline-flex items-center rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-bold text-violet-700">{tr("Shown by you")}</span>
+              )}
               {item.approvalRequired && <ApprovalBadge status={item.approvalStatus || "pending"} />}
               {overdue && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-bold text-red-700">
@@ -667,6 +672,14 @@ function ObligationCard({
               onClick={() => setExpanded((v) => !v)}>
               {expanded ? <><FiChevronUp size={13} />{" "}{tr("Collapse")}</> : <><FiChevronDown size={13} />{" "}{tr("View All")}</>}
             </span>
+            {onSetApplicability && (
+              <button onClick={() => onSetApplicability(item, item.applicability === "include" ? "auto" : "exclude")}
+                className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700 transition-colors"
+                title={item.applicability === "include" ? tr("Follow my location again") : tr("Not applicable to us: hide it")}
+                aria-label={item.applicability === "include" ? tr("Follow my location again") : tr("Not applicable to us: hide it")}>
+                <FiEyeOff size={14} />
+              </button>
+            )}
             <button onClick={() => onEdit(item)}
               className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 transition-colors" title={tr("Edit obligation")}>
               <FiEdit2 size={14} />
@@ -940,6 +953,9 @@ export default function IrisReportingPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting,     setDeleting]     = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showLocation,    setShowLocation]    = useState(false);
+  const [showHidden,      setShowHidden]      = useState(false);
+  const [applicabilityBusy, setApplicabilityBusy] = useState("");
   const [importing,       setImporting]       = useState(false);
   const [reportSearch,    setReportSearch]    = useState("");
   const [selectedReportIds, setSelectedReportIds] = useState(() => new Set());
@@ -1005,6 +1021,8 @@ export default function IrisReportingPage() {
 
   const summary      = useMemo(() => data?.summary      || null, [data]);
   const requirements = useMemo(() => data?.requirements || [],   [data]);
+  const hiddenItems  = useMemo(() => data?.hidden       || [],   [data]);
+  const applicableLibrary = useMemo(() => legLibrary.filter((i) => i.applies !== false), [legLibrary]);
 
   const filtered = useMemo(() => {
     let list = requirements;
@@ -1179,6 +1197,22 @@ export default function IrisReportingPage() {
     }
     setSaving(false);
   };
+
+  // Hide an obligation as not applicable, show one anyway, or follow the location again.
+  const handleSetApplicability = async (item, mode) => {
+    setApplicabilityBusy(item._id);
+    const res = await irisReportingAPI.setApplicability(item._id, mode);
+    setApplicabilityBusy("");
+    if (!res.success) return toast.error(res.error || tr("Could not update this obligation."));
+    toast.success(mode === "exclude"
+      ? tr("\"{0}\" is hidden as not applicable.", [item.title])
+      : mode === "include"
+        ? tr("\"{0}\" is shown again.", [item.title])
+        : tr("\"{0}\" follows your location again.", [item.title]));
+    loadData(true);
+  };
+
+  const closeLocation = useCallback(() => setShowLocation(false), []);
 
   const handleEdit = (item) => {
     setEditId(item._id);
@@ -1376,6 +1410,18 @@ export default function IrisReportingPage() {
           sub={tr("uploaded across obligations")} icon={FiUploadCloud} tone="blue" />
       </div>
 
+      {/* Where the company operates: decides which obligations are shown */}
+      <LocationBar
+        location={data?.location}
+        hiddenCount={hiddenItems.length}
+        showHidden={showHidden}
+        onToggleHidden={() => {
+          setShowHidden((v) => !v);
+          setActiveTab("Obligations");
+        }}
+        onEdit={() => setShowLocation(true)}
+      />
+
       {/* Tabs */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-200 bg-slate-50 flex overflow-x-auto">
@@ -1519,6 +1565,10 @@ export default function IrisReportingPage() {
                 )}
               </div>
 
+              {showHidden && (
+                <HiddenList items={hiddenItems} busyId={applicabilityBusy} onSetApplicability={handleSetApplicability} />
+              )}
+
               {/* Obligation cards */}
               <div className="space-y-4">
                 {paginated.map((item) => (
@@ -1528,13 +1578,17 @@ export default function IrisReportingPage() {
                     uploading={uploadingId}
                     onApproveStep={handleApproveStep}
                     onAddComment={handleAddComment}
-                    onDeleteComment={handleDeleteComment} />
+                    onDeleteComment={handleDeleteComment}
+                    onSetApplicability={handleSetApplicability} />
                 ))}
                 {filtered.length === 0 && !showForm && (
                   <div className="flex flex-col items-center justify-center py-12 text-center text-slate-400">
                     <FiShield size={32} className="mb-3 opacity-30" />
                     <p className="text-sm font-semibold">{tr("No obligations")}{searchQuery ? tr(" matching \"{0}\"", [searchQuery]) : filterStatus !== "all" ? tr(" with status \"{0}\"", [filterStatus.replace("_"," ")]) : ""}
                     </p>
+                    {!searchQuery && filterStatus === "all" && hiddenItems.length > 0 && (
+                      <p className="mt-1 max-w-sm text-xs">{tr("None of your obligations apply to your location. Add your own, import from the library, or show a hidden one.")}</p>
+                    )}
                   </div>
                 )}
               </div>
@@ -1823,9 +1877,16 @@ export default function IrisReportingPage() {
         />
       )}
 
+      {showLocation && (
+        <LocationModal
+          onClose={closeLocation}
+          onSaved={() => { setShowLocation(false); loadData(true); }}
+        />
+      )}
+
       {showImportModal && (
         <ImportLibraryModal
-          count={legLibrary.length}
+          count={applicableLibrary.length}
           loading={importing}
           onClose={() => !importing && setShowImportModal(false)}
           onConfirm={confirmBulkImport}
@@ -2094,7 +2155,7 @@ function ImportLibraryModal({ count, loading, onClose, onConfirm }) {
           <FiDownload className="h-7 w-7" />
         </div>
         <h2 className="text-xl font-black text-slate-950">{tr("Import from Legislation Library?")}</h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-slate-600">{tr("This creates an obligation for every one of the")}{" "}<span className="font-bold text-slate-950">{count}</span>{" "}{tr("legislation references in your library (FMA, Standing Directions, AASB, and others) that isn't already tracked here. Entries already present are skipped — safe to run more than once.")}</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm font-medium text-slate-600">{tr("This creates an obligation for every one of the")}{" "}<span className="font-bold text-slate-950">{count}</span>{" "}{tr("legislation references in your library (FMA, Standing Directions, AASB, and others) that isn't already tracked here. Entries already present are skipped — safe to run more than once.")}{" "}{tr("Only references that apply to your location are included.")}</p>
         <div className="mt-6 flex gap-3">
           <button
             type="button"

@@ -8,6 +8,13 @@
  */
 
 const FR = {
+  // IRIS obligations by location
+  "Locations must be a list": "Les lieux doivent être une liste",
+  "Choose no more than 10 countries": "Choisissez 10 pays au maximum",
+  "Choose a country from the list": "Choisissez un pays dans la liste",
+  "Each country can only be added once": "Chaque pays ne peut être ajouté qu'une fois",
+  "Choose states from the list": "Choisissez des États dans la liste",
+  "Applicability must be auto, include or exclude": "Valeur d'applicabilité invalide",
   // sign-in, accounts
   "Email or password is incorrect": "E-mail ou mot de passe incorrect",
   "Please verify your email before sign in.": "Veuillez confirmer votre e-mail avant de vous connecter.",

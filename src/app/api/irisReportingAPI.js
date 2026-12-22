@@ -37,6 +37,13 @@ export const irisReportingAPI = {
   deleteRequirement: (requirementId) =>
     call(() => api.delete(`/iris-reporting/requirements/${requirementId}`)),
 
+  // ── Company location: decides which obligations apply ────────────────────
+  getLocation: () => call(() => api.get("/iris-reporting/location")),
+  setLocation: (locations) => call(() => api.put("/iris-reporting/location", { locations })),
+  // "auto" follows the location, "include" shows it anyway, "exclude" hides it.
+  setApplicability: (requirementId, applicability) =>
+    call(() => api.patch(`/iris-reporting/requirements/${requirementId}`, { applicability })),
+
   // ── Legislation Library ────────────────────────────────────────────────────
   getLegislationLibrary: () => call(() => api.get("/iris-reporting/legislation-library")),
 
