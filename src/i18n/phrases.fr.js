@@ -1622,6 +1622,17 @@ const FR = {
   "\"{0}\" follows your location again.": "« {0} » suit à nouveau votre lieu.",
   "Only references that apply to your location are included.": "Seules les références applicables à votre lieu sont incluses.",
   "None of your obligations apply to your location. Add your own, import from the library, or show a hidden one.": "Aucune de vos obligations ne s'applique à votre lieu. Ajoutez les vôtres, importez-en depuis la bibliothèque ou affichez une obligation masquée.",
+  // contracts: edit before signature
+  "Edit before signature": "Modifier avant signature",
+  "New version": "Nouvelle version",
+  "Replace": "Remplacer",
+  "Undo": "Annuler",
+  "The attached document will be removed when you save.": "Le document joint sera retiré à l'enregistrement.",
+  "Saving sends the recipient a new link. The old link stops working, so only this version can be signed.": "L'enregistrement envoie un nouveau lien au destinataire. L'ancien lien ne fonctionne plus : seule cette version peut être signée.",
+  "Save and re-send": "Enregistrer et renvoyer",
+  "Save changes and send {0} a new link? The previous link will stop working.": "Enregistrer les modifications et envoyer un nouveau lien à {0} ? L'ancien lien ne fonctionnera plus.",
+  "Updated and re-sent to {0}": "Modifié et renvoyé à {0}",
+  "Could not update the contract": "Impossible de modifier le contrat",
 };
 
 export default FR;

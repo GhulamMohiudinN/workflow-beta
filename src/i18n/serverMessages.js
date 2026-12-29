@@ -35,6 +35,14 @@ const FR = {
   "Invalid or expired reset token": "Lien de réinitialisation invalide ou expiré",
   "Invalid or expired invitation token": "Invitation invalide ou expirée",
   "User not found": "Utilisateur introuvable",
+  // contracts
+  "A signed contract cannot be edited — it's the record of what was agreed to.": "Un contrat signé ne peut pas être modifié : il fait foi de ce qui a été convenu.",
+  "This contract was signed while you were editing it, so it can no longer be changed.": "Ce contrat a été signé pendant votre modification : il ne peut plus être changé.",
+  "This contract was just updated or signed. Please open the latest link from your email.": "Ce contrat vient d'être modifié ou signé. Ouvrez le lien le plus récent reçu par e-mail.",
+  "Nothing was changed": "Aucune modification",
+  "Enter a valid recipient email": "Saisissez un e-mail de destinataire valide",
+  "Add the contract terms, attach a document, or both": "Ajoutez les termes du contrat, joignez un document, ou les deux",
+  "title, recipientName and recipientEmail are required": "Le titre, le nom et l'e-mail du destinataire sont requis",
   // platform console and team invitations
   "Company not found": "Société introuvable",
   "Team member not found": "Membre introuvable",

@@ -23,6 +23,14 @@ export const contractAPI = {
     // Left for the browser to set, so the multipart boundary is included.
     return unwrap(api.post("/contracts", form, { headers: { "Content-Type": undefined } }));
   },
+  // Edit while it waits for a signature. Always multipart, so a new document
+  // can ride along; removeDocument "true" drops the attached one.
+  update: (id, payload, file) => {
+    const form = new FormData();
+    Object.entries(payload).forEach(([key, value]) => form.append(key, value ?? ""));
+    if (file) form.append("document", file);
+    return unwrap(api.patch(`/contracts/${id}`, form, { headers: { "Content-Type": undefined } }));
+  },
   list:        () => unwrap(api.get("/contracts")),
   get:         (id) => unwrap(api.get(`/contracts/${id}`)),
   remove:      (id) => unwrap(api.delete(`/contracts/${id}`)),
