@@ -16,6 +16,7 @@ import { FiPlus, FiRefreshCw, FiLogOut, FiMail, FiCheck, FiClock, FiX, FiSend, F
 import { platformAPI } from "../api/platformAPI";
 import { authAPI } from "../api/auth";
 import { toast } from "../../components/Toast";
+import TwoStepSignIn from "../../components/TwoStepSignIn";
 
 const fmtDate = (value) => {
   if (!value) return "—";
@@ -485,7 +486,12 @@ export default function PlatformConsole() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {passwordOpen && <ChangePasswordForm onClose={() => setPasswordOpen(false)} />}
+        {passwordOpen && (
+          <>
+            <ChangePasswordForm onClose={() => setPasswordOpen(false)} />
+            <TwoStepSignIn className="mb-6" />
+          </>
+        )}
 
         {formOpen && (
           <form

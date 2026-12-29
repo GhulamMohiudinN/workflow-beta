@@ -35,6 +35,16 @@ const FR = {
   "Invalid or expired reset token": "Lien de réinitialisation invalide ou expiré",
   "Invalid or expired invitation token": "Invitation invalide ou expirée",
   "User not found": "Utilisateur introuvable",
+  // two-step sign-in
+  "Enter the 6-digit code from your email.": "Saisissez le code à 6 chiffres reçu par e-mail.",
+  "This code has expired. Please sign in again to get a new one.": "Ce code a expiré. Reconnectez-vous pour en recevoir un nouveau.",
+  "That code is not right. Check the latest email and try again.": "Ce code n'est pas correct. Vérifiez le dernier e-mail et réessayez.",
+  "Too many wrong codes. Please sign in again to get a new one.": "Trop de codes incorrects. Reconnectez-vous pour en recevoir un nouveau.",
+  "We couldn't send your sign-in code. Please try again in a minute.": "Impossible d'envoyer votre code de connexion. Réessayez dans une minute.",
+  "Your current password is not correct.": "Votre mot de passe actuel n'est pas correct.",
+  "Choose whether to turn two-step sign-in on or off.": "Indiquez s'il faut activer ou désactiver la connexion en deux étapes.",
+  "Two-step sign-in is on.": "La connexion en deux étapes est activée.",
+  "Two-step sign-in is off.": "La connexion en deux étapes est désactivée.",
   // contracts
   "A signed contract cannot be edited — it's the record of what was agreed to.": "Un contrat signé ne peut pas être modifié : il fait foi de ce qui a été convenu.",
   "This contract was signed while you were editing it, so it can no longer be changed.": "Ce contrat a été signé pendant votre modification : il ne peut plus être changé.",

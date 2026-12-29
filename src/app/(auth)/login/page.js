@@ -23,16 +23,65 @@ export default function LoginPage() {
 
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: yupResolver(loginSchema) });
 
+  // Two-step sign-in: after the right password, the code emailed to the account.
+  // The credentials stay in memory only, so "Send a new code" can ask again.
+  const [pending, setPending] = useState(null);
+  const [code, setCode] = useState("");
+
+  const finish = (data) => {
+    toast.success(t("auth.loginOk"));
+    router.push(homeRouteFor(data.user, data.workspace));
+  };
+
+  const fail = (err) => {
+    const message = msg(err.response?.data?.message || err.message || t("auth.loginFailed"));
+    setError(message);
+    toast.error(message);
+  };
+
   const handleLogin = async (formData) => {
     setLoading(true); setError(null);
     try {
       const data = await authAPI.login(formData);
-      toast.success(t("auth.loginOk"));
-      router.push(homeRouteFor(data.user, data.workspace));
+      if (data?.twoFactorRequired) {
+        setPending({ ...data, credentials: formData });
+        setCode("");
+        return;
+      }
+      finish(data);
     } catch (err) {
-      const message = err.response?.data?.message || err.message || t("auth.loginFailed");
-      setError(message);
-      toast.error(message);
+      fail(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifyCode = async (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(code)) { setError(tr("Enter the 6-digit code from your email.")); return; }
+    setLoading(true); setError(null);
+    try {
+      finish(await authAPI.verifySignInCode(pending.challenge, code, pending.credentials.email));
+    } catch (err) {
+      fail(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendCode = async () => {
+    setLoading(true); setError(null);
+    try {
+      const data = await authAPI.login(pending.credentials);
+      if (data?.twoFactorRequired) {
+        setPending({ ...data, credentials: pending.credentials });
+        setCode("");
+        toast.success(tr("A new code is on its way."));
+      } else {
+        finish(data);
+      }
+    } catch (err) {
+      fail(err);
     } finally {
       setLoading(false);
     }
@@ -73,6 +122,52 @@ export default function LoginPage() {
             <p className="text-sm text-[var(--color-muted)] font-medium">{t("auth.tagline")}</p>
           </div>
 
+          {pending ? (
+          <form className="space-y-5" onSubmit={verifyCode}>
+            <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-4">
+              <div className="flex items-center gap-2 text-sm font-black text-[var(--color-text)]">
+                <FiShield className="h-4 w-4 text-[var(--color-primary)]" /> {tr("Check your email")}
+              </div>
+              <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+                {tr("We sent a 6-digit code to {0}. It expires in 10 minutes.").replace("{0}", pending.sentTo || pending.credentials.email)}
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="signin-code" className="block text-sm font-semibold text-[var(--color-text)] mb-1.5">{tr("Sign-in code")}</label>
+              <input
+                id="signin-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                maxLength={6}
+                placeholder="123456"
+                className="appearance-none block w-full px-3 py-3 border border-[var(--color-border)] rounded-lg text-center text-2xl font-black tracking-[0.5em] text-[var(--color-text)] placeholder-[var(--color-faint)] bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || code.length !== 6}
+              className="w-full flex justify-center items-center py-3 px-4 rounded-lg text-sm font-black text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+            >
+              {loading ? (<><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />{tr("Checking...")}</>) : tr("Verify and sign in")}
+            </button>
+
+            {error && <p className="text-red-500 text-sm text-center font-medium">{error}</p>}
+
+            <div className="flex items-center justify-between text-sm">
+              <button type="button" onClick={() => { setPending(null); setCode(""); setError(null); }} className="font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)]">
+                {tr("Use a different account")}
+              </button>
+              <button type="button" onClick={resendCode} disabled={loading} className="font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] disabled:opacity-50">
+                {tr("Send a new code")}
+              </button>
+            </div>
+          </form>
+          ) : (
           <form className="space-y-5">
             {/* Email */}
             <div>
@@ -135,6 +230,7 @@ export default function LoginPage() {
               <Link href="/donor/signup" className="font-black text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]">{t("auth.applyToJoin")}</Link>
             </p>
           </form>
+          )}
         </div>
       </div>
 

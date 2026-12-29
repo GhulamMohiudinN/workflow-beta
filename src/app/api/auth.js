@@ -1,41 +1,64 @@
 import api, { signOutLocally } from "./axios";
 
+// Saves a signed-in session, whether it came from the password alone or from
+// the emailed code of two-step sign-in.
+const storeSession = (data, email) => {
+  // A new session replaces the previous one completely: leftovers from another
+  // account (its workspace, its old token) must never mix into this one.
+  signOutLocally();
+  localStorage.removeItem("userId");
+  // Store user data in localStorage
+  // If not provided in response, set defaults for demo
+  localStorage.setItem(
+    "user",
+    JSON.stringify(
+      data.user || {
+        _id: "user-id",
+        name: "Demo User",
+        email,
+      },
+    ),
+  );
+  // Ensure role comes from API workspace assignment (role) or fallback to global userType
+  const userRole = data.user?.role || data.role || data.user?.userType || "admin";
+  localStorage.setItem("role", userRole.toLowerCase());
+  if (data.workspace) {
+    localStorage.setItem("workspace", JSON.stringify(data.workspace));
+  } else {
+    localStorage.removeItem("workspace");
+  }
+  if (data.token) localStorage.setItem("token", data.token);
+  if (data.refreshToken)
+    localStorage.setItem("refreshToken", data.refreshToken);
+  if (data.userId) localStorage.setItem("userId", data.userId);
+
+  return data;
+};
+
 export const authAPI = {
   // Login user
   login: async (credentials) => {
     const response = await api.post("/users/signin", credentials);
     const data = response.data;
-    // A new session replaces the previous one completely: leftovers from another
-    // account (its workspace, its old token) must never mix into this one.
-    signOutLocally();
-    localStorage.removeItem("userId");
-    console.log("Full response data:", data);
-    // Store user data in localStorage
-    // If not provided in response, set defaults for demo
-    localStorage.setItem(
-      "user",
-      JSON.stringify(
-        data.user || {
-          _id: "user-id",
-          name: "Demo User",
-          email: credentials.email,
-        },
-      ),
-    );
-    // Ensure role comes from API workspace assignment (role) or fallback to global userType
-    const userRole = data.user?.role || data.role || data.user?.userType || "admin";
-    localStorage.setItem("role", userRole.toLowerCase());
-    if (data.workspace) {
-      localStorage.setItem("workspace", JSON.stringify(data.workspace));
-    } else {
-      localStorage.removeItem("workspace");
-    }
-    if (data.token) localStorage.setItem("token", data.token);
-    if (data.refreshToken)
-      localStorage.setItem("refreshToken", data.refreshToken);
-    if (data.userId) localStorage.setItem("userId", data.userId);
+    // Two-step sign-in: no session yet, only a challenge for the emailed code.
+    if (data?.twoFactorRequired) return data;
+    return storeSession(data, credentials.email);
+  },
 
-    return data;
+  // Second step of two-step sign-in: the code from the email.
+  verifySignInCode: async (challenge, code, email) => {
+    const response = await api.post("/users/signin/verify-code", { challenge, code });
+    return storeSession(response.data, email);
+  },
+
+  // Turn two-step sign-in on or off (the current password is required).
+  setTwoFactor: async (enabled, password) => {
+    const response = await api.post("/users/two-factor", { enabled, password });
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      if (user) localStorage.setItem("user", JSON.stringify({ ...user, twoFactorEnabled: response.data?.twoFactorEnabled }));
+    } catch { /* the saved copy is only a cache */ }
+    return response.data;
   },
 
   // Signup user

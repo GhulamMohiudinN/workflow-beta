@@ -12,6 +12,7 @@ import workspaceAPI from "../../api/workspaceAPI";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader } from "../../../components/Card";
 import { Button } from "../../../components/Button";
+import TwoStepSignIn from "../../../components/TwoStepSignIn";
 
 // ─── Shared input class ───────────────────────────────────────────────────────
 
@@ -162,6 +163,9 @@ export default function SettingsPage() {
             </form>
           </CardContent>
         </Card>
+
+        {/* ── Two-step sign-in (optional, per person) ───────────────────── */}
+        <TwoStepSignIn />
 
         {/* ── Section 2: Quick Security Overview ───────────────────────── */}
         <Card>

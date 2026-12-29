@@ -1633,6 +1633,28 @@ const FR = {
   "Save changes and send {0} a new link? The previous link will stop working.": "Enregistrer les modifications et envoyer un nouveau lien à {0} ? L'ancien lien ne fonctionnera plus.",
   "Updated and re-sent to {0}": "Modifié et renvoyé à {0}",
   "Could not update the contract": "Impossible de modifier le contrat",
+  // two-step sign-in
+  "Check your email": "Vérifiez vos e-mails",
+  "We sent a 6-digit code to {0}. It expires in 10 minutes.": "Nous avons envoyé un code à 6 chiffres à {0}. Il expire dans 10 minutes.",
+  "Sign-in code": "Code de connexion",
+  "Checking...": "Vérification...",
+  "Verify and sign in": "Vérifier et se connecter",
+  "Use a different account": "Utiliser un autre compte",
+  "Send a new code": "Envoyer un nouveau code",
+  "A new code is on its way.": "Un nouveau code est en route.",
+  "Enter the 6-digit code from your email.": "Saisissez le code à 6 chiffres reçu par e-mail.",
+  "Two-step sign-in": "Connexion en deux étapes",
+  "On": "Activée",
+  "Off": "Désactivée",
+  "When it's on, signing in also needs a 6-digit code we email to you. Someone who learns your password still can't get in.": "Une fois activée, la connexion demande aussi un code à 6 chiffres envoyé par e-mail. Quelqu'un qui connaît votre mot de passe ne peut toujours pas entrer.",
+  "Turn on": "Activer",
+  "Turn off": "Désactiver",
+  "Confirm with your current password": "Confirmez avec votre mot de passe actuel",
+  "Make sure you can open the email account you sign in with: the code goes there.": "Assurez-vous d'avoir accès à l'adresse e-mail de connexion : le code y est envoyé.",
+  "Enter your current password": "Saisissez votre mot de passe actuel",
+  "Two-step sign-in is on. Next time, you'll also enter a code from your email.": "La connexion en deux étapes est activée. La prochaine fois, vous saisirez aussi un code reçu par e-mail.",
+  "Two-step sign-in is off.": "La connexion en deux étapes est désactivée.",
+  "Could not change two-step sign-in": "Impossible de modifier la connexion en deux étapes",
 };
 
 export default FR;
