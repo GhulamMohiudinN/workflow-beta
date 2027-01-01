@@ -87,15 +87,14 @@ function Sparkline({ values = [], color = "#2563eb" }) {
 
 function DonutChart({ segments = [], size = 80 }) {
   const total = segments.reduce((s, seg) => s + seg.value, 0) || 1;
-  let cumulative = 0;
   const r = 28, cx = 40, cy = 40, circ = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 80 80" style={{ width: size, height: size }} className="shrink-0">
       <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--color-border)" strokeWidth="8" />
       {segments.map((seg, i) => {
         const dash   = (seg.value / total) * circ;
-        const offset = circ - (cumulative / total) * circ;
-        cumulative  += seg.value;
+        const before = segments.slice(0, i).reduce((s, prev) => s + prev.value, 0);
+        const offset = circ - (before / total) * circ;
         return (
           <circle key={i} cx={cx} cy={cy} r={r} fill="none"
             stroke={seg.color} strokeWidth="8"

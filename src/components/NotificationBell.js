@@ -49,7 +49,7 @@ export default function NotificationBell() {
   }, []);
 
   useEffect(() => {
-    load();
+    const initId = window.setTimeout(load, 0);
     const timer = window.setInterval(load, POLL_MS);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
@@ -62,6 +62,7 @@ export default function NotificationBell() {
     socket?.on("notification", onNotification);
 
     return () => {
+      window.clearTimeout(initId);
       window.clearInterval(timer);
       window.removeEventListener("focus", onFocus);
       socket?.off("notification", onNotification);

@@ -69,19 +69,21 @@ export default function CommandSearch() {
 
   const debouncedQuery = useDebounce(query.trim(), 300);
 
+  // A new query clears the last error and starts the spinner; an empty one
+  // clears the results too.
+  const [searchedQuery, setSearchedQuery] = useState("");
+  if (debouncedQuery !== searchedQuery) {
+    setSearchedQuery(debouncedQuery);
+    setLoading(Boolean(debouncedQuery));
+    setError(null);
+    if (!debouncedQuery) setResults([]);
+  }
+
   // ── Search across all entities in parallel ─────────────────────────────
   useEffect(() => {
-    if (!debouncedQuery) {
-      setResults([]);
-      setLoading(false);
-      setError(null);
-      return;
-    }
+    if (!debouncedQuery) return;
 
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
     const q = debouncedQuery;
 
     Promise.all([

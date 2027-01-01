@@ -74,7 +74,7 @@ function SignContent() {
   const [openedDocument, setOpenedDocument] = useState(false);
 
   useEffect(() => {
-    if (!token) { setError(tr("No signing link token found.")); setLoading(false); return; }
+    if (!token) return;
     (async () => {
       const res = await contractAPI.getPublic(token);
       if (res.success) setContract(res.contract);
@@ -103,7 +103,8 @@ function SignContent() {
     }
   };
 
-  if (loading) {
+  // Without a token there is nothing to load: go straight to the message below.
+  if (token && loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]" />
@@ -117,7 +118,7 @@ function SignContent() {
         <div className="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-card)]">
           <FiAlertCircle className="mx-auto mb-4 h-11 w-11 text-red-500" />
           <h2 className="text-lg font-black text-[var(--color-text)]">{tr("Can't open this contract")}</h2>
-          <p className="mt-2 text-sm font-medium text-[var(--color-muted)]">{error}</p>
+          <p className="mt-2 text-sm font-medium text-[var(--color-muted)]">{token ? error : tr("No signing link token found.")}</p>
         </div>
       </div>
     );

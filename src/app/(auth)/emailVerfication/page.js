@@ -30,9 +30,12 @@ function EmailVerificationContent() {
   };
 
   useEffect(() => {
-    const data = JSON.parse(sessionStorage.getItem("userData") || "null");
-    setUserData(data);
-    if (token) handleVerifyEmail(token);
+    const initId = window.setTimeout(() => {
+      const data = JSON.parse(sessionStorage.getItem("userData") || "null");
+      setUserData(data);
+      if (token) handleVerifyEmail(token);
+    }, 0);
+    return () => window.clearTimeout(initId);
   }, [token]);
 
   useMemo(() => {

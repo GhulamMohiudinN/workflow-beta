@@ -246,7 +246,10 @@ export default function ContractsPage() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const initId = window.setTimeout(load, 0);
+    return () => window.clearTimeout(initId);
+  }, []);
 
   // Signatures show up without a reload.
   useAutoRefresh(async () => {

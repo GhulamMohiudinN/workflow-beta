@@ -21,20 +21,23 @@ export default function UserLayout({ children }) {
   const router   = useRouter();
 
   useEffect(() => {
-    setIsMounted(true);
-    try {
-      const storedUser = localStorage.getItem("user");
-      const storedRole = localStorage.getItem("role");
-      if (!storedUser || !storedRole) { router.push("/login"); return; }
-      const r = storedRole?.toLowerCase();
-      if (r === "admin" || r === "superadmin" || r === "editor") {
-        router.push("/dashboard"); return;
+    const initId = window.setTimeout(() => {
+      setIsMounted(true);
+      try {
+        const storedUser = localStorage.getItem("user");
+        const storedRole = localStorage.getItem("role");
+        if (!storedUser || !storedRole) { router.push("/login"); return; }
+        const r = storedRole?.toLowerCase();
+        if (r === "admin" || r === "superadmin" || r === "editor") {
+          router.push("/dashboard"); return;
+        }
+        setUser(JSON.parse(storedUser));
+        setRole(storedRole);
+      } catch {
+        router.push("/login");
       }
-      setUser(JSON.parse(storedUser));
-      setRole(storedRole);
-    } catch {
-      router.push("/login");
-    }
+    }, 0);
+    return () => window.clearTimeout(initId);
   }, [router]);
 
   if (!isMounted || !user || !role) return null;

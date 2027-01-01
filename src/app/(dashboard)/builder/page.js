@@ -257,9 +257,11 @@ function NodeSettingsPanel({ step, workspaceUsers, onUpdate, onClose, totalSteps
   const [seqDraft, setSeqDraft] = useState(String(step.sequenceNo ?? 1));
 
   // Keep draft in sync if the step changes externally (e.g. after rearrange)
-  useEffect(() => {
+  const [syncedSeq, setSyncedSeq] = useState(step.sequenceNo);
+  if (step.sequenceNo !== syncedSeq) {
+    setSyncedSeq(step.sequenceNo);
     setSeqDraft(String(step.sequenceNo ?? 1));
-  }, [step.sequenceNo]);
+  }
 
   if (!step) return null;
 

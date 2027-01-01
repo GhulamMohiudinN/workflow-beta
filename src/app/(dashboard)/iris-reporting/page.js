@@ -967,7 +967,7 @@ export default function IrisReportingPage() {
   const [columnMenuOpen, setColumnMenuOpen] = useState(false);
   const columnMenuRef = useRef(null);
 
-  useEffect(() => {
+  const restoreColumns = useCallback(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(COLUMN_STORAGE_KEY) || "null");
       if (!Array.isArray(saved)) return;
@@ -1088,6 +1088,39 @@ export default function IrisReportingPage() {
     });
   };
 
+  // ── Deep-link support for the AI assistant (?tab=&filter=&search=) ─────────
+  // Read once on mount — plain window.location, not useSearchParams, so this
+  // page (already fully client-rendered) doesn't need a Suspense boundary.
+  const applyDeepLink = useCallback(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    const filter = params.get("filter");
+    const search = params.get("search");
+    if (tab) setActiveTab(tab.replace(/\+/g, " "));
+    if (filter) setFilterStatus(filter);
+    if (search) setSearchQuery(search);
+  }, []);
+
+  // ── Deep-link "generate a report" request (?autoSelect=) — needs the
+  // obligations loaded first, so loadData calls this with them, and it clears
+  // the URL param once handled so it doesn't re-trigger on later refreshes ──
+  const applyAutoSelect = useCallback((loaded) => {
+    if (!loaded.length) return;
+    const params = new URLSearchParams(window.location.search);
+    const autoSelect = params.get("autoSelect");
+    if (!autoSelect) return;
+
+    const matches =
+      autoSelect === "all" ? loaded :
+      autoSelect === "overdue" ? loaded.filter((r) => r.dueDate && new Date(r.dueDate) < new Date() && r.status !== "completed") :
+      loaded.filter((r) => r.status === autoSelect);
+
+    setActiveTab("Report Pack");
+    setSelectedReportIds(new Set(matches.map((r) => r._id)));
+    setShowCustomReport(true);
+    window.history.replaceState({}, "", window.location.pathname);
+  }, []);
+
   const loadData = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     else setRefreshing(true);
@@ -1101,8 +1134,10 @@ export default function IrisReportingPage() {
       reportTemplateAPI.listTemplates(),
     ]);
 
-    if (overviewRes.success) setData(overviewRes.data);
-    else setError(overviewRes.error || tr("Unable to load IRIS reporting data"));
+    if (overviewRes.success) {
+      setData(overviewRes.data);
+      applyAutoSelect(overviewRes.data?.requirements || []);
+    } else setError(overviewRes.error || tr("Unable to load IRIS reporting data"));
 
     if (libRes.success && Array.isArray(libRes.data?.library)) {
       setLegLibrary(libRes.data.library);
@@ -1113,43 +1148,17 @@ export default function IrisReportingPage() {
 
     setLoading(false);
     setRefreshing(false);
-  }, []);
+  }, [applyAutoSelect]);
 
-  useEffect(() => { loadData(); }, [loadData]);
-
-  // ── Deep-link support for the AI assistant (?tab=&filter=&search=) ─────────
-  // Read once on mount — plain window.location, not useSearchParams, so this
-  // page (already fully client-rendered) doesn't need a Suspense boundary.
+  // Runs once on mount, behind the loading screen.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const tab = params.get("tab");
-    const filter = params.get("filter");
-    const search = params.get("search");
-    if (tab) setActiveTab(tab.replace(/\+/g, " "));
-    if (filter) setFilterStatus(filter);
-    if (search) setSearchQuery(search);
-  }, []);
-
-  // ── Deep-link "generate a report" request (?autoSelect=) — needs the
-  // obligations loaded first, so this waits on `requirements` and clears the
-  // URL param once handled so it doesn't re-trigger on later refreshes ──────
-  useEffect(() => {
-    if (typeof window === "undefined" || !requirements.length) return;
-    const params = new URLSearchParams(window.location.search);
-    const autoSelect = params.get("autoSelect");
-    if (!autoSelect) return;
-
-    const matches =
-      autoSelect === "all" ? requirements :
-      autoSelect === "overdue" ? requirements.filter((r) => r.dueDate && new Date(r.dueDate) < new Date() && r.status !== "completed") :
-      requirements.filter((r) => r.status === autoSelect);
-
-    setActiveTab("Report Pack");
-    setSelectedReportIds(new Set(matches.map((r) => r._id)));
-    setShowCustomReport(true);
-    window.history.replaceState({}, "", window.location.pathname);
-  }, [requirements]);
+    const initId = window.setTimeout(() => {
+      restoreColumns();
+      applyDeepLink();
+      loadData();
+    }, 0);
+    return () => window.clearTimeout(initId);
+  }, [restoreColumns, applyDeepLink, loadData]);
 
   const resetForm = () => { setForm(EMPTY_FORM); setEditId(null); setShowForm(false); setPendingFiles([]); setRuleWarnings([]); };
 

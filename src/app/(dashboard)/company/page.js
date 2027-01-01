@@ -73,11 +73,12 @@ function TimezoneField({ label, value, isEditing, onChange, placeholder = "Searc
   const containerRef = useRef(null);
   const inputRef = useRef(null);
 
-  useEffect(() => {
-    if (isEditing) {
-      setQuery(value || "");
-    }
-  }, [value, isEditing]);
+  // Show the saved timezone again when it changes or editing starts.
+  const [synced, setSynced] = useState({ value, isEditing });
+  if (synced.value !== value || synced.isEditing !== isEditing) {
+    setSynced({ value, isEditing });
+    if (isEditing) setQuery(value || "");
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
